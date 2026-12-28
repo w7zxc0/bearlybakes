@@ -1,0 +1,37 @@
+# Bearly Bakes website
+
+The Bearly Bakes shop and owner dashboard, served free by GitHub Pages at **bearlybakes.co**.
+
+## How it fits together
+
+- **This repository** holds only code, pictures and fonts. No customers, orders, money or addresses live here.
+- **The Bearly Bakes Google Sheet** is the single source of truth. Everything the owner side shows is read from it, and every change made on the site is written straight back to it.
+- **The Apps Script** (`apps-script/Code.gs`) sits on that sheet and is the only door to it. It runs as the sheet's owner, checks the owner password, writes customer orders to a **Website Orders** tab, and works out the 2 km free-delivery check without putting the pick-up location in public code.
+- **`config.js`** holds the Apps Script link. Change that one line and every page uses it.
+
+Edit any file here (on github.com or by pushing) and the live site updates within a minute or two.
+
+## One-time setup
+
+1. **Apps Script:** open the Bearly Bakes sheet, then Extensions > Apps Script. Replace the code with `apps-script/Code.gs`. Under Services (+), add **Google Sheets API**.
+2. **Script properties** (Project Settings > Script properties):
+   - `OWNER_KEY`: the owner password for the admin side.
+   - `HOME`: the pick-up point as `lat,lng`.
+   - `PICKUP_ADDR`: the pick-up address used in confirmation messages (optional).
+3. **Deploy:** Deploy > New deployment > Web app. Execute as **Me**, access **Anyone**. Allow the permissions Google asks for, then copy the web app link (it ends in `/exec`).
+4. **Link it:** paste that link into `config.js` and commit.
+5. **Publish:** Settings > General > Change visibility > Public. Then Settings > Pages: deploy from the `main` branch, root folder. The custom domain `bearlybakes.co` comes from the `CNAME` file; tick **Enforce HTTPS** once it appears.
+6. **Domain (Namecheap > Advanced DNS):**
+   - Four `A` records, host `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   - One `CNAME` record, host `www`, value `<your-github-username>.github.io.`
+
+## Day to day
+
+- **Owner side:** tap the small lock, type the owner password. It stays signed in on that device until the password changes.
+- **Customer orders:** still arrive on WhatsApp or Instagram as before, and every one sent is also logged in the sheet's **Website Orders** tab with a tick box for when it's in the tracker.
+- **Changing the password:** change `OWNER_KEY` in Script properties. Every device is signed out.
+- **Code changes:** after editing `Code.gs`, use Deploy > Manage deployments > edit > New version, so the same link keeps working.
+
+## What only works in the Claude copy
+
+- The AI suggestion box on the dashboard.
