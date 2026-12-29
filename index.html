@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798550941';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798550941"></script><script src="api.js?v=1798550941"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798551041';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798551041"></script><script src="api.js?v=1798551041"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
@@ -4793,15 +4793,23 @@ function openSheet(o){if(!o)return;const pin=o.pin&&/^-?[\d.]+,-?[\d.]+$/.test(o
   const primary=!done?`<button type="button" class="btn shP" data-act="deliver">${dLab(o)}</button>`:owe?`<button type="button" class="btn shP" data-act="paid">Mark paid</button>`:'';
   const second=!done&&owe?`<button type="button" class="btn alt shP2" data-act="delpaid">${dLab(o)} + paid</button>`:'';
   const m=wbModal(`<div class="shHead">${av(o.name)}<div><h3>${esc(o.name)}</h3><p class="wbSub">${esc(o.id)} · ${o.qty} brownies · ${esc(pkr(o.due))}</p></div><button type="button" class="ib shX" data-wbx aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <p class="shSt">${esc(status)}</p>
+  <p class="shSt">${esc(status)}</p><p class="shWhen" hidden></p>
   <div class="shLs">${addr||mapQ?(mapQ?line(`https://maps.google.com/?q=${encodeURIComponent(mapQ)}`,IC_PIN,esc(addr||'Pinned on the map'),'Open in Google Maps'):`<div class="shL"><span class="shIc">${IC_PIN}</span><span><b>${esc(addr)}</b></span></div>`):''}${n?line(`https://wa.me/${n}${msgT?'?text='+encodeURIComponent(msgT):''}`,IC_WA,esc(o.phone),msgT?(done?'Send a payment reminder':'Send the confirmation'):'Open the chat'):''}${o.proof?`<button type="button" class="shL" data-sh="proof"><span class="shIc">${IC_WA?'':''}<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 14l3-3 5 5"/></svg></span><span><b>Payment screenshot</b><small>${o.pay==='Paid'?'Checked':'Tap to check and verify'}</small></span></button>`:''}</div>
   ${note?`<p class="shNote">${esc(note)}</p>`:''}
   <div class="shActs" data-id="${esc(o.id)}">${primary}${second}</div>
   <div class="shFoot" data-id="${esc(o.id)}"><button type="button" class="shT" data-act="edit">Edit</button>${web&&!done?'<button type="button" class="shT dng" data-sh="cancel">Cancel order</button>':'<button type="button" class="shT dng" data-act="delo">Move to trash</button>'}</div>`);
   m.classList.add('shSheet');
   m.addEventListener('click',e=>{const b=e.target.closest('.shLs button,.shActs button,.shFoot button,.shLs a');if(!b)return;const k=b.dataset.sh;if(k){e.stopPropagation();m.remove();const x=ord(o.id);if(!x)return;if(k==='proof')wbProof(x);else if(k==='cancel')wbCancel(x);return}setTimeout(()=>m.remove(),0)});
+  wbHist(o.id).then(L=>{const el=m.querySelector('.shWhen');if(!el)return;const f=(fl,v)=>L.find(x=>x.field===fl&&x.after===v),pd=f('payment','Paid'),dv=f('status','Delivered'),t=[dv&&o.status==='Delivered'?`${dLab(o)} ${hTime(dv.at)}`:'',pd&&o.pay==='Paid'?`Paid ${hTime(pd.at)}`:''].filter(Boolean).join(' · ');if(t){el.textContent=t;el.hidden=false}}).catch(()=>{});
   if(o.isNew)wbSeen([o])}
 window.bbSheet=openSheet;
+const hTime=iso=>new Date(iso).toLocaleString('en-GB',{timeZone:'Asia/Karachi',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true}).replace(/ am$/,' AM').replace(/ pm$/,' PM');
+function wbHist(id){return wbCall('history',{record:id}).then(p=>p.items||[])}
+const H_F={recipient:'Name',brownies:'Brownies',amount_due:'Total',status:'Status',delivery_date:'Delivery date',payment:'Payment',notes:'Note',phone:'WhatsApp',customer_id:'Customer',fulfilment:'Delivery or pick-up',delivery_fee:'Delivery fee',address:'Address',paid_on:'Paid on',paid_via:'Paid via',web_new:'New tag'};
+function histHTML(L){return L.length?L.filter(x=>x.field!=='web_new').map(x=>`<li><time>${esc(hTime(x.at))}</time><span>${x.field==='created'?esc(x.after||'Order added'):x.field==='removed'?esc(x.after||'Removed'):`${esc(H_F[x.field]||x.field)}: ${esc(x.before||'blank')} → ${esc(x.after||'blank')}`}${x.who==='customer'?' <i>by the customer</i>':''}</span></li>`).join(''):'<li class="mut">No changes recorded yet. Changes from now on show here.</li>'}
+{const f=document.getElementById('fOrder');if(f&&!document.getElementById('oHistD')){const d=document.createElement('details');d.id='oHistD';d.className='oHist full';d.innerHTML='<summary>History</summary><ul id="oHist"></ul>';const last=f.lastElementChild;f.insertBefore(d,last);
+  d.addEventListener('toggle',()=>{if(!d.open||!editing)return;const ul=document.getElementById('oHist');ul.innerHTML='<li class="mut">Loading…</li>';wbHist(editing.id).then(L=>{ul.innerHTML=histHTML(L)}).catch(()=>{ul.innerHTML='<li class="mut">History could not be loaded.</li>'})})}
+ const _oo=openOrder;openOrder=function(o){const r=_oo.apply(this,arguments);const d=document.getElementById('oHistD');if(d){d.open=false;d.hidden=!o}return r}}
 /* new orders show up within seconds while the owner side is open */
 setInterval(()=>{if(document.hidden||!mcp||!verified||busy||!ready)return;wbCall('ping').then(p=>{if(!p)return;const k=p.n+'|'+p.m+'|'+p.w;if(WB.k&&WB.k!==k)load();WB.k=k}).catch(()=>{})},12000);
 {const mm=document.getElementById('moreM');if(mm&&!mm.querySelector('[data-mm="paydetails"]')){const b=document.createElement('button');b.setAttribute('role','menuitem');b.dataset.mm='paydetails';b.innerHTML='<svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg><span>Payment details</span>';b.addEventListener('click',()=>{try{mm.hidden=true}catch(e){}wbPaySettings()});const ref=mm.querySelector('[data-mm="copy"],[data-mm="share"]');ref?ref.after(b):mm.appendChild(b)}}
@@ -6512,6 +6520,9 @@ window.bbTrack=openTrack;
 .wbRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(132,0,0,.14)}
 .wbRow a.btn{text-decoration:none}
 /* simpler dashboard and finances */
+.shWhen{margin:-6px 0 12px;font:600 13px var(--sans);color:#1f7a4d}
+.oHist{margin-top:6px;border-top:1px solid var(--line);padding-top:8px}.oHist summary{cursor:pointer;font:700 14px var(--sans);color:#840000}.oHist ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;max-height:220px;overflow:auto}.oHist li{display:flex;gap:10px;font:500 13px/1.35 var(--sans);color:#4a2228}.oHist time{flex:none;width:118px;color:#8a5e66;font-weight:600}.oHist i{color:#8a5e66}
+
 .shSt{margin:10px 0 12px;font:700 14px var(--sans);color:#840000}
 .shLs{display:grid;border-radius:14px;overflow:hidden;border:1px solid rgba(132,0,0,.12);background:#fff}
 .shL{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-bottom:1px solid rgba(132,0,0,.08);cursor:pointer;color:#3d1a1f}.shL:last-child{border:0}.shL:hover{background:#fbeef0}

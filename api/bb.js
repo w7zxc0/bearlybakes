@@ -103,6 +103,11 @@ async function tool(name, input) {
     return { src: `data:${r[0].mime};base64,${r[0].data}` };
   }
   if (name === 'get_payinfo') return payInfo();
+  if (name === 'history') {
+    const db = await DB.runner(); const id = clean(input.record, 40);
+    const r = await db.one(`SELECT at, who, field, before, after FROM change_log WHERE record = $1 ORDER BY at DESC, rid DESC LIMIT 60`, [id]);
+    return { items: r.map(x => ({ at: x.at instanceof Date ? x.at.toISOString() : String(x.at), who: x.who, field: x.field, before: x.before, after: x.after })) };
+  }
   if (name === 'set_payinfo') {
     const qr = String(input.qr || '');
     if (qr && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(qr)) fail('bad_image', 'That QR picture could not be read');
@@ -179,6 +184,7 @@ async function place(o) {
   qs.push([`INSERT INTO orders (pos, order_id, ordered_on, recipient, brownies, amount_due, status, delivery_date, payment, notes, phone, customer_id, fulfilment, delivery_fee, address, paid_on, paid_via, source, pin, pay_choice, proof, web_new, client_key)
     VALUES ($1, $2, $3, $4, $5, $6, 'Pending', $7, 'Unpaid', $8, $9, $10, $11, $12, $13, '', '', 'Website', $14, $15, ${proof ? `(SELECT max(rid)::text FROM payment_proofs WHERE order_id = '${id}')` : "''"}, 'New', $16)`,
     [pos, id, KHI_DAY(), name, String(qty), String(totalNow), need, notes, phone, cu.customer_id, ful, ful === 'Delivery' ? String(feeNow) : '', addr, pin, pay, ck + '|' + now]]);
+  qs.push(DB.logChange('customer', 'orders', id, 'created', '', 'Placed on the website'));
   qs.push([`INSERT INTO web_orders (pos, received, via, name, phone, fulfilment, address, needed_by, total, message, logged) VALUES ((SELECT COALESCE(MAX(pos), 1) + 1 FROM web_orders), $1, 'Website', $2, $3, $4, $5, $6, $7, $8, 'TRUE')`,
     [now, name, phone, ful, addr, need, 'PKR ' + totalNow.toLocaleString('en-US'), msg || notes]]);
   await db.many(qs);
@@ -212,7 +218,7 @@ async function cancel(ck) {
   const at = Date.parse(o.client_key.split('|')[1] || ''); if (!(Date.now() - at < 15 * 60e3) || o.status !== 'Pending' || o.payment !== 'Unpaid') fail('too_late', 'Please message us on WhatsApp to change this order');
   const qs = [[`DELETE FROM orders WHERE rid = $1`, [o.rid]], [`DELETE FROM payment_proofs WHERE order_id = $1`, [o.order_id]],
     [`DELETE FROM customers WHERE customer_id = $1 AND notes = 'Joined from the website' AND NOT EXISTS (SELECT 1 FROM orders WHERE customer_id = $1 AND rid <> $2)`, [o.customer_id, o.rid]],
-    [`DELETE FROM web_orders WHERE received = $1 AND via = 'Website'`, [o.client_key.split('|')[1] || '']]];
+    [`DELETE FROM web_orders WHERE received = $1 AND via = 'Website'`, [o.client_key.split('|')[1] || '']], DB.logChange('customer', 'orders', o.order_id, 'removed', '', 'Cancelled by the customer')];
   await db.many(qs);
   return { ok: true, id: o.order_id };
 }
