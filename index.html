@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798554337';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798554337"></script><script src="api.js?v=1798554337"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798554739';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798554739"></script><script src="api.js?v=1798554739"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
@@ -3205,7 +3205,7 @@ function renderAnalytics(){if(!$('anKs'))return;anShow();
   $('anMo').innerHTML=anH(Object.keys(byM).map(Number).sort((a,b)=>a-b).map(kk=>[esc(`${FMo[kk%12]} ${Math.floor(kk/12)}`),byM[kk]]),pkr);
   /* orders */
   const paidO=O.filter(o=>o.due>0),q=O.reduce((a,o)=>a+o.qty,0),lead=O.map(o=>{const a=parseD(o.date),b=parseD(o.del);return a&&b?Math.round((b-a)/864e5):null}).filter(x=>x!=null&&x>=0);
-  $('anKo').innerHTML=[anKpi('Orders',k(O.length),`${O.filter(o=>o.status!=='Delivered').length} still to deliver`),anKpi('Brownies',k(q),''),''&&anKpi('Average order',pkr(paidO.length?Math.round(paidO.reduce((a,o)=>a+o.due,0)/paidO.length):0),'free orders left out'),anKpi('Notice people give',lead.length?`${(lead.reduce((a,b)=>a+b,0)/lead.length).toFixed(1)} days`:'–','from ordering to delivery')].join('');
+  $('anKo').innerHTML=[anKpi('Orders',k(O.length),`${O.filter(o=>o.status!=='Delivered').length} still to deliver`),anKpi('Brownies',k(q),''),''&&anKpi('Average order',pkr(paidO.length?Math.round(paidO.reduce((a,o)=>a+o.due,0)/paidO.length):0),'free orders left out'),(()=>{const D=['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'],c=[0,0,0,0,0,0,0];O.forEach(o=>{const d=parseD(o.date);if(d)c[d.getDay()]++});const b=c.indexOf(Math.max(...c));return anKpi('Busiest order day',Math.max(...c)?D[b]:'–',Math.max(...c)?`${c[b]} of ${O.length} orders`:'')})(),(()=>{const B=[['1 to 5',1,5],['6',6,6],['7 to 12',7,12],['13 or more',13,999]],c=B.map(([l,a,z])=>O.filter(o=>o.qty>=a&&o.qty<=z).length),i=c.indexOf(Math.max(...c));return anKpi('Most ordered size',O.length?B[i][0]+' brownies':'–',O.length?`${c[i]} of ${O.length} orders`:'')})(),anKpi('Notice people give',lead.length?`${(lead.reduce((a,b)=>a+b,0)/lead.length).toFixed(1)} days`:'–','from ordering to delivery')].join('');
   const oW={};O.forEach(o=>{const d=parseD(o.date);if(!d)return;const kk=wkK(d);const b=oW[kk]=oW[kk]||{n:0,q:0};b.n++;b.q+=o.qty});const ow=Object.keys(oW).map(Number);
   if(ow.length){const st=Math.min(...ow),en=Math.max(cw,...ow),cols=[];for(let kk=Math.max(st,en-7*9);kk<=en;kk+=7)cols.push([wkL(kk),(oW[kk]||{}).n||0,`${(oW[kk]||{}).q||0} brownies`,kk===cw]);$('anOw').innerHTML=anV(cols)}else $('anOw').innerHTML='<div class="empty">No orders yet.</div>';
   const sz={};O.forEach(o=>{const l=o.qty===12?'12 brownies (2 boxes)':o.qty===6?'Box of 6':o.qty===1?'One brownie':o.qty>12?'Custom, more than 12':'Custom, other amounts';sz[l]=(sz[l]||0)+1});
@@ -3357,7 +3357,11 @@ function render(){
   $('moneyTiles').innerHTML=dashTiles(profit,fund,coll);
   const nd=num(os[8]),up=num(os[9]);
   const nO=O.length,paidO=O.filter(o=>o.due>0),dueAll=paidO.reduce((a,o)=>a+o.due,0);
-  $('ovOrders').innerHTML=[mini('Orders',k(nO),'bag'),mini('Brownies sold',k(num(os[3])),'box'),''].join('');
+  {const t0=new Date();t0.setHours(0,0,0,0);const day=864e5,wkS=new Date(t0-((t0.getDay()+6)%7)*day),in7=new Date(+t0+7*day);
+  const bake=O.filter(o=>o.status!=='Delivered').filter(o=>{const d=parseD(o.del);return !d||d<in7}).reduce((a,o)=>a+o.qty,0);
+  const thisW=O.filter(o=>{const d=parseD(o.date);return d&&d>=wkS}).length,lastW=O.filter(o=>{const d=parseD(o.date);return d&&d>=new Date(wkS-7*day)&&d<wkS}).length;
+  const per={};O.forEach(o=>{const c=o.cid||o.name;if(c)per[c]=(per[c]||0)+1});const ppl=Object.values(per),rep=ppl.length?Math.round(ppl.filter(n=>n>1).length/ppl.length*100):0;
+  $('moneyTiles').insertAdjacentHTML('beforeend',[tile('Orders this week',`${thisW} (last week ${lastW})`,'',''),tile('Came back for more',ppl.length?`${rep}%`:'–','',ppl.length?`of ${ppl.length} customers`:'')].map(h=>h.replace('class="tile"','class="tile kx"')).join(''))}
   try{renderWeb()}catch(e){console.warn(e)}
   try{setTimeout(webDecor,0)}catch(e){console.warn(e)}
   {const op=S.o.filter(o=>o.status!=='Delivered'),lt=op.filter(o=>dueK(o)==='late').length,td=op.filter(o=>dueK(o)==='today').length;$('orderTiles').innerHTML=[mini('Open orders',k(op.length),'bag').replace('<div class="mini"','<div class="mini ot" role="button" tabindex="0" data-of="In process" title="Show orders in process"'),mini('Brownies due',k(op.reduce((a,o)=>a+o.qty,0)),'box').replace('<div class="mini"','<div class="mini ot" role="button" tabindex="0" data-ot="bake" title="Open the bake plan"'),mini(lt?'Late':'Due today',k(lt||td),'check').replace('<div class="mini"',`<div class="mini ot${lt?' bad':td?' warn':''}"`)].join('')}
@@ -4891,7 +4895,7 @@ const bear=new Image();bear.src='bear-peek.png';const hash=t=>{let h=7;for(const
 const F=(w,z)=>`${w} ${z}px Fredoka, Nunito, system-ui, sans-serif`;
 function card(cv,d){const x=cv.getContext('2d'),W=900,H=540,R=36;
  const im=(k,src)=>window[k]||(window[k]=(()=>{const i=new Image();i.src=src;return i})());
- const CL=im('bbCrustL','crust2-light.png'),CD=im('bbCrustD','crust2-dark.png'),CN=im('bbCrustN','crust2-n.png'),PH=im('bbPhoto','single.webp');
+ const CL=im('bbCrustL','crust3-light.png'),CD=im('bbCrustD','crust3-dark.png'),CN=im('bbCrustN','crust3-n.png'),PH=im('bbPhoto','single.webp');
  [CL,CD,CN,PH].forEach(i=>{if(!(i.complete&&i.naturalWidth))i.addEventListener('load',()=>card(cv,d),{once:true})});
  const ok=i=>i.complete&&i.naturalWidth;
  const cs=getComputedStyle(document.documentElement),V=(k,f)=>(cs.getPropertyValue(k)||'').trim()||f;
@@ -5360,16 +5364,16 @@ html body.admin #dlgOrder :is(input,select,textarea):focus{border-color:var(--ax
 /* Berry picked: the logo's colours (maroon wordmark, cocoa bear, rose tagline, blush, paper) with the rough brownie-top crust texture the shop uses. Other themes keep their own colours. */
 html[data-skin=berry] body.admin{--pri:#840000;--acc:#840000;--priTxt:#fff;--plum:#4a2a32;--card:#fff6f3;--field:#fffaf8;--bg:#f8e2de;--pink2:#f8e2de;--rose:#d87070;--coral:#d87070;--line:#ecccc6;--mute:#7a5a60;--hover:#fbebe7;--shadow:rgba(74,42,50,.28);
  --axS:#fff6f3;--axSoft:#f8e2de;--axInk:#4a2a32;--axBerry:#840000;--axB:rgba(128,0,0,.14);--axSh:0 1px 0 rgba(128,0,0,.06),0 22px 44px -28px rgba(74,42,50,.5);--axRose:#840000}
-html[data-skin=berry] body.admin{background:url(crust2-light.png) 0 0/384px 384px,#f8e2de!important}
-@media(min-width:1280px){html[data-skin=berry]:root body.admin.admin .top{background:url(crust2-light.png) 0 0/384px 384px,#fff6f3!important;border-right:1px solid rgba(128,0,0,.14)!important}
- html[data-skin=berry] body.admin .top .tab[aria-selected=true]{background:url(crust2-dark.png) 0 0/384px 384px,#840000!important;color:#fff!important;box-shadow:0 10px 22px -14px #4a2a32!important}
+html[data-skin=berry] body.admin{background:url(crust3-light.png) 0 0/384px 384px,#f8e2de!important}
+@media(min-width:1280px){html[data-skin=berry]:root body.admin.admin .top{background:url(crust3-light.png) 0 0/384px 384px,#fff6f3!important;border-right:1px solid rgba(128,0,0,.14)!important}
+ html[data-skin=berry] body.admin .top .tab[aria-selected=true]{background:url(crust3-dark.png) 0 0/384px 384px,#840000!important;color:#fff!important;box-shadow:0 10px 22px -14px #4a2a32!important}
  html[data-skin=berry] body.admin .top .tab[aria-selected=true] svg{color:#fff!important}}
 html[data-skin=berry] body.admin .view:not(#ledger):not(#accounts) :is(.sec h2,.hubH h2,.board h3),html[data-skin=berry] body.admin .view:not(#ledger):not(#accounts)>.pageB .helloTx b,html[data-skin=berry] body.admin #overview #helloT{background:none!important;-webkit-text-fill-color:#840000!important;color:#840000!important}
-html[data-skin=berry] body.admin .btn:not(.alt){background:url(crust2-dark.png) 0 0/384px 384px,#840000!important;border-color:#840000!important;color:#fff!important;box-shadow:0 10px 20px -12px rgba(74,42,50,.7)!important}
+html[data-skin=berry] body.admin .btn:not(.alt){background:url(crust3-dark.png) 0 0/384px 384px,#840000!important;border-color:#840000!important;color:#fff!important;box-shadow:0 10px 20px -12px rgba(74,42,50,.7)!important}
 html[data-skin=berry] body.admin .btn.alt{background:#f8e2de!important;color:#840000!important}
 html[data-skin=berry] body.admin .btn.alt:hover:not(:disabled){background:#f3d2cc!important}
-html[data-skin=berry] body.admin #overview .cash,html[data-skin=berry] body.admin .cash{background:url(crust2-dark.png) 0 0/384px 384px,#840000!important}
-html[data-skin=berry] body.admin .view>.pageB .pbIc,html[data-skin=berry] body.admin .hubI{background:url(crust2-dark.png) 0 0/384px 384px,#4a2a32!important;color:#fff!important}
+html[data-skin=berry] body.admin #overview .cash,html[data-skin=berry] body.admin .cash{background:url(crust3-dark.png) 0 0/384px 384px,#840000!important}
+html[data-skin=berry] body.admin .view>.pageB .pbIc,html[data-skin=berry] body.admin .hubI{background:url(crust3-dark.png) 0 0/384px 384px,#4a2a32!important;color:#fff!important}
 html[data-skin=berry] body.admin .view:not(#ledger):not(#accounts) .tile::before{background:#d87070!important}
 html[data-skin=berry] body.admin footer .kbdHelp::before{color:#d87070}
 html[data-skin=berry] body.admin .ycT[aria-checked=true] i{background:#840000}
@@ -5806,16 +5810,16 @@ const qs=$('nxQS');if(qs)qs.addEventListener('change',()=>setTimeout(ask,250));i
 /* Dec 28 (bbNx5): no descriptive lines on the customer side, home address off the page; colours from the logo (maroon #840000, cocoa #4a2a32, rose #d87070, blush #f8e2de) on a rough brownie-crust texture */
 (()=>{const st=document.createElement('style');st.id='bbNx5';st.textContent=`
 body:not(.admin) #nxHome .nxKick,body:not(.admin) #nxHome .nxHero p,:root body:not(.admin) #nxHome .nxHero ul.nxFacts,body:not(.admin) #nxMenu .nxSub,body:not(.admin) #nxMenu .nxTag,body:not(.admin) #nxMenu .nxPrices,body:not(.admin) #nxQE,body:not(.admin) #nxBox .nxEmpty,body:not(.admin) #cHint,body:not(.admin) #cPu,body:not(.admin) .nxFoot .nxMap,body:not(.admin) .nxFoot .nxFBrand p,body:not(.admin) #sWorld .lead,body:not(.admin) #sCard .lead,body:not(.admin) #bcHint,body:not(.admin) #sPlay .ghelp,body:not(.admin) #sPlay .keys,body:not(.admin) #sFaq .say small,body:not(.admin) .bbNo5{display:none!important}
-:root[data-skin] body:not(.admin),html body:not(.admin){--nx-berry:#840000;--nx-berry2:#9a1010;--nx-ink:#4a2a32;--nx-sub:#7a4a52;--nx-paper:#fff6f3;--nx-pink:#fbe9e6;--nx-pink2:#f2c9c4;--nx-coral:#d87070;--nx-line:rgba(128,0,0,.16);background:url(crust2-light.png) 0 0/384px 384px,#f8e2de!important}
-:root[data-skin] body:not(.admin) .top,html body:not(.admin) .top{background:url(crust2-light.png) 0 0/384px 384px,#fbe9e6!important;border-bottom:2px solid rgba(128,0,0,.14)!important}
-html body:not(.admin) .nxHero{background:url(crust2-dark.png) 0 0/384px 384px,#840000!important;border:0!important;color:#fff}
+:root[data-skin] body:not(.admin),html body:not(.admin){--nx-berry:#840000;--nx-berry2:#9a1010;--nx-ink:#4a2a32;--nx-sub:#7a4a52;--nx-paper:#fff6f3;--nx-pink:#fbe9e6;--nx-pink2:#f2c9c4;--nx-coral:#d87070;--nx-line:rgba(128,0,0,.16);background:url(crust3-light.png) 0 0/384px 384px,#f8e2de!important}
+:root[data-skin] body:not(.admin) .top,html body:not(.admin) .top{background:url(crust3-light.png) 0 0/384px 384px,#fbe9e6!important;border-bottom:2px solid rgba(128,0,0,.14)!important}
+html body:not(.admin) .nxHero{background:url(crust3-dark.png) 0 0/384px 384px,#840000!important;border:0!important;color:#fff}
 html body:not(.admin) .nxHero h1,html body:not(.admin) .nxHero h2{color:#fff!important;-webkit-text-fill-color:#fff!important}
 html body:not(.admin) .nxHero h1 em,html body:not(.admin) .nxHero h1 i,html body:not(.admin) .nxHero h1 span{color:#f2c9c4!important;-webkit-text-fill-color:#f2c9c4!important;background:none!important}
 html body:not(.admin) .nxHero .btn,html body:not(.admin) .nxHero button{background:#fbe9e6!important;color:#840000!important;border-color:#fbe9e6!important}
-html body:not(.admin) .nxCard:not(.nxHero),html body:not(.admin) .nxPick{background:url(crust2-light.png) 0 0/384px 384px,#fff6f3!important;border:2px solid rgba(128,0,0,.14)!important}
-html body:not(.admin) #nxBox{background:url(crust2-dark.png) 0 0/384px 384px,#840000!important}
+html body:not(.admin) .nxCard:not(.nxHero),html body:not(.admin) .nxPick{background:url(crust3-light.png) 0 0/384px 384px,#fff6f3!important;border:2px solid rgba(128,0,0,.14)!important}
+html body:not(.admin) #nxBox{background:url(crust3-dark.png) 0 0/384px 384px,#840000!important}
 html body:not(.admin) .bbPg button[aria-current="true"],html body:not(.admin) .navShop .pgT[aria-current="true"]{background:#840000!important;color:#fff!important}
-html body:not(.admin) .nxFoot{background:url(crust2-dark.png) 0 0/384px 384px,#4a2a32!important}
+html body:not(.admin) .nxFoot{background:url(crust3-dark.png) 0 0/384px 384px,#4a2a32!important}
 html body:not(.admin) #nxQS{accent-color:#840000}
 html body:not(.admin) #nxDet{background:none!important;border:0!important;box-shadow:none!important;outline:0!important;padding-left:0!important;padding-right:0!important}
 html body:not(.admin) #nxBox .sendrow .go[aria-disabled="true"]{background:#fbe9e6!important;color:#840000!important;border-color:#fbe9e6!important;opacity:.45!important;filter:none!important}
@@ -5852,127 +5856,127 @@ const six=pb.querySelector('.nxChips [data-n="6"]');if(six)six.textContent='6';}
 
 <style id="bbThemesEpic">/* Dec 29: owner themes rebuilt. Each theme: its own bold colours on the brownie texture, no gradients. Berry keeps the logo red. */
 html[data-skin=blueberry]:root{color-scheme:light;--bg:#c3c9f5;--card:#f4f5ff;--field:#ffffff;--head:#aeb6f0;--headInk:#141850;--pink2:#e4e7fd;--rose:#3d47c9;--line:#a9b1ec;--pri:#3d47c9;--priTxt:#ffffff;--acc:#2a2f8f;--plum:#141850;--mute:#4a5190;--coral:#2a2f8f;--hover:#e4e7fd;--brand:#e4e7fd;--shadow:rgba(61,71,201,.35);--rg:#3d47c9;--gHead:#aeb6f0;--gCard:#f4f5ff;--gBanner:#f4f5ff}
-html[data-skin=blueberry]:root body.admin{background:url(crust2-n.png) 0 0/384px 384px,#c3c9f5!important;color:#141850}
-html[data-skin=blueberry]:root body.admin .top{background:url(crust2-n.png) 0 0/384px 384px,#aeb6f0!important;border-color:#a9b1ec!important}
+html[data-skin=blueberry]:root body.admin{background:url(crust3-n.png) 0 0/384px 384px,#c3c9f5!important;color:#141850}
+html[data-skin=blueberry]:root body.admin .top{background:url(crust3-n.png) 0 0/384px 384px,#aeb6f0!important;border-color:#a9b1ec!important}
 html[data-skin=blueberry]:root body.admin .card,html[data-skin=blueberry]:root body.admin .hello,html[data-skin=blueberry]:root body.admin .tile,html[data-skin=blueberry]:root body.admin .hubC{background:#f4f5ff!important;border-color:#a9b1ec!important}
-html[data-skin=blueberry]:root body.admin .cash{background:url(crust2-n.png) 0 0/384px 384px,#262c8a!important;color:#fff!important;box-shadow:0 18px 40px -22px rgba(61,71,201,.35)!important;border:1px solid #3d47c955!important}
-html[data-skin=blueberry]:root body.admin .top .tab[aria-selected=true],html[data-skin=blueberry]:root body.admin .btn:not(.alt){background:url(crust2-n.png) 0 0/384px 384px,#3d47c9!important;border-color:#3d47c9!important;color:#ffffff!important;box-shadow:0 10px 22px -14px rgba(61,71,201,.35)!important}
+html[data-skin=blueberry]:root body.admin .cash{background:url(crust3-n.png) 0 0/384px 384px,#262c8a!important;color:#fff!important;box-shadow:0 18px 40px -22px rgba(61,71,201,.35)!important;border:1px solid #3d47c955!important}
+html[data-skin=blueberry]:root body.admin .top .tab[aria-selected=true],html[data-skin=blueberry]:root body.admin .btn:not(.alt){background:url(crust3-n.png) 0 0/384px 384px,#3d47c9!important;border-color:#3d47c9!important;color:#ffffff!important;box-shadow:0 10px 22px -14px rgba(61,71,201,.35)!important}
 html[data-skin=blueberry]:root body.admin .btn.alt{background:#e4e7fd!important;color:#141850!important;border-color:#a9b1ec!important}
 html[data-skin=blueberry]:root body.admin h1,html[data-skin=blueberry]:root body.admin h2,html[data-skin=blueberry]:root body.admin .hello b,html[data-skin=blueberry]:root body.admin .brand b{color:#2a2f8f!important}
 html[data-skin=caramel]:root{color-scheme:light;--bg:#efc48c;--card:#fff4e4;--field:#fffaf2;--head:#e4ad68;--headInk:#3a1c06;--pink2:#fbe6c8;--rose:#a2470c;--line:#e2b47a;--pri:#a2470c;--priTxt:#ffffff;--acc:#7a330a;--plum:#3a1c06;--mute:#7a4a22;--coral:#7a330a;--hover:#fbe6c8;--brand:#fbe6c8;--shadow:rgba(162,71,12,.35);--rg:#a2470c;--gHead:#e4ad68;--gCard:#fff4e4;--gBanner:#fff4e4}
-html[data-skin=caramel]:root body.admin{background:url(crust2-n.png) 0 0/384px 384px,#efc48c!important;color:#3a1c06}
-html[data-skin=caramel]:root body.admin .top{background:url(crust2-n.png) 0 0/384px 384px,#e4ad68!important;border-color:#e2b47a!important}
+html[data-skin=caramel]:root body.admin{background:url(crust3-n.png) 0 0/384px 384px,#efc48c!important;color:#3a1c06}
+html[data-skin=caramel]:root body.admin .top{background:url(crust3-n.png) 0 0/384px 384px,#e4ad68!important;border-color:#e2b47a!important}
 html[data-skin=caramel]:root body.admin .card,html[data-skin=caramel]:root body.admin .hello,html[data-skin=caramel]:root body.admin .tile,html[data-skin=caramel]:root body.admin .hubC{background:#fff4e4!important;border-color:#e2b47a!important}
-html[data-skin=caramel]:root body.admin .cash{background:url(crust2-n.png) 0 0/384px 384px,#8a3b0a!important;color:#fff!important;box-shadow:0 18px 40px -22px rgba(162,71,12,.35)!important;border:1px solid #a2470c55!important}
-html[data-skin=caramel]:root body.admin .top .tab[aria-selected=true],html[data-skin=caramel]:root body.admin .btn:not(.alt){background:url(crust2-n.png) 0 0/384px 384px,#a2470c!important;border-color:#a2470c!important;color:#ffffff!important;box-shadow:0 10px 22px -14px rgba(162,71,12,.35)!important}
+html[data-skin=caramel]:root body.admin .cash{background:url(crust3-n.png) 0 0/384px 384px,#8a3b0a!important;color:#fff!important;box-shadow:0 18px 40px -22px rgba(162,71,12,.35)!important;border:1px solid #a2470c55!important}
+html[data-skin=caramel]:root body.admin .top .tab[aria-selected=true],html[data-skin=caramel]:root body.admin .btn:not(.alt){background:url(crust3-n.png) 0 0/384px 384px,#a2470c!important;border-color:#a2470c!important;color:#ffffff!important;box-shadow:0 10px 22px -14px rgba(162,71,12,.35)!important}
 html[data-skin=caramel]:root body.admin .btn.alt{background:#fbe6c8!important;color:#3a1c06!important;border-color:#e2b47a!important}
 html[data-skin=caramel]:root body.admin h1,html[data-skin=caramel]:root body.admin h2,html[data-skin=caramel]:root body.admin .hello b,html[data-skin=caramel]:root body.admin .brand b{color:#7a330a!important}
 html[data-skin=midnightberry]:root{color-scheme:dark;--bg:#14070d;--card:#22101a;--field:#2c1522;--head:#1b0b13;--headInk:#ffe8f0;--pink2:#2e1523;--rose:#ff5c8a;--line:#3d1a2b;--pri:#ff5c8a;--priTxt:#1a1206;--acc:#ff8fb0;--plum:#ffe8f0;--mute:#d79ab0;--coral:#ff8fb0;--hover:#2e1523;--brand:#2e1523;--shadow:rgba(255,92,138,.35);--rg:#ff5c8a;--gHead:#1b0b13;--gCard:#22101a;--gBanner:#22101a}
-html[data-skin=midnightberry]:root body.admin{background:url(crust2-n.png) 0 0/384px 384px,#14070d!important;color:#ffe8f0}
-html[data-skin=midnightberry]:root body.admin .top{background:url(crust2-n.png) 0 0/384px 384px,#1b0b13!important;border-color:#3d1a2b!important}
+html[data-skin=midnightberry]:root body.admin{background:url(crust3-n.png) 0 0/384px 384px,#14070d!important;color:#ffe8f0}
+html[data-skin=midnightberry]:root body.admin .top{background:url(crust3-n.png) 0 0/384px 384px,#1b0b13!important;border-color:#3d1a2b!important}
 html[data-skin=midnightberry]:root body.admin .card,html[data-skin=midnightberry]:root body.admin .hello,html[data-skin=midnightberry]:root body.admin .tile,html[data-skin=midnightberry]:root body.admin .hubC{background:#22101a!important;border-color:#3d1a2b!important}
-html[data-skin=midnightberry]:root body.admin .cash{background:url(crust2-n.png) 0 0/384px 384px,#7a0f35!important;color:#fff!important;box-shadow:0 18px 40px -22px rgba(255,92,138,.35)!important;border:1px solid #ff5c8a55!important}
-html[data-skin=midnightberry]:root body.admin .top .tab[aria-selected=true],html[data-skin=midnightberry]:root body.admin .btn:not(.alt){background:url(crust2-n.png) 0 0/384px 384px,#ff5c8a!important;border-color:#ff5c8a!important;color:#1a1206!important;box-shadow:0 10px 22px -14px rgba(255,92,138,.35)!important}
+html[data-skin=midnightberry]:root body.admin .cash{background:url(crust3-n.png) 0 0/384px 384px,#7a0f35!important;color:#fff!important;box-shadow:0 18px 40px -22px rgba(255,92,138,.35)!important;border:1px solid #ff5c8a55!important}
+html[data-skin=midnightberry]:root body.admin .top .tab[aria-selected=true],html[data-skin=midnightberry]:root body.admin .btn:not(.alt){background:url(crust3-n.png) 0 0/384px 384px,#ff5c8a!important;border-color:#ff5c8a!important;color:#1a1206!important;box-shadow:0 10px 22px -14px rgba(255,92,138,.35)!important}
 html[data-skin=midnightberry]:root body.admin .btn.alt{background:#2e1523!important;color:#ffe8f0!important;border-color:#3d1a2b!important}
 html[data-skin=midnightberry]:root body.admin h1,html[data-skin=midnightberry]:root body.admin h2,html[data-skin=midnightberry]:root body.admin .hello b,html[data-skin=midnightberry]:root body.admin .brand b{color:#ffe8f0!important}
 html[data-skin=chocolate]:root{color-scheme:dark;--bg:#1d110a;--card:#2b1a11;--field:#352116;--head:#24150d;--headInk:#f7e9dc;--pink2:#36221a;--rose:#e9a35a;--line:#43291b;--pri:#e9a35a;--priTxt:#1a1206;--acc:#f2c08a;--plum:#f7e9dc;--mute:#cfa98a;--coral:#f2c08a;--hover:#36221a;--brand:#36221a;--shadow:rgba(233,163,90,.3);--rg:#e9a35a;--gHead:#24150d;--gCard:#2b1a11;--gBanner:#2b1a11}
-html[data-skin=chocolate]:root body.admin{background:url(crust2-n.png) 0 0/384px 384px,#1d110a!important;color:#f7e9dc}
-html[data-skin=chocolate]:root body.admin .top{background:url(crust2-n.png) 0 0/384px 384px,#24150d!important;border-color:#43291b!important}
+html[data-skin=chocolate]:root body.admin{background:url(crust3-n.png) 0 0/384px 384px,#1d110a!important;color:#f7e9dc}
+html[data-skin=chocolate]:root body.admin .top{background:url(crust3-n.png) 0 0/384px 384px,#24150d!important;border-color:#43291b!important}
 html[data-skin=chocolate]:root body.admin .card,html[data-skin=chocolate]:root body.admin .hello,html[data-skin=chocolate]:root body.admin .tile,html[data-skin=chocolate]:root body.admin .hubC{background:#2b1a11!important;border-color:#43291b!important}
-html[data-skin=chocolate]:root body.admin .cash{background:url(crust2-n.png) 0 0/384px 384px,#5a3320!important;color:#fff!important;box-shadow:0 18px 40px -22px rgba(233,163,90,.3)!important;border:1px solid #e9a35a55!important}
-html[data-skin=chocolate]:root body.admin .top .tab[aria-selected=true],html[data-skin=chocolate]:root body.admin .btn:not(.alt){background:url(crust2-n.png) 0 0/384px 384px,#e9a35a!important;border-color:#e9a35a!important;color:#1a1206!important;box-shadow:0 10px 22px -14px rgba(233,163,90,.3)!important}
+html[data-skin=chocolate]:root body.admin .cash{background:url(crust3-n.png) 0 0/384px 384px,#5a3320!important;color:#fff!important;box-shadow:0 18px 40px -22px rgba(233,163,90,.3)!important;border:1px solid #e9a35a55!important}
+html[data-skin=chocolate]:root body.admin .top .tab[aria-selected=true],html[data-skin=chocolate]:root body.admin .btn:not(.alt){background:url(crust3-n.png) 0 0/384px 384px,#e9a35a!important;border-color:#e9a35a!important;color:#1a1206!important;box-shadow:0 10px 22px -14px rgba(233,163,90,.3)!important}
 html[data-skin=chocolate]:root body.admin .btn.alt{background:#36221a!important;color:#f7e9dc!important;border-color:#43291b!important}
 html[data-skin=chocolate]:root body.admin h1,html[data-skin=chocolate]:root body.admin h2,html[data-skin=chocolate]:root body.admin .hello b,html[data-skin=chocolate]:root body.admin .brand b{color:#f7e9dc!important}
 html[data-skin=galaxy]:root{color-scheme:dark;--bg:#0a0820;--card:#161335;--field:#1e1a44;--head:#110e2b;--headInk:#f0eaff;--pink2:#211c4a;--rose:#8b5cf6;--line:#2c2660;--pri:#8b5cf6;--priTxt:#1a1206;--acc:#f472b6;--plum:#f0eaff;--mute:#b3a6e8;--coral:#f472b6;--hover:#211c4a;--brand:#211c4a;--shadow:rgba(139,92,246,.4);--rg:#8b5cf6;--gHead:#110e2b;--gCard:#161335;--gBanner:#161335}
-html[data-skin=galaxy]:root body.admin{background:url(crust2-n.png) 0 0/384px 384px,#0a0820!important;color:#f0eaff}
-html[data-skin=galaxy]:root body.admin .top{background:url(crust2-n.png) 0 0/384px 384px,#110e2b!important;border-color:#2c2660!important}
+html[data-skin=galaxy]:root body.admin{background:url(crust3-n.png) 0 0/384px 384px,#0a0820!important;color:#f0eaff}
+html[data-skin=galaxy]:root body.admin .top{background:url(crust3-n.png) 0 0/384px 384px,#110e2b!important;border-color:#2c2660!important}
 html[data-skin=galaxy]:root body.admin .card,html[data-skin=galaxy]:root body.admin .hello,html[data-skin=galaxy]:root body.admin .tile,html[data-skin=galaxy]:root body.admin .hubC{background:#161335!important;border-color:#2c2660!important}
-html[data-skin=galaxy]:root body.admin .cash{background:url(crust2-n.png) 0 0/384px 384px,#3b1d8f!important;color:#fff!important;box-shadow:0 18px 40px -22px rgba(139,92,246,.4)!important;border:1px solid #8b5cf655!important}
-html[data-skin=galaxy]:root body.admin .top .tab[aria-selected=true],html[data-skin=galaxy]:root body.admin .btn:not(.alt){background:url(crust2-n.png) 0 0/384px 384px,#8b5cf6!important;border-color:#8b5cf6!important;color:#1a1206!important;box-shadow:0 10px 22px -14px rgba(139,92,246,.4)!important}
+html[data-skin=galaxy]:root body.admin .cash{background:url(crust3-n.png) 0 0/384px 384px,#3b1d8f!important;color:#fff!important;box-shadow:0 18px 40px -22px rgba(139,92,246,.4)!important;border:1px solid #8b5cf655!important}
+html[data-skin=galaxy]:root body.admin .top .tab[aria-selected=true],html[data-skin=galaxy]:root body.admin .btn:not(.alt){background:url(crust3-n.png) 0 0/384px 384px,#8b5cf6!important;border-color:#8b5cf6!important;color:#1a1206!important;box-shadow:0 10px 22px -14px rgba(139,92,246,.4)!important}
 html[data-skin=galaxy]:root body.admin .btn.alt{background:#211c4a!important;color:#f0eaff!important;border-color:#2c2660!important}
 html[data-skin=galaxy]:root body.admin h1,html[data-skin=galaxy]:root body.admin h2,html[data-skin=galaxy]:root body.admin .hello b,html[data-skin=galaxy]:root body.admin .brand b{color:#f0eaff!important}
 html[data-skin=forest]:root{color-scheme:dark;--bg:#0c1a13;--card:#13261c;--field:#183024;--head:#10211a;--headInk:#e8f8ee;--pink2:#1a3326;--rose:#4ade80;--line:#21402f;--pri:#4ade80;--priTxt:#1a1206;--acc:#86efac;--plum:#e8f8ee;--mute:#9fd3b4;--coral:#86efac;--hover:#1a3326;--brand:#1a3326;--shadow:rgba(74,222,128,.3);--rg:#4ade80;--gHead:#10211a;--gCard:#13261c;--gBanner:#13261c}
-html[data-skin=forest]:root body.admin{background:url(crust2-n.png) 0 0/384px 384px,#0c1a13!important;color:#e8f8ee}
-html[data-skin=forest]:root body.admin .top{background:url(crust2-n.png) 0 0/384px 384px,#10211a!important;border-color:#21402f!important}
+html[data-skin=forest]:root body.admin{background:url(crust3-n.png) 0 0/384px 384px,#0c1a13!important;color:#e8f8ee}
+html[data-skin=forest]:root body.admin .top{background:url(crust3-n.png) 0 0/384px 384px,#10211a!important;border-color:#21402f!important}
 html[data-skin=forest]:root body.admin .card,html[data-skin=forest]:root body.admin .hello,html[data-skin=forest]:root body.admin .tile,html[data-skin=forest]:root body.admin .hubC{background:#13261c!important;border-color:#21402f!important}
-html[data-skin=forest]:root body.admin .cash{background:url(crust2-n.png) 0 0/384px 384px,#14532d!important;color:#fff!important;box-shadow:0 18px 40px -22px rgba(74,222,128,.3)!important;border:1px solid #4ade8055!important}
-html[data-skin=forest]:root body.admin .top .tab[aria-selected=true],html[data-skin=forest]:root body.admin .btn:not(.alt){background:url(crust2-n.png) 0 0/384px 384px,#4ade80!important;border-color:#4ade80!important;color:#1a1206!important;box-shadow:0 10px 22px -14px rgba(74,222,128,.3)!important}
+html[data-skin=forest]:root body.admin .cash{background:url(crust3-n.png) 0 0/384px 384px,#14532d!important;color:#fff!important;box-shadow:0 18px 40px -22px rgba(74,222,128,.3)!important;border:1px solid #4ade8055!important}
+html[data-skin=forest]:root body.admin .top .tab[aria-selected=true],html[data-skin=forest]:root body.admin .btn:not(.alt){background:url(crust3-n.png) 0 0/384px 384px,#4ade80!important;border-color:#4ade80!important;color:#1a1206!important;box-shadow:0 10px 22px -14px rgba(74,222,128,.3)!important}
 html[data-skin=forest]:root body.admin .btn.alt{background:#1a3326!important;color:#e8f8ee!important;border-color:#21402f!important}
 html[data-skin=forest]:root body.admin h1,html[data-skin=forest]:root body.admin h2,html[data-skin=forest]:root body.admin .hello b,html[data-skin=forest]:root body.admin .brand b{color:#e8f8ee!important}
 html[data-skin=noir]:root{color-scheme:dark;--bg:#090909;--card:#141312;--field:#1c1a18;--head:#0f0e0d;--headInk:#f6f1e7;--pink2:#1f1c18;--rose:#e8b54a;--line:#2a2621;--pri:#e8b54a;--priTxt:#1a1206;--acc:#f5d27e;--plum:#f6f1e7;--mute:#bdb3a0;--coral:#f5d27e;--hover:#1f1c18;--brand:#1f1c18;--shadow:rgba(232,181,74,.3);--rg:#e8b54a;--gHead:#0f0e0d;--gCard:#141312;--gBanner:#141312}
-html[data-skin=noir]:root body.admin{background:url(crust2-n.png) 0 0/384px 384px,#090909!important;color:#f6f1e7}
-html[data-skin=noir]:root body.admin .top{background:url(crust2-n.png) 0 0/384px 384px,#0f0e0d!important;border-color:#2a2621!important}
+html[data-skin=noir]:root body.admin{background:url(crust3-n.png) 0 0/384px 384px,#090909!important;color:#f6f1e7}
+html[data-skin=noir]:root body.admin .top{background:url(crust3-n.png) 0 0/384px 384px,#0f0e0d!important;border-color:#2a2621!important}
 html[data-skin=noir]:root body.admin .card,html[data-skin=noir]:root body.admin .hello,html[data-skin=noir]:root body.admin .tile,html[data-skin=noir]:root body.admin .hubC{background:#141312!important;border-color:#2a2621!important}
-html[data-skin=noir]:root body.admin .cash{background:url(crust2-n.png) 0 0/384px 384px,#1d1810!important;color:#fff!important;box-shadow:0 18px 40px -22px rgba(232,181,74,.3)!important;border:1px solid #e8b54a55!important}
-html[data-skin=noir]:root body.admin .top .tab[aria-selected=true],html[data-skin=noir]:root body.admin .btn:not(.alt){background:url(crust2-n.png) 0 0/384px 384px,#e8b54a!important;border-color:#e8b54a!important;color:#1a1206!important;box-shadow:0 10px 22px -14px rgba(232,181,74,.3)!important}
+html[data-skin=noir]:root body.admin .cash{background:url(crust3-n.png) 0 0/384px 384px,#1d1810!important;color:#fff!important;box-shadow:0 18px 40px -22px rgba(232,181,74,.3)!important;border:1px solid #e8b54a55!important}
+html[data-skin=noir]:root body.admin .top .tab[aria-selected=true],html[data-skin=noir]:root body.admin .btn:not(.alt){background:url(crust3-n.png) 0 0/384px 384px,#e8b54a!important;border-color:#e8b54a!important;color:#1a1206!important;box-shadow:0 10px 22px -14px rgba(232,181,74,.3)!important}
 html[data-skin=noir]:root body.admin .btn.alt{background:#1f1c18!important;color:#f6f1e7!important;border-color:#2a2621!important}
 html[data-skin=noir]:root body.admin h1,html[data-skin=noir]:root body.admin h2,html[data-skin=noir]:root body.admin .hello b,html[data-skin=noir]:root body.admin .brand b{color:#f6f1e7!important}
 
 /* Berry rebuilt like the others: logo red on rose */
 html[data-skin=berry]:root{color-scheme:light;--bg:#efb6c2;--card:#fff3f5;--field:#ffffff;--head:#e8a2b2;--headInk:#3a0a12;--pink2:#fbe1e6;--rose:#840000;--line:#e2a0ae;--pri:#840000;--priTxt:#fff;--acc:#840000;--plum:#3a0a12;--mute:#7a3a46;--coral:#c0405a;--hover:#fbe1e6;--brand:#fbe1e6;--shadow:rgba(132,0,0,.35);--rg:#840000;--gHead:#e8a2b2;--gCard:#fff3f5;--gBanner:#fff3f5}
-html[data-skin=berry]:root body.admin.admin{background:url(crust2-n.png) 0 0/384px 384px,#efb6c2!important;color:#3a0a12}
-html[data-skin=berry]:root body.admin.admin .top{background:url(crust2-n.png) 0 0/384px 384px,#e8a2b2!important;border-color:#e2a0ae!important}
+html[data-skin=berry]:root body.admin.admin{background:url(crust3-n.png) 0 0/384px 384px,#efb6c2!important;color:#3a0a12}
+html[data-skin=berry]:root body.admin.admin .top{background:url(crust3-n.png) 0 0/384px 384px,#e8a2b2!important;border-color:#e2a0ae!important}
 html[data-skin=berry]:root body.admin.admin .card,html[data-skin=berry]:root body.admin.admin .hello,html[data-skin=berry]:root body.admin.admin .tile,html[data-skin=berry]:root body.admin.admin .hubC{background:#fff3f5!important;border-color:#e2a0ae!important}
-html[data-skin=berry]:root body.admin.admin .cash,html[data-skin=berry]:root body.admin.admin #overview .cash{background:url(crust2-n.png) 0 0/384px 384px,#840000!important;color:#fff!important;box-shadow:0 18px 40px -22px rgba(132,0,0,.35)!important;border:1px solid #84000055!important}
-html[data-skin=berry]:root body.admin.admin .top .tab[aria-selected=true],html[data-skin=berry]:root body.admin.admin .btn:not(.alt){background:url(crust2-n.png) 0 0/384px 384px,#840000!important;border-color:#840000!important;color:#fff!important;box-shadow:0 10px 22px -14px rgba(132,0,0,.35)!important}
+html[data-skin=berry]:root body.admin.admin .cash,html[data-skin=berry]:root body.admin.admin #overview .cash{background:url(crust3-n.png) 0 0/384px 384px,#840000!important;color:#fff!important;box-shadow:0 18px 40px -22px rgba(132,0,0,.35)!important;border:1px solid #84000055!important}
+html[data-skin=berry]:root body.admin.admin .top .tab[aria-selected=true],html[data-skin=berry]:root body.admin.admin .btn:not(.alt){background:url(crust3-n.png) 0 0/384px 384px,#840000!important;border-color:#840000!important;color:#fff!important;box-shadow:0 10px 22px -14px rgba(132,0,0,.35)!important}
 html[data-skin=berry]:root body.admin.admin .btn.alt{background:#fbe1e6!important;color:#3a0a12!important;border-color:#e2a0ae!important}
 html[data-skin=berry]:root body.admin.admin h1,html[data-skin=berry]:root body.admin.admin h2,html[data-skin=berry]:root body.admin.admin .hello b,html[data-skin=berry]:root body.admin.admin .brand b{color:#840000!important}
-html[data-skin=berry]:root body.admin.admin .view>.pageB .pbIc,html[data-skin=berry]:root body.admin.admin .hubI{background:url(crust2-n.png) 0 0/384px 384px,#840000!important;color:#fff!important}
+html[data-skin=berry]:root body.admin.admin .view>.pageB .pbIc,html[data-skin=berry]:root body.admin.admin .hubI{background:url(crust3-n.png) 0 0/384px 384px,#840000!important;color:#fff!important}
 
 /* Dec 29: shop wears the same themes as the owner side: same bg and card variation */
-html[data-skin=berry]:root body:not(.admin){--nx-berry:#840000;--nx-berry2:#840000;--nx-ink:#3a0a12;--nx-sub:#7a3a46;--nx-paper:#fff3f5;--nx-pink:#fbe1e6;--nx-pink2:#e2a0ae;--nx-coral:#840000;--nx-line:#e2a0ae;background:url(crust2-n.png) 0 0/384px 384px,#efb6c2!important;color:#3a0a12}
-html[data-skin=berry]:root body:not(.admin) .top{background:url(crust2-n.png) 0 0/384px 384px,#e8a2b2!important;border-color:#e2a0ae!important}
+html[data-skin=berry]:root body:not(.admin){--nx-berry:#840000;--nx-berry2:#840000;--nx-ink:#3a0a12;--nx-sub:#7a3a46;--nx-paper:#fff3f5;--nx-pink:#fbe1e6;--nx-pink2:#e2a0ae;--nx-coral:#840000;--nx-line:#e2a0ae;background:url(crust3-n.png) 0 0/384px 384px,#efb6c2!important;color:#3a0a12}
+html[data-skin=berry]:root body:not(.admin) .top{background:url(crust3-n.png) 0 0/384px 384px,#e8a2b2!important;border-color:#e2a0ae!important}
 html[data-skin=berry]:root body:not(.admin) .nxCard:not(.nxHero),html[data-skin=berry]:root body:not(.admin) .nxPick{background:#fff3f5!important;border-color:#e2a0ae!important;color:#3a0a12}
-html[data-skin=berry]:root body:not(.admin) .nxHero,html[data-skin=berry]:root body:not(.admin) #nxBox{background:url(crust2-n.png) 0 0/384px 384px,#840000!important;color:#fff}
-html[data-skin=berry]:root body:not(.admin) .nxFoot{background:url(crust2-n.png) 0 0/384px 384px,#4a1018!important}
-html[data-skin=blueberry]:root body:not(.admin){--nx-berry:#3d47c9;--nx-berry2:#262c8a;--nx-ink:#141850;--nx-sub:#4a5190;--nx-paper:#f4f5ff;--nx-pink:#e4e7fd;--nx-pink2:#a9b1ec;--nx-coral:#3d47c9;--nx-line:#a9b1ec;background:url(crust2-n.png) 0 0/384px 384px,#c3c9f5!important;color:#141850}
-html[data-skin=blueberry]:root body:not(.admin) .top{background:url(crust2-n.png) 0 0/384px 384px,#aeb6f0!important;border-color:#a9b1ec!important}
+html[data-skin=berry]:root body:not(.admin) .nxHero,html[data-skin=berry]:root body:not(.admin) #nxBox{background:url(crust3-n.png) 0 0/384px 384px,#840000!important;color:#fff}
+html[data-skin=berry]:root body:not(.admin) .nxFoot{background:url(crust3-n.png) 0 0/384px 384px,#4a1018!important}
+html[data-skin=blueberry]:root body:not(.admin){--nx-berry:#3d47c9;--nx-berry2:#262c8a;--nx-ink:#141850;--nx-sub:#4a5190;--nx-paper:#f4f5ff;--nx-pink:#e4e7fd;--nx-pink2:#a9b1ec;--nx-coral:#3d47c9;--nx-line:#a9b1ec;background:url(crust3-n.png) 0 0/384px 384px,#c3c9f5!important;color:#141850}
+html[data-skin=blueberry]:root body:not(.admin) .top{background:url(crust3-n.png) 0 0/384px 384px,#aeb6f0!important;border-color:#a9b1ec!important}
 html[data-skin=blueberry]:root body:not(.admin) .nxCard:not(.nxHero),html[data-skin=blueberry]:root body:not(.admin) .nxPick{background:#f4f5ff!important;border-color:#a9b1ec!important;color:#141850}
-html[data-skin=blueberry]:root body:not(.admin) .nxHero,html[data-skin=blueberry]:root body:not(.admin) #nxBox{background:url(crust2-n.png) 0 0/384px 384px,#262c8a!important;color:#fff}
-html[data-skin=blueberry]:root body:not(.admin) .nxFoot{background:url(crust2-n.png) 0 0/384px 384px,#141850!important}
-html[data-skin=caramel]:root body:not(.admin){--nx-berry:#a2470c;--nx-berry2:#8a3b0a;--nx-ink:#3a1c06;--nx-sub:#7a4a22;--nx-paper:#fff4e4;--nx-pink:#fbe6c8;--nx-pink2:#e2b47a;--nx-coral:#a2470c;--nx-line:#e2b47a;background:url(crust2-n.png) 0 0/384px 384px,#efc48c!important;color:#3a1c06}
-html[data-skin=caramel]:root body:not(.admin) .top{background:url(crust2-n.png) 0 0/384px 384px,#e4ad68!important;border-color:#e2b47a!important}
+html[data-skin=blueberry]:root body:not(.admin) .nxHero,html[data-skin=blueberry]:root body:not(.admin) #nxBox{background:url(crust3-n.png) 0 0/384px 384px,#262c8a!important;color:#fff}
+html[data-skin=blueberry]:root body:not(.admin) .nxFoot{background:url(crust3-n.png) 0 0/384px 384px,#141850!important}
+html[data-skin=caramel]:root body:not(.admin){--nx-berry:#a2470c;--nx-berry2:#8a3b0a;--nx-ink:#3a1c06;--nx-sub:#7a4a22;--nx-paper:#fff4e4;--nx-pink:#fbe6c8;--nx-pink2:#e2b47a;--nx-coral:#a2470c;--nx-line:#e2b47a;background:url(crust3-n.png) 0 0/384px 384px,#efc48c!important;color:#3a1c06}
+html[data-skin=caramel]:root body:not(.admin) .top{background:url(crust3-n.png) 0 0/384px 384px,#e4ad68!important;border-color:#e2b47a!important}
 html[data-skin=caramel]:root body:not(.admin) .nxCard:not(.nxHero),html[data-skin=caramel]:root body:not(.admin) .nxPick{background:#fff4e4!important;border-color:#e2b47a!important;color:#3a1c06}
-html[data-skin=caramel]:root body:not(.admin) .nxHero,html[data-skin=caramel]:root body:not(.admin) #nxBox{background:url(crust2-n.png) 0 0/384px 384px,#8a3b0a!important;color:#fff}
-html[data-skin=caramel]:root body:not(.admin) .nxFoot{background:url(crust2-n.png) 0 0/384px 384px,#3a1c06!important}
-html[data-skin=midnightberry]:root body:not(.admin){--nx-berry:#ff5c8a;--nx-berry2:#7a0f35;--nx-ink:#ffe8f0;--nx-sub:#d79ab0;--nx-paper:#22101a;--nx-pink:#2e1523;--nx-pink2:#3d1a2b;--nx-coral:#ff5c8a;--nx-line:#3d1a2b;background:url(crust2-n.png) 0 0/384px 384px,#14070d!important;color:#ffe8f0}
-html[data-skin=midnightberry]:root body:not(.admin) .top{background:url(crust2-n.png) 0 0/384px 384px,#1b0b13!important;border-color:#3d1a2b!important}
+html[data-skin=caramel]:root body:not(.admin) .nxHero,html[data-skin=caramel]:root body:not(.admin) #nxBox{background:url(crust3-n.png) 0 0/384px 384px,#8a3b0a!important;color:#fff}
+html[data-skin=caramel]:root body:not(.admin) .nxFoot{background:url(crust3-n.png) 0 0/384px 384px,#3a1c06!important}
+html[data-skin=midnightberry]:root body:not(.admin){--nx-berry:#ff5c8a;--nx-berry2:#7a0f35;--nx-ink:#ffe8f0;--nx-sub:#d79ab0;--nx-paper:#22101a;--nx-pink:#2e1523;--nx-pink2:#3d1a2b;--nx-coral:#ff5c8a;--nx-line:#3d1a2b;background:url(crust3-n.png) 0 0/384px 384px,#14070d!important;color:#ffe8f0}
+html[data-skin=midnightberry]:root body:not(.admin) .top{background:url(crust3-n.png) 0 0/384px 384px,#1b0b13!important;border-color:#3d1a2b!important}
 html[data-skin=midnightberry]:root body:not(.admin) .nxCard:not(.nxHero),html[data-skin=midnightberry]:root body:not(.admin) .nxPick{background:#22101a!important;border-color:#3d1a2b!important;color:#ffe8f0}
-html[data-skin=midnightberry]:root body:not(.admin) .nxHero,html[data-skin=midnightberry]:root body:not(.admin) #nxBox{background:url(crust2-n.png) 0 0/384px 384px,#7a0f35!important;color:#fff}
-html[data-skin=midnightberry]:root body:not(.admin) .nxFoot{background:url(crust2-n.png) 0 0/384px 384px,#0d0408!important}
+html[data-skin=midnightberry]:root body:not(.admin) .nxHero,html[data-skin=midnightberry]:root body:not(.admin) #nxBox{background:url(crust3-n.png) 0 0/384px 384px,#7a0f35!important;color:#fff}
+html[data-skin=midnightberry]:root body:not(.admin) .nxFoot{background:url(crust3-n.png) 0 0/384px 384px,#0d0408!important}
 html[data-skin=midnightberry]:root body:not(.admin) .nxCard h2,html[data-skin=midnightberry]:root body:not(.admin) .nxCard h3,html[data-skin=midnightberry]:root body:not(.admin) #nxHome h2{color:#ffe8f0!important}
-html[data-skin=chocolate]:root body:not(.admin){--nx-berry:#e9a35a;--nx-berry2:#5a3320;--nx-ink:#f7e9dc;--nx-sub:#cfa98a;--nx-paper:#2b1a11;--nx-pink:#36221a;--nx-pink2:#43291b;--nx-coral:#e9a35a;--nx-line:#43291b;background:url(crust2-n.png) 0 0/384px 384px,#1d110a!important;color:#f7e9dc}
-html[data-skin=chocolate]:root body:not(.admin) .top{background:url(crust2-n.png) 0 0/384px 384px,#24150d!important;border-color:#43291b!important}
+html[data-skin=chocolate]:root body:not(.admin){--nx-berry:#e9a35a;--nx-berry2:#5a3320;--nx-ink:#f7e9dc;--nx-sub:#cfa98a;--nx-paper:#2b1a11;--nx-pink:#36221a;--nx-pink2:#43291b;--nx-coral:#e9a35a;--nx-line:#43291b;background:url(crust3-n.png) 0 0/384px 384px,#1d110a!important;color:#f7e9dc}
+html[data-skin=chocolate]:root body:not(.admin) .top{background:url(crust3-n.png) 0 0/384px 384px,#24150d!important;border-color:#43291b!important}
 html[data-skin=chocolate]:root body:not(.admin) .nxCard:not(.nxHero),html[data-skin=chocolate]:root body:not(.admin) .nxPick{background:#2b1a11!important;border-color:#43291b!important;color:#f7e9dc}
-html[data-skin=chocolate]:root body:not(.admin) .nxHero,html[data-skin=chocolate]:root body:not(.admin) #nxBox{background:url(crust2-n.png) 0 0/384px 384px,#5a3320!important;color:#fff}
-html[data-skin=chocolate]:root body:not(.admin) .nxFoot{background:url(crust2-n.png) 0 0/384px 384px,#120a05!important}
+html[data-skin=chocolate]:root body:not(.admin) .nxHero,html[data-skin=chocolate]:root body:not(.admin) #nxBox{background:url(crust3-n.png) 0 0/384px 384px,#5a3320!important;color:#fff}
+html[data-skin=chocolate]:root body:not(.admin) .nxFoot{background:url(crust3-n.png) 0 0/384px 384px,#120a05!important}
 html[data-skin=chocolate]:root body:not(.admin) .nxCard h2,html[data-skin=chocolate]:root body:not(.admin) .nxCard h3,html[data-skin=chocolate]:root body:not(.admin) #nxHome h2{color:#f7e9dc!important}
-html[data-skin=galaxy]:root body:not(.admin){--nx-berry:#8b5cf6;--nx-berry2:#3b1d8f;--nx-ink:#f0eaff;--nx-sub:#b3a6e8;--nx-paper:#161335;--nx-pink:#211c4a;--nx-pink2:#2c2660;--nx-coral:#8b5cf6;--nx-line:#2c2660;background:url(crust2-n.png) 0 0/384px 384px,#0a0820!important;color:#f0eaff}
-html[data-skin=galaxy]:root body:not(.admin) .top{background:url(crust2-n.png) 0 0/384px 384px,#110e2b!important;border-color:#2c2660!important}
+html[data-skin=galaxy]:root body:not(.admin){--nx-berry:#8b5cf6;--nx-berry2:#3b1d8f;--nx-ink:#f0eaff;--nx-sub:#b3a6e8;--nx-paper:#161335;--nx-pink:#211c4a;--nx-pink2:#2c2660;--nx-coral:#8b5cf6;--nx-line:#2c2660;background:url(crust3-n.png) 0 0/384px 384px,#0a0820!important;color:#f0eaff}
+html[data-skin=galaxy]:root body:not(.admin) .top{background:url(crust3-n.png) 0 0/384px 384px,#110e2b!important;border-color:#2c2660!important}
 html[data-skin=galaxy]:root body:not(.admin) .nxCard:not(.nxHero),html[data-skin=galaxy]:root body:not(.admin) .nxPick{background:#161335!important;border-color:#2c2660!important;color:#f0eaff}
-html[data-skin=galaxy]:root body:not(.admin) .nxHero,html[data-skin=galaxy]:root body:not(.admin) #nxBox{background:url(crust2-n.png) 0 0/384px 384px,#3b1d8f!important;color:#fff}
-html[data-skin=galaxy]:root body:not(.admin) .nxFoot{background:url(crust2-n.png) 0 0/384px 384px,#06051a!important}
+html[data-skin=galaxy]:root body:not(.admin) .nxHero,html[data-skin=galaxy]:root body:not(.admin) #nxBox{background:url(crust3-n.png) 0 0/384px 384px,#3b1d8f!important;color:#fff}
+html[data-skin=galaxy]:root body:not(.admin) .nxFoot{background:url(crust3-n.png) 0 0/384px 384px,#06051a!important}
 html[data-skin=galaxy]:root body:not(.admin) .nxCard h2,html[data-skin=galaxy]:root body:not(.admin) .nxCard h3,html[data-skin=galaxy]:root body:not(.admin) #nxHome h2{color:#f0eaff!important}
-html[data-skin=forest]:root body:not(.admin){--nx-berry:#4ade80;--nx-berry2:#14532d;--nx-ink:#e8f8ee;--nx-sub:#9fd3b4;--nx-paper:#13261c;--nx-pink:#1a3326;--nx-pink2:#21402f;--nx-coral:#4ade80;--nx-line:#21402f;background:url(crust2-n.png) 0 0/384px 384px,#0c1a13!important;color:#e8f8ee}
-html[data-skin=forest]:root body:not(.admin) .top{background:url(crust2-n.png) 0 0/384px 384px,#10211a!important;border-color:#21402f!important}
+html[data-skin=forest]:root body:not(.admin){--nx-berry:#4ade80;--nx-berry2:#14532d;--nx-ink:#e8f8ee;--nx-sub:#9fd3b4;--nx-paper:#13261c;--nx-pink:#1a3326;--nx-pink2:#21402f;--nx-coral:#4ade80;--nx-line:#21402f;background:url(crust3-n.png) 0 0/384px 384px,#0c1a13!important;color:#e8f8ee}
+html[data-skin=forest]:root body:not(.admin) .top{background:url(crust3-n.png) 0 0/384px 384px,#10211a!important;border-color:#21402f!important}
 html[data-skin=forest]:root body:not(.admin) .nxCard:not(.nxHero),html[data-skin=forest]:root body:not(.admin) .nxPick{background:#13261c!important;border-color:#21402f!important;color:#e8f8ee}
-html[data-skin=forest]:root body:not(.admin) .nxHero,html[data-skin=forest]:root body:not(.admin) #nxBox{background:url(crust2-n.png) 0 0/384px 384px,#14532d!important;color:#fff}
-html[data-skin=forest]:root body:not(.admin) .nxFoot{background:url(crust2-n.png) 0 0/384px 384px,#07120c!important}
+html[data-skin=forest]:root body:not(.admin) .nxHero,html[data-skin=forest]:root body:not(.admin) #nxBox{background:url(crust3-n.png) 0 0/384px 384px,#14532d!important;color:#fff}
+html[data-skin=forest]:root body:not(.admin) .nxFoot{background:url(crust3-n.png) 0 0/384px 384px,#07120c!important}
 html[data-skin=forest]:root body:not(.admin) .nxCard h2,html[data-skin=forest]:root body:not(.admin) .nxCard h3,html[data-skin=forest]:root body:not(.admin) #nxHome h2{color:#e8f8ee!important}
-html[data-skin=noir]:root body:not(.admin){--nx-berry:#e8b54a;--nx-berry2:#1d1810;--nx-ink:#f6f1e7;--nx-sub:#bdb3a0;--nx-paper:#141312;--nx-pink:#1f1c18;--nx-pink2:#2a2621;--nx-coral:#e8b54a;--nx-line:#2a2621;background:url(crust2-n.png) 0 0/384px 384px,#090909!important;color:#f6f1e7}
-html[data-skin=noir]:root body:not(.admin) .top{background:url(crust2-n.png) 0 0/384px 384px,#0f0e0d!important;border-color:#2a2621!important}
+html[data-skin=noir]:root body:not(.admin){--nx-berry:#e8b54a;--nx-berry2:#1d1810;--nx-ink:#f6f1e7;--nx-sub:#bdb3a0;--nx-paper:#141312;--nx-pink:#1f1c18;--nx-pink2:#2a2621;--nx-coral:#e8b54a;--nx-line:#2a2621;background:url(crust3-n.png) 0 0/384px 384px,#090909!important;color:#f6f1e7}
+html[data-skin=noir]:root body:not(.admin) .top{background:url(crust3-n.png) 0 0/384px 384px,#0f0e0d!important;border-color:#2a2621!important}
 html[data-skin=noir]:root body:not(.admin) .nxCard:not(.nxHero),html[data-skin=noir]:root body:not(.admin) .nxPick{background:#141312!important;border-color:#2a2621!important;color:#f6f1e7}
-html[data-skin=noir]:root body:not(.admin) .nxHero,html[data-skin=noir]:root body:not(.admin) #nxBox{background:url(crust2-n.png) 0 0/384px 384px,#1d1810!important;color:#fff}
-html[data-skin=noir]:root body:not(.admin) .nxFoot{background:url(crust2-n.png) 0 0/384px 384px,#050505!important}
+html[data-skin=noir]:root body:not(.admin) .nxHero,html[data-skin=noir]:root body:not(.admin) #nxBox{background:url(crust3-n.png) 0 0/384px 384px,#1d1810!important;color:#fff}
+html[data-skin=noir]:root body:not(.admin) .nxFoot{background:url(crust3-n.png) 0 0/384px 384px,#050505!important}
 html[data-skin=noir]:root body:not(.admin) .nxCard h2,html[data-skin=noir]:root body:not(.admin) .nxCard h3,html[data-skin=noir]:root body:not(.admin) #nxHome h2{color:#f6f1e7!important}
 
 /* Dec 29: shop home less red: blush cover with logo-red words, lighter Your box */
-html[data-skin=berry]:root body:not(.admin) .nxHero{background:url(crust2-n.png) 0 0/384px 384px,#fbdde3!important;color:#3a0a12!important;border:2px solid #e2a0ae!important}
+html[data-skin=berry]:root body:not(.admin) .nxHero{background:url(crust3-n.png) 0 0/384px 384px,#fbdde3!important;color:#3a0a12!important;border:2px solid #e2a0ae!important}
 html[data-skin=berry]:root body:not(.admin) .nxHero h1{color:#840000!important;-webkit-text-fill-color:#840000!important}
 html[data-skin=berry]:root body:not(.admin) .nxHero h1 span{color:#c0405a!important;-webkit-text-fill-color:#c0405a!important}
 html[data-skin=berry]:root body:not(.admin) .nxHero p,html[data-skin=berry]:root body:not(.admin) .nxHero .nxKick{color:#7a3a46!important}
 html[data-skin=berry]:root body:not(.admin) .nxHero .nxBtn{background:#840000!important;color:#fff!important;border-color:#840000!important}
-html[data-skin=berry]:root body:not(.admin) #nxBox{background:url(crust2-n.png) 0 0/384px 384px,#a63a4e!important}
+html[data-skin=berry]:root body:not(.admin) #nxBox{background:url(crust3-n.png) 0 0/384px 384px,#a63a4e!important}
 
 /* Dec 29: Dashboard shows only the essential stat cards, at every width */
 
@@ -5984,8 +5988,8 @@ body.admin #hub .hubC[data-hub=costing]{display:none!important}
 
 /* Dec 29 final polish */
 /* shop: old red gradient cards now match the theme */
-html body:not(.admin) #shop>#sWorld.bbWorld,html body:not(.admin) #sFaq .hiCard{background:url(crust2-n.png) 0 0/384px 384px,var(--nx-berry2,#a63a4e)!important;border:0!important}
-html[data-skin=berry]:root body:not(.admin) #shop>#sWorld.bbWorld,html[data-skin=berry]:root body:not(.admin) #sFaq .hiCard{background:url(crust2-n.png) 0 0/384px 384px,#a63a4e!important}
+html body:not(.admin) #shop>#sWorld.bbWorld,html body:not(.admin) #sFaq .hiCard{background:url(crust3-n.png) 0 0/384px 384px,var(--nx-berry2,#a63a4e)!important;border:0!important}
+html[data-skin=berry]:root body:not(.admin) #shop>#sWorld.bbWorld,html[data-skin=berry]:root body:not(.admin) #sFaq .hiCard{background:url(crust3-n.png) 0 0/384px 384px,#a63a4e!important}
 html body:not(.admin) #sCard .bcG,html body:not(.admin) #sFaq details{border:2px solid var(--nx-line,rgba(128,0,0,.14))!important}
 @media(min-width:701px){html body:not(.admin) .nxChips button{min-height:40px!important;padding:8px 16px!important;font-size:14px!important}}
 /* owner: page headers and finance tabs no longer stuck half faded */
@@ -6059,7 +6063,7 @@ const fix=()=>{let p=$('bbPlayP');if(!p){p=document.createElement('div');p.id='b
  const t=F.querySelector('.nxXT');if(t&&t.textContent!=='+ Add a note or code')t.textContent='+ Add a note or code'};
 fix();let n=0;const iv=setInterval(()=>{fix();if(++n>12)clearInterval(iv)},500);})();</script>
 <style id="bbBWStyle">/* Dec 29: Bear World card + game panels in the Home look (cream textured cards, berry Fredoka, pill buttons) */
-body:not(.admin) #sCard .bcG,body:not(.admin) #sPlay.bmi{background:linear-gradient(rgba(255,243,245,.82),rgba(255,243,245,.82)),url(crust2-light.png) repeat!important;background-size:auto,384px!important;border:2px solid var(--line,#e2a0ae)!important;border-radius:30px!important;box-shadow:0 22px 44px rgba(132,0,0,.12),inset 0 1px 0 rgba(255,255,255,.7)!important}
+body:not(.admin) #sCard .bcG,body:not(.admin) #sPlay.bmi{background:linear-gradient(rgba(255,243,245,.82),rgba(255,243,245,.82)),url(crust3-light.png) repeat!important;background-size:auto,384px!important;border:2px solid var(--line,#e2a0ae)!important;border-radius:30px!important;box-shadow:0 22px 44px rgba(132,0,0,.12),inset 0 1px 0 rgba(255,255,255,.7)!important}
 body:not(.admin) #sCard>h2{margin-bottom:14px!important}
 body:not(.admin) #sCard .bcR canvas{transform:rotate(-1deg)!important;filter:drop-shadow(0 22px 30px rgba(110,10,30,.28))!important}
 body:not(.admin) #sCard .bcL .fld{border-radius:999px!important;height:48px!important;padding:0 20px!important;background:#fff!important;border:2px solid var(--line,#e2a0ae)!important;font:600 16px var(--sans)!important}
@@ -6108,7 +6112,7 @@ side.appendChild(L);
 const t=document.createElement('p');t.className='bcFun';t.textContent='It\u2019s just a silly little card. No discounts, no perks, no secret powers. The joke title on it (Cub, Bear, Grizzly, Golden Bear) changes as you order more.';
 side.appendChild(t);g.appendChild(side);})();</script>
 <style id="bbGamePad">
-#sPlay .bmiPad{display:flex;justify-content:center;align-items:center;gap:14px;padding:14px 16px 18px;border-top:2px solid var(--line,#e2a0ae);background:#fff6f2 url(crust2-light.png) center/460px}
+#sPlay .bmiPad{display:flex;justify-content:center;align-items:center;gap:14px;padding:14px 16px 18px;border-top:2px solid var(--line,#e2a0ae);background:#fff6f2 url(crust3-light.png) center/460px}
 #sPlay .bmiBtn{-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;position:relative;flex:1 1 0;max-width:230px;height:62px;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 22px 0 10px;border-radius:999px;border:0;background:linear-gradient(180deg,#b3283f 0%,var(--acc,#840000) 100%);color:#fff7f2;font:700 19px Fredoka,var(--sans);letter-spacing:.02em;box-shadow:0 6px 0 #520814,0 12px 18px -6px rgba(82,8,20,.45),inset 0 2px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.12);transform:translateY(0);transition:transform .07s ease-out,box-shadow .07s ease-out,filter .15s}
 #sPlay .bmiBtn i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff4ef;box-shadow:inset 0 -3px 0 rgba(132,0,0,.14)}
 #sPlay .bmiBtn svg{width:26px;height:26px;fill:none;stroke:var(--acc,#840000);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
@@ -6605,7 +6609,7 @@ setTimeout(mineDraw,400);document.addEventListener('visibilitychange',()=>{if(!d
 /* simpler dashboard and finances */
 /* laptop: same essentials as the phone */
 html body.admin.admin.admin #overview #hSince,html body.admin.admin.admin #overview #hSince .hsB{display:none!important}
-#moneyTiles .tile:nth-child(3){display:none!important}
+#moneyTiles .tile:not(.kx):nth-child(3){display:none!important}#moneyTiles .tile.kx{grid-column:auto!important}
 @media(min-width:701px){.ot thead th:nth-child(3),.ot tbody td:nth-child(3){display:none!important}}
 .ycPw{display:inline-flex;align-items:center;gap:6px;flex:none}.ycPw b{white-space:nowrap}
 
@@ -6668,7 +6672,7 @@ html body.admin #helloD,#sched .scStrip,#sched .hubH .btn.sm.alt,#hub .hubC:firs
  .fpT tfoot td{display:block!important;padding:0!important;border:0!important}.fpT tfoot td:empty{display:none!important}
 }
 
-#moneyTiles .tile:nth-child(3){display:none}
+#moneyTiles .tile:not(.kx):nth-child(3){display:none}
 #hub .hubC:nth-child(2) .hubKs{display:none}
 #fpMiTop .fpK{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:var(--card);border:1.5px solid var(--line);border-radius:18px;overflow:hidden}
 #fpMiTop .fpKc{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:12px 14px!important;min-width:0}
