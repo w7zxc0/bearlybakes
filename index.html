@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798523921';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798523921"></script><script src="api.js?v=1798523921"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798526478';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798526478"></script><script src="api.js?v=1798526478"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
@@ -2460,7 +2460,8 @@ button.fpKc[aria-pressed="true"]{box-shadow:0 0 0 2px var(--pri)}
 </section>
 <section class="view" id="analytics">
   <div class="hello pageB"><span class="pbIc"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><div class="helloTx"><b>Analytics</b><small id="pb_analytics"></small></div></div>
-  <div class="chips anTabs" id="anTabs" role="tablist" aria-label="Pick what to look at"><button class="chip" data-an="sales">Sales</button><button class="chip" data-an="orders">Orders</button><button class="chip" data-an="customers">Customers</button><button class="chip" data-an="profit">Prices and margins</button><button class="chip" data-an="costs">Costs</button></div>
+  <div class="chips anTabs" id="anTabs" role="tablist" aria-label="Pick what to look at"><button class="chip" data-an="sales">Sales</button><button class="chip" data-an="orders">Orders</button><button class="chip" data-an="customers">Customers</button><button class="chip" data-an="profit">Prices and margins</button><button class="chip" data-an="costs">Costs</button><button class="chip" data-an="web">Website</button></div>
+  <div class="anP" data-p="web" hidden><div class="anK" id="anWebK"></div><div class="anRow"><div class="card"><div class="sec"><h2>Last 14 days on the site</h2><span class="sub">cards, games and orders sent</span></div><div id="anWebD"></div></div><div class="card"><div class="sec"><h2>Latest from customers</h2><span class="sub">newest first</span></div><div id="anWebL"></div></div></div><div class="card anWebV"><div class="sec"><h2>Visitors</h2><span class="sub">people, pages, where they came from</span></div><p class="mut" style="margin:4px 0 12px">Vercel counts every visit to the shop. Your own owner pages aren't counted.</p><a class="btn alt sm" href="https://vercel.com/meridian-8491/bearlybakes/analytics" target="_blank" rel="noopener">Open visitor stats</a></div></div>
   <div class="anP" data-p="sales"><div class="anK" id="anKs"></div>
     <div class="anRow"><div class="card salesC"><div class="sec"><h2>Sales by week</h2><span class="sub">money in from orders and popups</span><button type="button" class="goal anGoal" id="goalBtn" title="Set this month's sales goal"></button></div><div class="months" id="months"></div></div>
     <div class="card bbGone"><div class="sec"><h2>Where sales came from</h2></div><div id="anCh"></div><div class="sec" style="margin-top:18px"><h2>By month</h2></div><div id="anMo"></div></div></div>
@@ -2700,6 +2701,20 @@ const insRange=(sheetId,row,cols)=>({insertRange:{range:{sheetId,startRowIndex:r
 /* one sheet read at a time; a call made while one is running waits and then reads fresh */
 let loadP=null,loadNext=null;
 function load(){if(!loadP){loadP=load0().finally(()=>{loadP=null});return loadP}if(!loadNext)loadNext=loadP.catch(()=>{}).then(()=>{loadNext=null;return load()});return loadNext}
+function renderWeb(){const K=$('anWebK');if(!K)return;const td=new Date();td.setHours(0,0,0,0);
+  const pd=v=>{if(v instanceof Date)return v;const d=new Date(String(v).replace(/,/g,''));return isNaN(d)?null:d};
+  const A=(S.act||[]).map(x=>({...x,d0:pd(x.at)})),W=(S.wo||[]).map(x=>({ev:'Order sent',d:x.via,d0:pd(x.at)}));
+  const of=ev=>ev==='Order sent'?W:A.filter(x=>x.ev===ev),isT=x=>x.d0&&x.d0>=td;
+  const g=of('Game played'),best=g.reduce((m,x)=>Math.max(m,num(x.d)),0);
+  const t=(a,L,ic)=>mini(`${a} · ${k(L.filter(isT).length)} today`,k(L.length),ic);
+  K.innerHTML=[t('Cards made',of('Card saved'),'card'),t('Games played',g,'game'),mini('Best game','{B} m'.replace('{B}',k(best)),'up'),t('Orders sent from the site',W,'send')].join('');
+  const days=[...Array(14)].map((_,i)=>{const d=new Date(td);d.setDate(d.getDate()-13+i);return d});const all=[...A,...W];
+  const cnt=days.map(d=>{const e=new Date(d);e.setDate(e.getDate()+1);return ['Card saved','Game played','Order sent'].map(ev=>all.filter(x=>x.ev===ev&&x.d0&&x.d0>=d&&x.d0<e).length)});
+  const mx=Math.max(1,...cnt.map(c=>c[0]+c[1]+c[2]));
+  $('anWebD').innerHTML=`<div class="webBars">${cnt.map((c,i)=>{const tot=c[0]+c[1]+c[2];return `<div class="webB" title="${days[i].getDate()} ${MON[days[i].getMonth()]}: ${c[0]} cards, ${c[1]} games, ${c[2]} orders"><div class="webS" style="height:${Math.round(tot/mx*100)}%"><i style="flex:${c[2]}" class="o"></i><i style="flex:${c[1]}" class="g"></i><i style="flex:${c[0]}" class="c"></i></div><small>${i%2?'':days[i].getDate()}</small></div>`}).join('')}</div><div class="webKey"><span><i class="c"></i>Cards</span><span><i class="g"></i>Games</span><span><i class="o"></i>Orders</span></div>`;
+  const L=all.filter(x=>x.d0).sort((a,b)=>b.d0-a.d0).slice(0,8);
+  $('anWebL').innerHTML=L.map(x=>`<div class="r1"><span>${esc(x.ev==='Game played'?`Played the game, ${k(num(x.d))} m`:x.ev==='Card saved'?'Made a member card':`Sent an order${x.d?' on '+esc(x.d):''}`)}</span><b class="mut" style="font-weight:600">${esc(agoTxt(x.d0))}</b></div>`).join('')||'<div class="empty">Nothing yet. Cards, games and orders from the shop show up here.</div>';
+}
 function parseRaw(arr){
     const [os,o,ls,l,c,t,gcv,cuv,spv,lnv,inv,lsv,sav,wov]=arr;
     S.oSum=os[0]||[];S.lSum=finSum(ls);finSrc(spv,lnv,inv,lsv);
@@ -3306,9 +3321,7 @@ function render(){
   const nd=num(os[8]),up=num(os[9]);
   const nO=O.length,paidO=O.filter(o=>o.due>0),dueAll=paidO.reduce((a,o)=>a+o.due,0);
   $('ovOrders').innerHTML=[mini('Orders',k(nO),'bag'),mini('Brownies sold',k(num(os[3])),'box'),mini('Average order',pkr(paidO.length?dueAll/paidO.length:0),'avg')].join('');
-  {const td=new Date();td.setHours(0,0,0,0);const isT=v=>{const d=v instanceof Date?v:new Date(String(v).replace(/(\d+) (\w+) (\d{4}),/,'$1 $2 $3'));return !isNaN(d)&&d>=td};const A=S.act||[],cnt=ev=>A.filter(x=>x.ev===ev),fmt=(L)=>`${k(L.filter(x=>isT(x.at)).length)} today · ${k(L.length)} total`;
-   const g=cnt('Game played'),best=g.reduce((m,x)=>Math.max(m,num(x.d)),0),ws=S.wo||[];let el=$('ovFun');if(!el){el=document.createElement('div');el.className='minis';el.id='ovFun';el.setAttribute('aria-label','What customers did on the site');$('ovOrders').after(el)}
-   el.innerHTML=[mini('Cards made',fmt(cnt('Card saved')),'card'),mini('Games played',fmt(g)+(best?` · best ${k(best)} m`:''),'game'),mini('Orders sent from the site',`${k(ws.filter(x=>isT(x.at)).length)} today · ${k(ws.length)} total`,'send')].join('')}
+  try{renderWeb()}catch(e){console.warn(e)}
   {const op=S.o.filter(o=>o.status!=='Delivered'),lt=op.filter(o=>dueK(o)==='late').length,td=op.filter(o=>dueK(o)==='today').length;$('orderTiles').innerHTML=[mini('Open orders',k(op.length),'bag').replace('<div class="mini"','<div class="mini ot" role="button" tabindex="0" data-of="In process" title="Show orders in process"'),mini('Brownies due',k(op.reduce((a,o)=>a+o.qty,0)),'box').replace('<div class="mini"','<div class="mini ot" role="button" tabindex="0" data-ot="bake" title="Open the bake plan"'),mini(lt?'Late':'Due today',k(lt||td),'check').replace('<div class="mini"',`<div class="mini ot${lt?' bad':td?' warn':''}"`)].join('')}
   $('copyRun').hidden=!td.length;{const cn=S.o.filter(o=>o.status!=='Delivered'&&daysTo(o.del)===1).length;$('copyConf').hidden=!cn;$('copyConf').innerHTML=`<span class="lgL">Confirm tomorrow (${cn})</span><span class="shL">Confirm (${cn})</span>`}$('tdN').textContent=td.length?`${td.length} order${td.length>1?'s':''}`:'';
   $('toDeliver').innerHTML=td.map(o=>`<div class="li ${dueK(o)}" data-id="${esc(o.id)}">${av(o.name)}<div><div class="who">${esc(o.name)} ${dueTag(o)}</div><div class="meta">${o.qty} brownies · ${esc(whenTxt(o.del))}${o.pay!=='Paid'?' · '+esc(o.pay):''}</div></div><div class="r"><span class="amt">${esc(pkr(o.due))}</span>${msgBtn(o,'conf')}<button class="btn sm" data-act="deliver">Delivered</button>${o.pay==='Unpaid'&&o.due>0?'<button class="btn sm alt" data-act="delpaid" aria-label="Delivered and paid"><span class="lgL">Delivered + paid</span><span class="shL">+ Paid</span></button>':''}</div></div>`).join('')||'<div class="empty">Everything is delivered.</div>';
@@ -6050,5 +6063,36 @@ function gp(){if(!played){played=1;bbStat.ev('game-played','Played Bearly Made I
 </style>
 <script id="bbMobileFixJs">/* keep the open tab in view in the sideways tab bar on phones */
 (function(){function c(){var t=document.querySelector('body.admin .top nav.tabs .tab[aria-current="page"],body.admin .top nav.tabs .tab.on,body.admin .top nav.tabs .tab[aria-selected="true"]');if(t&&matchMedia('(max-width:700px)').matches)t.scrollIntoView({inline:'center',block:'nearest'})}addEventListener('hashchange',function(){setTimeout(c,60)});setTimeout(c,800)})();</script>
+<style id="bbMenuTidy">
+html body .moreM .mmG{display:block;padding:10px 12px 2px;font:800 10.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);opacity:.85}
+html body .moreM .mmG:first-of-type{padding-top:6px}
+html body .moreM .mmD{display:none!important}
+html body .moreM [data-mm=sugg],html body .moreM [data-mm=shop],html body .moreM [data-mm=oldbooks]{display:none!important}
+html body .moreM [data-mm=reload]{display:flex!important}
+html body .moreM button{padding:9px 12px!important;font-size:14px!important}
+html body .moreM .mmSk{padding:6px 12px 8px!important;border:0!important;margin:0!important;flex-wrap:wrap;gap:6px}
+html body .moreM .mmSk>span{display:none}
+html body.admin .moreM .mmS{display:flex!important;padding:6px 12px 8px!important;margin:0 0 2px!important;font-size:12px!important}
+@media(max-width:700px){html body .moreM{position:fixed!important;left:auto!important;right:10px!important;top:calc(env(safe-area-inset-top,0px) + 62px)!important;bottom:auto!important;width:min(300px,calc(100vw - 20px))!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 90px);overflow-y:auto;box-sizing:border-box;z-index:120}}
+.sgDash{margin-top:10px}
+#analytics .anP[data-p=web] .r1{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}
+#analytics .anP[data-p=web] .r1:last-child{border-bottom:0}
+.webBars{display:flex;align-items:flex-end;gap:5px;height:140px;padding:6px 2px 0}
+.webBars .webB{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:4px}
+.webBars .webS{width:100%;max-width:22px;display:flex;flex-direction:column;border-radius:6px 6px 2px 2px;overflow:hidden;min-height:2px;background:var(--line)}
+.webBars i{display:block;min-height:0}.webBars i.c,.webKey i.c{background:#e07a8f}.webBars i.g,.webKey i.g{background:#c9a86a}.webBars i.o,.webKey i.o{background:var(--acc,#840000)}
+.webBars small{font-size:10px;color:var(--mute);height:12px}
+.webKey{display:flex;gap:14px;margin-top:10px;font-size:12px;color:var(--mute)}.webKey span{display:flex;align-items:center;gap:5px}.webKey i{width:10px;height:10px;border-radius:3px;display:inline-block}
+</style>
+<script id="bbMenuTidyJs">/* the three-dots menu in four short groups: Data, Share, Bear, Look */
+(function(){function tidy(){var m=document.getElementById('moreM');if(!m||m.dataset.tidy)return;var q=function(s){return m.querySelector(s)};
+  if(!q('[data-mm=sugg]')){var ph=document.createElement('button');ph.dataset.mm='sugg';ph.hidden=true;ph.tabIndex=-1;m.appendChild(ph)}
+  var G=function(t){var d=document.createElement('div');d.className='mmG';d.textContent=t;d.setAttribute('role','presentation');return d};
+  var parts=[q('.mmS'),G('Data'),q('[data-mm=undo]'),q('[data-mm=trash]'),q('[data-mm=reload]'),G('Share'),q('[data-mm=share]'),G('Bear'),q('.bbEpB')||q('[data-mm=bear]'),q('[data-mm=bearnow]'),q('#bbAnimT'),G('Look'),q('[data-mm=blur]'),q('.mmSk')];
+  parts.forEach(function(n){if(n)m.appendChild(n)});m.dataset.tidy='1'}
+ function dashSg(){var b=document.getElementById('sgBtn'),h=document.querySelector('#overview .hello .helloTx');if(!b||!h||document.getElementById('sgDash'))return;var x=document.createElement('button');x.type='button';x.className='btn sm alt sgDash';x.id='sgDash';x.textContent='What to do next';x.addEventListener('click',function(){b.click()});h.appendChild(x)}
+ function labels(){var m=document.getElementById('moreM');if(!m)return;var gs=m.querySelectorAll('.mmG');gs.forEach(function(g){var n=g.nextElementSibling,vis=false;while(n&&!n.classList.contains('mmG')){if(n.offsetParent!==null||(n.getClientRects&&n.getClientRects().length))vis=true;n=n.nextElementSibling}g.style.display=vis?'':'none'})}
+ document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#moreBtn'))setTimeout(labels,0)},true);
+ var n=0,t=setInterval(function(){tidy();dashSg();if(++n>20)clearInterval(t)},500);})();</script>
 </body>
 </html>
