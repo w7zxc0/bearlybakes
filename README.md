@@ -1,6 +1,6 @@
 # Bearly Bakes website
 
-The Bearly Bakes shop and owner dashboard, served free by GitHub Pages at **bearlybakes.co**.
+The Bearly Bakes shop and owner dashboard, served free by GitHub Pages at **https://w7zxc0.github.io/bearlybakes/**.
 
 ## How it fits together
 
@@ -20,10 +20,8 @@ Edit any file here (on github.com or by pushing) and the live site updates withi
    - `PICKUP_ADDR`: the pick-up address used in confirmation messages (optional).
 3. **Deploy:** Deploy > New deployment > Web app. Execute as **Me**, access **Anyone**. Allow the permissions Google asks for, then copy the web app link (it ends in `/exec`).
 4. **Link it:** paste that link into `config.js` and commit.
-5. **Publish:** Settings > General > Change visibility > Public. Then Settings > Pages: deploy from the `main` branch, root folder. The custom domain `bearlybakes.co` comes from the `CNAME` file; tick **Enforce HTTPS** once it appears.
-6. **Domain (Namecheap > Advanced DNS):**
-   - Four `A` records, host `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-   - One `CNAME` record, host `www`, value `<your-github-username>.github.io.`
+5. **Publish:** Settings > Pages: deploy from the `main` branch, root folder, and tick **Enforce HTTPS**.
+6. **Own domain later (optional):** buy one, add it in Settings > Pages > Custom domain, then add GitHub's four `A` records (`185.199.108.153` to `185.199.111.153`) and a `CNAME` for `www` pointing to `w7zxc0.github.io.` at the registrar.
 
 ## Day to day
 

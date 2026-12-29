@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bearly Bakes</title>
-<link rel="canonical" href="https://bearlybakes.co/">
+<link rel="canonical" href="https://w7zxc0.github.io/bearlybakes/">
 <meta name="claude:search" content="The Bearly Bakes website for a small home brownie bakery. Customers see the menu with photos and prices, build an order and send it on WhatsApp or Instagram. The owner signs into an admin side with a dashboard, orders, finances, costing and a codes page, all saved to the bakery's Google Sheet.">
 <meta name="description" content="Fudgy brownies with a crackly top from Bearly Bakes. See the menu, order on WhatsApp or Instagram.">
 <meta name="theme-color" content="#fbeee6">
@@ -3185,7 +3185,7 @@ function runList(){const td=S.o.filter(o=>o.status!=='Delivered').sort((a,b)=>(p
 const k2=n=>Math.round(n).toLocaleString('en-US');
 function copyConfTomorrow(){const tm=S.o.filter(o=>o.status!=='Delivered'&&daysTo(o.del)===1);if(!tm.length)return toast('No orders are due tomorrow');copyText(tm.map(o=>`${o.name}${o.phone?' ('+o.phone+')':''}:\n${confMsg(o)}`).join('\n\n'),`${tm.length} confirmation${tm.length>1?'s':''} for tomorrow copied.`)}
 const BKGOT=new Set((()=>{try{return JSON.parse(sessionStorage.getItem('bb-got')||'[]')}catch(e){return []}})());
-function shareMenu(){const nm=m=>m.qty===1?'Single brownie':m.qty===12?'Batch of 12 (two boxes of 6)':`Batch of ${m.qty}`,shop={1:200,6:1200,12:2200},items=(S.menu&&S.menu.length?S.menu:[{qty:1},{qty:6},{qty:12}]).map(m=>`• ${nm(m)}: ${pkr(shop[m.qty]??m.price)}`);return ['Bearly Bakes: fudgy brownies with that crackly top, baked fresh to order.','',...items,'','Order on WhatsApp: 0321 8230000','Instagram: @bearlybakes.pk','Menu and order form: https://bearlybakes.co'].join('\n')}
+function shareMenu(){const nm=m=>m.qty===1?'Single brownie':m.qty===12?'Batch of 12 (two boxes of 6)':`Batch of ${m.qty}`,shop={1:200,6:1200,12:2200},items=(S.menu&&S.menu.length?S.menu:[{qty:1},{qty:6},{qty:12}]).map(m=>`• ${nm(m)}: ${pkr(shop[m.qty]??m.price)}`);return ['Bearly Bakes: fudgy brownies with that crackly top, baked fresh to order.','',...items,'','Order on WhatsApp: 0321 8230000','Instagram: @bearlybakes.pk','Menu and order form: https://w7zxc0.github.io/bearlybakes/'].join('\n')}
 function copyText(t,msg){const done=()=>toast(msg),fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();ok?done():prompt('Copy this message:',t)};try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}}
 function deliverPaid(o){const id=o.id,oldSt=o.status,oldPay=o.pay,stamp=!o.del;act('Saving…',async()=>{await put(`'Order Tracker'!H${o.row}`,[['Delivered']]);if(stamp)await put(`'Order Tracker'!I${o.row}`,[[fromISO(todayISO())]]);await put(`'Order Tracker'!J${o.row}`,[['Paid']]);const saved=await syncPay(o,'Paid',o.due);
   return async()=>{const x=ord(id);if(!x)return;await put(`'Order Tracker'!H${x.row}`,[[oldSt]]);if(stamp)await put(`'Order Tracker'!I${x.row}`,[['']]);await restorePay(id,oldPay,saved)}},`${id} delivered and paid`,undefined,{label:'Receipt',fn:()=>{const x=ord(id);if(x)openReceipt(x)}}).then(ok=>{if(ok)burst()})}
