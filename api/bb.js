@@ -6,7 +6,6 @@ import * as B from '../lib/book.js';
 import * as DB from '../lib/db.js';
 
 const OLD_SCRIPT = 'https://script.google.com/macros/s/AKfycbz8NfvitMKMQQmTk1O-aKG-XGm2M2_VDJJiVB6izk36du0D5KDUK885aPZSvEaWUOYBZw/exec';
-const IMPORT_HASH = 'f4a37660da6b90f8ddf83dae2fc299e1368ea5ec6146b3ba91fc9e55035e0cec';
 const EVENTS = { 'Card saved': 1, 'Game played': 1, 'Order sent': 1, 'Page view': 1 };
 const FREE_KM = 2;
 
@@ -37,12 +36,9 @@ async function route(b) {
   if (b.action === 'order') return order(b.order || {});
   if (b.action === 'log') return logAct(b.event, b.detail);
   if (b.action === 'call') { await checkKey(b.key); return { payload: await tool(b.tool, b.input || {}) }; }
-  if (b.action === 'import') { token(b.token); return doImport(b.data || {}, b.force); }
-  if (b.action === 'verify') { token(b.token); return verify(); }
   fail('unknown_action');
 }
 
-function token(t) { if (!t || !same(sha(t), IMPORT_HASH)) fail('bad_key', 'Wrong token'); }
 
 /* ---------- owner password ---------- */
 async function checkKey(key) {
@@ -135,32 +131,4 @@ async function logAct(ev, detail) {
   if (c[0].n > 1500) return { ok: false };
   await db.one(`INSERT INTO site_activity (event, detail) VALUES ($1, $2)`, [ev, clean(detail, 160)]);
   return { ok: true };
-}
-
-/* ---------- one-time move from the sheet ---------- */
-async function doImport(data, force) {
-  const db = await DB.runner();
-  const done = await db.one(`SELECT value FROM settings WHERE key = 'imported'`);
-  if (done[0] && !force) fail('already_done', 'Already imported');
-  const qs = [];
-  for (const t of Object.keys(B.TABLES)) {
-    qs.push([`DELETE FROM ${t}`]);
-    const cols = Object.values(B.TABLES[t].cols), rows = (data.tables || {})[t] || [];
-    for (let i = 0; i < rows.length; i += 50) {
-      const part = rows.slice(i, i + 50), vals = [], ph = [];
-      part.forEach(r => { const base = vals.length; vals.push(r.pos, ...cols.map(c => String(r[c] ?? ''))); ph.push('(' + [0, ...cols.map((_, j) => j + 1)].map(j => '$' + (base + j + 1)).join(', ') + ')'); });
-      qs.push([`INSERT INTO ${t} (pos, ${cols.join(', ')}) VALUES ${ph.join(', ')}`, vals]);
-    }
-  }
-  if (data.activity) { qs.push([`DELETE FROM site_activity`]); data.activity.forEach(a => qs.push([`INSERT INTO site_activity (at, event, detail) VALUES ($1, $2, $3)`, [a.at, a.event, a.detail || '']])); }
-  qs.push([`INSERT INTO settings (key, value) VALUES ('headers', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`, [JSON.stringify(data.headers || {})]]);
-  qs.push([`INSERT INTO settings (key, value) VALUES ('imported', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`, [new Date().toISOString()]]);
-  await db.many(qs);
-  return verify();
-}
-
-async function verify() {
-  const { D, S } = await DB.loadAll(true); const C = B.compute(D); const g = view(D, S);
-  const count = {}; Object.keys(B.TABLES).forEach(t => count[t] = (D[t] || []).length); count.site_activity = (D.site_activity || []).length;
-  return { ok: true, count, ot3: B.slice(g('Order Tracker'), B.parseRange("'Order Tracker'!A3:K3"))[0], summary: B.slice(g('Summary'), B.parseRange('Summary!A4:B21')), loans: B.slice(g('Loans'), B.parseRange('Loans!A4:D10')), cashRows: C.cb.length, signedIn: !!S.owner_hash, home: !!S.home };
 }
