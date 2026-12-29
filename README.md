@@ -1,6 +1,8 @@
 # Bearly Bakes website
 
-The Bearly Bakes shop and owner dashboard, served free by GitHub Pages at **https://w7zxc0.github.io/bearlybakes/**.
+The Bearly Bakes shop and owner dashboard, served free by GitHub Pages at **https://w7zxc0.github.io/bearlybakes/** and, once imported, by Vercel at the project's `.vercel.app` address. Every push to `main` updates both. All paths are relative, so the site works at a domain root or in a sub-folder.
+
+Visit counts: GoatCounter (w7zxc0.goatcounter.com), Google Analytics (G-16T57N6QZ0) and, on Vercel only, Vercel Web Analytics (turn it on in the Vercel project's Analytics tab). None of them count the owner side.
 
 ## How it fits together
 
