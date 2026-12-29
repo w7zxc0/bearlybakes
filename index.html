@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798519713';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798519713"></script><script src="api.js?v=1798519713"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798520133';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798520133"></script><script src="api.js?v=1798520133"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bearly Bakes</title>
@@ -5603,7 +5603,7 @@ body:not(.admin) #nxForm .nxX .bbPlayP{display:flex!important}
 <script id="bbNx4Js">(()=>{const F=document.getElementById('nxForm');if(!F||F.dataset.nx4)return;F.dataset.nx4='1';const $=id=>document.getElementById(id);
 const nm=$('cName');if(nm)nm.placeholder='Your name';
 const ad=$('cAddr'),loc=$('cLoc');if(ad&&loc){const r=document.createElement('div');r.className='nxAddr';ad.before(r);r.append(ad,loc);ad.placeholder='House and street';const ln=$('cLocN');if(ln)r.after(ln)}
-const fix=()=>{if(loc&&/Pin my location|current location/.test(loc.textContent))loc.textContent='Pin location';if(loc&&/Update my location/.test(loc.textContent))loc.textContent='Pinned \u2713'};fix();if(loc)new MutationObserver(fix).observe(loc,{childList:true,characterData:true,subtree:true});
+const fix=()=>{if(loc&&/Pin my location|current location/.test(loc.textContent))loc.textContent='Add my location';if(loc&&/Update my location/.test(loc.textContent))loc.textContent='Location added \u2713'};fix();if(loc)new MutationObserver(fix).observe(loc,{childList:true,characterData:true,subtree:true});
 const t=F.querySelector('.nxXT');if(t)t.textContent='Add a note or discount code';
 const mv=()=>{const p=$('bbPlayP'),x=F.querySelector('.nxX');if(p&&x&&p.parentNode!==x)x.appendChild(p)};mv();[500,1600,3600].forEach(ms=>setTimeout(mv,ms));
 /* ask for location once, at the moment ordering starts: first brownies added, Delivery tapped, or the address box tapped */
