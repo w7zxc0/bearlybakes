@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798519477';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798519477"></script><script src="api.js?v=1798519477"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798519713';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798519713"></script><script src="api.js?v=1798519713"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bearly Bakes</title>
@@ -5888,5 +5888,30 @@ body:not(.admin) #sPlay #gPlay{flex:1!important;height:52px!important;border-rad
 body:not(.admin) #sPlay #gSnd{height:52px!important;border-radius:999px!important;padding:0 18px!important;background:#fff!important;color:var(--acc,#840000)!important;border:2px solid var(--line,#e2a0ae)!important;font:700 14px var(--sans)!important}
 @media(max-width:700px){body:not(.admin) #sPlay.bmi{padding:12px!important}body:not(.admin) #sPlay .gside h2{font-size:26px!important}body:not(.admin) #sCard .bcG{padding:18px 14px!important}}
 </style>
+<style id="bbScaleFit">/* Dec 29: laptop at 100% felt zoomed in: scale the whole site a touch on wide screens; Bear World card gets a side panel */
+@media(min-width:1100px){html{zoom:.88}}
+@media(min-width:1700px){html{zoom:.95}}
+html body:not(.admin) #shop #sCard .bcG.bcG{display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr)!important;align-items:center!important;justify-items:stretch!important;gap:34px!important;padding:30px 34px!important}
+html body:not(.admin) #shop #sCard .bcR.bcR{order:0!important;max-width:none!important;width:100%!important}
+html body:not(.admin) #shop #sCard .bcR canvas{max-width:640px!important}
+html body:not(.admin) #shop #sCard .bcSide{display:flex;flex-direction:column;gap:12px}
+html body:not(.admin) #shop #sCard .bcSide .bcL{display:flex!important;flex-wrap:wrap!important;gap:10px!important;max-width:none!important}
+html body:not(.admin) #shop #sCard .bcSide .bcL .fld{flex:1 1 100%!important;width:100%!important}
+html body:not(.admin) #shop #sCard .bcSide .bcL .btn{flex:1 1 0!important}
+html body:not(.admin) #shop #sCard .bcKick{color:#c0394b;letter-spacing:.16em;font:800 12px var(--sans);text-transform:uppercase}
+html body:not(.admin) #shop #sCard .bcSide h3{font:700 26px var(--disp);color:var(--acc,#840000);margin:0 0 4px;line-height:1.1}
+html body:not(.admin) #shop #sCard .bcTiers{display:grid;gap:8px;margin-top:6px}
+html body:not(.admin) #shop #sCard .bcTier{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line,#e2a0ae);border-radius:16px;padding:9px 14px;box-shadow:0 4px 10px rgba(132,0,0,.06)}
+html body:not(.admin) #shop #sCard .bcTier b{font:700 17px var(--disp);color:var(--acc,#840000);min-width:96px}
+html body:not(.admin) #shop #sCard .bcTier span{font:700 13px var(--sans);color:var(--mute,#7a3a46)}
+html body:not(.admin) #shop #sCard .bcTier.gold{background:linear-gradient(90deg,#fff7e3,#fff)}
+@media(max-width:999px){html body:not(.admin) #shop #sCard .bcG.bcG{grid-template-columns:1fr!important;padding:18px 14px!important}}
+</style>
+<script id="bbScaleFitJs">(()=>{const g=document.querySelector('#sCard .bcG'),L=g&&g.querySelector('.bcL');if(!g||!L||g.querySelector('.bcSide'))return;
+const side=document.createElement('div');side.className='bcSide';
+side.innerHTML='<span class="bcKick">Brownie Club</span><h3>Your member card</h3>';
+side.appendChild(L);
+const t=document.createElement('div');t.className='bcTiers';t.innerHTML=[['Cub','Your first order'],['Bear','2 orders'],['Grizzly','3 orders'],['Golden Bear','5 orders and up']].map(([a,b],i)=>`<div class="bcTier${i===3?' gold':''}"><b>${a}</b><span>${b}</span></div>`).join('');
+side.appendChild(t);g.appendChild(side);})();</script>
 </body>
 </html>
