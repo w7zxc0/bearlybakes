@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798540490';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798540490"></script><script src="api.js?v=1798540490"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798547257';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798547257"></script><script src="api.js?v=1798547257"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
@@ -6392,7 +6392,7 @@ if(!form||!addr||!name||!phone)return;
 phone.placeholder='WhatsApp number';phone.required=true;
 {const f2=name.closest('.nxF2');if(f2&&f2.children[1]){const dateF=f2.children[1];const row=document.createElement('div');row.className='nxF2 ckRow ckDate';row.appendChild(dateF);const c1=document.createElement('div');c1.className='nxF';c1.appendChild(phone);f2.appendChild(c1);f2.after(row)}}
 /* the same phone remembers its details */
-try{const last=JSON.parse(localStorage.getItem('bb-last')||'null')||{};if(last.phone&&!phone.value)phone.value=last.phone;if(last.name&&!name.value)name.value=last.name;if(last.addr&&!addr.value){addr.value=last.addr;addr.dispatchEvent(new Event('input',{bubbles:true}))}if(last.pin)window.bbPin=last.pin}catch(e){}
+try{const last=JSON.parse(localStorage.getItem('bb-last')||'null')||{};if(last.phone&&!phone.value)phone.value=last.phone;if(last.name&&!name.value)name.value=last.name;if(last.addr&&!addr.value){addr.value=last.addr;addr.dispatchEvent(new Event('input',{bubbles:true}))}}catch(e){}
 /* ---------- map pin ---------- */
 const nAddr=addr.closest('.nxAddr')||addrW;
 const mb=document.createElement('button');mb.type='button';mb.className='btn alt sm';mb.id='cMapB';mb.textContent='Pin on map';nAddr.appendChild(mb);
@@ -6435,16 +6435,16 @@ function read(){const wa=$('waBtn');let msg='';try{msg=decodeURIComponent((wa.hr
   const tl=L.find(l=>/^Total after prize:/.test(l))||L.find(l=>/^Total:/.test(l))||'';
   const code=((L.find(l=>/^Discount code:/.test(l))||'').split(':')[1]||'').trim()||(((L.find(l=>/^Game prize:/.test(l))||'').match(/code ([A-Z0-9-]+)/)||[])[1]||'');
   const items=L.filter(l=>/^- /.test(l)).map(l=>l.slice(2).replace(/\s*\(PKR[^)]*\)/,'')).join(', ')+(window.bbPack?` · ${window.bbPack}`:'');
-  const f=ful(),pin=window.bbPin||pinFromAddr();
+  const f=ful(),pin=pinFromAddr()||window.bbPin||null;
   return {ck:CK,qty,total:num(tl),fee:f==='Delivery'?(+window.DELIV_FEE||0):0,name:name.value.trim(),phone:phone.value.trim(),ful:f,address:f==='Delivery'?addr.value.replace(/\s*·?\s*Pinned location: \S+/,'').trim()+(pin?'':''):'',pin:f==='Delivery'?pin:null,pay:PAY,proof:PAY==='Online'?PROOF:'',items,needBy:dTxt(($('cDay')||{}).value),note:(($('cNote')||{}).value||'').trim(),code,message:msg}}
 function check(o){if(!o.qty)return 'Add at least one brownie first.';if(!o.name)return 'Add your name.';if(o.phone.replace(/\D/g,'').length<10)return 'Add your WhatsApp number so we can confirm your order.';if(!o.needBy)return 'Pick the day you need your brownies.';if(o.ful==='Delivery'&&!o.address&&!o.pin)return 'Add your address or drop a pin on the map.';if(o.pay==='Online'&&!o.proof)return 'Upload your payment screenshot, or choose cash.';return ''}
 const remember=o=>{try{const l=JSON.parse(localStorage.getItem('bb-last')||'{}')||{};Object.assign(l,{name:o.name,phone:o.phone,addr:o.ful==='Delivery'?addr.value:l.addr,pin:o.pin||l.pin});localStorage.setItem('bb-last',JSON.stringify(l))}catch(e){}};
 pb.addEventListener('click',async()=>{const o=read(),bad=check(o);msgEl.textContent=bad;if(bad){const f=bad.includes('name')?name:bad.includes('WhatsApp')?phone:bad.includes('address')?addr:null;if(f)f.focus();return}
   pb.setAttribute('aria-busy','true');pb.textContent='Placing your order…';
-  try{const j=await post({action:'place',order:o});if(j.error)throw new Error(j.message||'failed');remember(o);try{(document.querySelector('[data-cpay]')&&0)}catch(e){}
+  try{const j=await post({action:'place',order:o});if(j.error){const er=new Error(j.message||'Your order didn\u2019t go through. Please try again.');er.bb=1;throw er}remember(o);try{(document.querySelector('[data-cpay]')&&0)}catch(e){}
     if(window.bbLog)try{window.bbLog('Order sent','Website|s='+(sessionStorage.getItem('bb-sid')||''))}catch(e){}
     done(j.id,o,CK);CK=newCk()}
-  catch(e){msgEl.textContent=(e&&e.message&&!/fetch|network|failed/i.test(e.message)?e.message+' ':'Your order didn\u2019t go through. ')+'Please try again, or send it on WhatsApp below.'}
+  catch(e){msgEl.textContent=e&&e.bb?e.message:'Your order didn\u2019t go through. Please check your connection and try again, or send it on WhatsApp below.'}
   finally{pb.removeAttribute('aria-busy');pb.textContent='Place order'}});
 /* WhatsApp and Instagram still work, and the order is saved too */
 ['waBtn','igBtn'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',()=>{if(b.getAttribute('aria-disabled')==='true')return;const o=read();if(!check({...o,pay:'Cash'})){const body=JSON.stringify({action:'place',order:{...o,pay:'Cash',proof:''}});try{fetch(API,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body})}catch(e){}remember(o)}})});

@@ -143,10 +143,11 @@ async function place(o) {
   if (!name) fail('bad_order', 'Please add your name');
   if (digits(phone).length < 10) fail('bad_order', 'Please add your WhatsApp number');
   const ful = o.ful === 'Pick-up' ? 'Pick-up' : 'Delivery';
-  const addr = clean(o.address, 300);
-  if (ful === 'Delivery' && !addr) fail('bad_order', 'Please add your delivery address');
   let pin = '';
   if (Array.isArray(o.pin) && o.pin.length === 2) { const la = Number(o.pin[0]), ln = Number(o.pin[1]); if (isFinite(la) && isFinite(ln) && Math.abs(la) <= 90 && Math.abs(ln) <= 180) pin = la.toFixed(5) + ',' + ln.toFixed(5); }
+  let addr = clean(o.address, 300);
+  if (ful === 'Delivery' && !addr && !pin) fail('bad_order', 'Please add your delivery address or drop a pin on the map.');
+  if (ful === 'Delivery' && !addr && pin) addr = 'Pinned location: https://maps.google.com/?q=' + pin;
   const pay = o.pay === 'Online' ? 'Online' : 'Cash';
   let proof = null;
   if (o.proof) {
