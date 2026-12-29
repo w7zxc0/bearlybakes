@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798523436';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798523436"></script><script src="api.js?v=1798523436"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798523610';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798523610"></script><script src="api.js?v=1798523610"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bearly Bakes</title>
@@ -2685,7 +2685,7 @@ function localBatch(reqs){if(!RAW)return false;let hit=false;const mp=SID_IDX();
     if(q.insertRange){while(blk.length<at)blk.push([]);blk.splice(at,0,...Array.from({length:n},()=>[]))}else blk.splice(at,n);hit=true});
   return hit}
 let WQ=Promise.resolve(),WN=0,WFAIL=0,reT=0;
-function reRender(){if(reT)return;reT=setTimeout(()=>{reT=0;try{parseRaw(RAW);render()}catch(e){console.warn(e)}},0)}
+function reRender(){if(reT)return;reT=1;queueMicrotask(()=>{reT=0;try{parseRaw(RAW);render()}catch(e){console.warn(e)}})}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function send(tool,input){WN++;WSEQ++;setSync('busy','Saving…');
   WQ=WQ.then(async()=>{for(let i=0;i<4;i++){try{await call(tool,input);return}catch(e){if(e&&(e.code==='bad_key'||e.code==='locked'))break;await wait(600*(i+1))}}WFAIL++})
