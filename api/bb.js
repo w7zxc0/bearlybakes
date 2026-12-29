@@ -142,7 +142,7 @@ async function place(o) {
   const name = clean(o.name, 80), phone = clean(o.phone, 30);
   if (!name) fail('bad_order', 'Please add your name');
   if (digits(phone).length < 10) fail('bad_order', 'Please add your WhatsApp number');
-  const ful = o.ful === 'Pick-up' ? 'Pick-up' : 'Delivery';
+  const ful = o.ful === 'Pick-up' ? 'Pick-up' : o.ful === 'Hand-over' ? 'Hand-over' : 'Delivery';
   let pin = '';
   if (Array.isArray(o.pin) && o.pin.length === 2) { const la = Number(o.pin[0]), ln = Number(o.pin[1]); if (isFinite(la) && isFinite(ln) && Math.abs(la) <= 90 && Math.abs(ln) <= 180) pin = la.toFixed(5) + ',' + ln.toFixed(5); }
   let addr = clean(o.address, 300);
@@ -237,7 +237,7 @@ async function order(o) {
   const c = await db.one(`SELECT count(*)::int AS n FROM web_orders WHERE received LIKE '____-__-__T%' AND received >= $1`, [since]);
   if (c[0].n > 60) fail('rate_limited', 'Too many orders right now');
   const line = re => { const m = msg.match(re); return m ? m[1].trim() : ''; };
-  const ful = /^Pick-up/m.test(msg) ? 'Pick-up' : 'Delivery';
+  const ful = /^Pick-up/m.test(msg) ? 'Pick-up' : /^Hand-over/m.test(msg) ? 'Hand-over' : 'Delivery';
   await db.one(`INSERT INTO web_orders (pos, received, via, name, phone, fulfilment, address, needed_by, total, message, logged)
     VALUES ((SELECT COALESCE(MAX(pos), 1) + 1 FROM web_orders), $1, $2, $3, $4, $5, $6, $7, $8, $9, 'FALSE')`,
     [new Date().toISOString(), clean(o.via, 20), clean(o.name, 80), clean(o.phone, 30), ful, ful === 'Delivery' ? line(/^Delivery to:\s*(.*)$/m) : '', line(/^Needed by:\s*(.*)$/m), line(/^Total(?: after prize)?:\s*(.*)$/m), msg]);
