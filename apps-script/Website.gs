@@ -15,7 +15,7 @@
 var FREE_KM = 2;
 var ORDERS_TAB = 'Website Orders';
 var ACT_TAB = 'Site Activity';
-var ACT_EVENTS = { 'Card saved': 1, 'Game played': 1, 'Order sent': 1 };
+var ACT_EVENTS = { 'Card saved': 1, 'Game played': 1, 'Order sent': 1, 'Page view': 1 };
 var ORDER_HEAD = ['Received', 'Via', 'Name', 'Phone', 'Fulfilment', 'Address', 'Needed by', 'Total', 'Order message', 'Logged in tracker'];
 
 function doGet() {
@@ -128,7 +128,7 @@ function logActivity_(ev, detail) {
   ev = clean_(ev, 30);
   if (!ACT_EVENTS[ev]) fail_('bad_event', 'Unknown event');
   var cache = CacheService.getScriptCache(), n = Number(cache.get('acts10m') || 0);
-  if (n > 300) return { ok: false };
+  if (n > 1500) return { ok: false };
   cache.put('acts10m', String(n + 1), 600);
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {

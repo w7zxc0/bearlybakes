@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798526478';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798526478"></script><script src="api.js?v=1798526478"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798527477';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798527477"></script><script src="api.js?v=1798527477"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
@@ -2461,7 +2461,7 @@ button.fpKc[aria-pressed="true"]{box-shadow:0 0 0 2px var(--pri)}
 <section class="view" id="analytics">
   <div class="hello pageB"><span class="pbIc"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><div class="helloTx"><b>Analytics</b><small id="pb_analytics"></small></div></div>
   <div class="chips anTabs" id="anTabs" role="tablist" aria-label="Pick what to look at"><button class="chip" data-an="sales">Sales</button><button class="chip" data-an="orders">Orders</button><button class="chip" data-an="customers">Customers</button><button class="chip" data-an="profit">Prices and margins</button><button class="chip" data-an="costs">Costs</button><button class="chip" data-an="web">Website</button></div>
-  <div class="anP" data-p="web" hidden><div class="anK" id="anWebK"></div><div class="anRow"><div class="card"><div class="sec"><h2>Last 14 days on the site</h2><span class="sub">cards, games and orders sent</span></div><div id="anWebD"></div></div><div class="card"><div class="sec"><h2>Latest from customers</h2><span class="sub">newest first</span></div><div id="anWebL"></div></div></div><div class="card anWebV"><div class="sec"><h2>Visitors</h2><span class="sub">people, pages, where they came from</span></div><p class="mut" style="margin:4px 0 12px">Vercel counts every visit to the shop. Your own owner pages aren't counted.</p><a class="btn alt sm" href="https://vercel.com/meridian-8491/bearlybakes/analytics" target="_blank" rel="noopener">Open visitor stats</a></div></div>
+  <div class="anP" data-p="web" hidden><div id="anWebK"></div><div class="card wkChart"><div class="sec"><h2>Visits over time</h2></div><div id="anWebD"></div></div><div id="anWebL"></div><p class="wkFoot">Counted by the shop itself: one visitor per phone or laptop, your own owner pages and bots left out. <a href="https://vercel.com/meridian-8491/bearlybakes/analytics" target="_blank" rel="noopener">Vercel's own stats</a></p></div>
   <div class="anP" data-p="sales"><div class="anK" id="anKs"></div>
     <div class="anRow"><div class="card salesC"><div class="sec"><h2>Sales by week</h2><span class="sub">money in from orders and popups</span><button type="button" class="goal anGoal" id="goalBtn" title="Set this month's sales goal"></button></div><div class="months" id="months"></div></div>
     <div class="card bbGone"><div class="sec"><h2>Where sales came from</h2></div><div id="anCh"></div><div class="sec" style="margin-top:18px"><h2>By month</h2></div><div id="anMo"></div></div></div>
@@ -2701,20 +2701,47 @@ const insRange=(sheetId,row,cols)=>({insertRange:{range:{sheetId,startRowIndex:r
 /* one sheet read at a time; a call made while one is running waits and then reads fresh */
 let loadP=null,loadNext=null;
 function load(){if(!loadP){loadP=load0().finally(()=>{loadP=null});return loadP}if(!loadNext)loadNext=loadP.catch(()=>{}).then(()=>{loadNext=null;return load()});return loadNext}
-function renderWeb(){const K=$('anWebK');if(!K)return;const td=new Date();td.setHours(0,0,0,0);
+let WEBP=7;
+function renderWeb(){const K=$('anWebK');if(!K)return;const now=new Date(),td=new Date();td.setHours(0,0,0,0);
   const pd=v=>{if(v instanceof Date)return v;const d=new Date(String(v).replace(/,/g,''));return isNaN(d)?null:d};
-  const A=(S.act||[]).map(x=>({...x,d0:pd(x.at)})),W=(S.wo||[]).map(x=>({ev:'Order sent',d:x.via,d0:pd(x.at)}));
-  const of=ev=>ev==='Order sent'?W:A.filter(x=>x.ev===ev),isT=x=>x.d0&&x.d0>=td;
-  const g=of('Game played'),best=g.reduce((m,x)=>Math.max(m,num(x.d)),0);
-  const t=(a,L,ic)=>mini(`${a} · ${k(L.filter(isT).length)} today`,k(L.length),ic);
-  K.innerHTML=[t('Cards made',of('Card saved'),'card'),t('Games played',g,'game'),mini('Best game','{B} m'.replace('{B}',k(best)),'up'),t('Orders sent from the site',W,'send')].join('');
-  const days=[...Array(14)].map((_,i)=>{const d=new Date(td);d.setDate(d.getDate()-13+i);return d});const all=[...A,...W];
-  const cnt=days.map(d=>{const e=new Date(d);e.setDate(e.getDate()+1);return ['Card saved','Game played','Order sent'].map(ev=>all.filter(x=>x.ev===ev&&x.d0&&x.d0>=d&&x.d0<e).length)});
-  const mx=Math.max(1,...cnt.map(c=>c[0]+c[1]+c[2]));
-  $('anWebD').innerHTML=`<div class="webBars">${cnt.map((c,i)=>{const tot=c[0]+c[1]+c[2];return `<div class="webB" title="${days[i].getDate()} ${MON[days[i].getMonth()]}: ${c[0]} cards, ${c[1]} games, ${c[2]} orders"><div class="webS" style="height:${Math.round(tot/mx*100)}%"><i style="flex:${c[2]}" class="o"></i><i style="flex:${c[1]}" class="g"></i><i style="flex:${c[0]}" class="c"></i></div><small>${i%2?'':days[i].getDate()}</small></div>`}).join('')}</div><div class="webKey"><span><i class="c"></i>Cards</span><span><i class="g"></i>Games</span><span><i class="o"></i>Orders</span></div>`;
-  const L=all.filter(x=>x.d0).sort((a,b)=>b.d0-a.d0).slice(0,8);
-  $('anWebL').innerHTML=L.map(x=>`<div class="r1"><span>${esc(x.ev==='Game played'?`Played the game, ${k(num(x.d))} m`:x.ev==='Card saved'?'Made a member card':`Sent an order${x.d?' on '+esc(x.d):''}`)}</span><b class="mut" style="font-weight:600">${esc(agoTxt(x.d0))}</b></div>`).join('')||'<div class="empty">Nothing yet. Cards, games and orders from the shop show up here.</div>';
+  const kv=t=>{const o={};String(t||'').split('|').forEach(x=>{const i=x.indexOf('=');if(i>0)o[x.slice(0,i)]=x.slice(i+1)});return o};
+  const from=WEBP===1?td:WEBP?new Date(td.getTime()-(WEBP-1)*864e5):new Date(0);
+  const A=(S.act||[]).map(x=>({...x,d0:pd(x.at)})).filter(x=>x.d0&&x.d0>=from);
+  const PV=A.filter(x=>x.ev==='Page view').map(x=>({...x,...kv(x.d)})),OS=A.filter(x=>x.ev==='Order sent').map(x=>({...x,...kv(x.d)}));
+  const W=(S.wo||[]).map(x=>({d0:pd(x.at),via:x.via})).filter(x=>x.d0&&x.d0>=from);
+  const G=A.filter(x=>x.ev==='Game played'),C=A.filter(x=>x.ev==='Card saved');
+  const uniq=a=>new Set(a.filter(Boolean)).size;
+  const vis=uniq(PV.map(x=>x.v)),ses={};PV.forEach(x=>{const k=x.s||x.v;(ses[k]=ses[k]||[]).push(x)});
+  const sN=Object.keys(ses).length,bounce=sN?Math.round(Object.values(ses).filter(l=>l.length===1).length/sN*100):0;
+  const ordS=new Set(OS.map(x=>x.s).filter(Boolean)),conv=sN?Math.round([...ordS].filter(x=>ses[x]).length/sN*1000)/10:0;
+  const big=(l,v,sub)=>`<div class="wkBig"><small>${l}</small><b>${esc(v)}</b>${sub?`<i>${esc(sub)}</i>`:''}</div>`;
+  const prev=WEBP?(()=>{const f2=new Date(from.getTime()-(WEBP)*864e5);const P2=(S.act||[]).filter(x=>x.ev==='Page view').map(x=>({d0:pd(x.at),...kv(x.d)})).filter(x=>x.d0&&x.d0>=f2&&x.d0<from);return uniq(P2.map(x=>x.v))})():null;
+  const chg=prev?`${vis>=prev?'+':''}${Math.round((vis-prev)/prev*100)}% on the ${WEBP===1?'day':WEBP+' days'} before`:'';
+  K.innerHTML=`<div class="webPer" role="group" aria-label="Time period">${[[1,'Today'],[7,'7 days'],[30,'30 days'],[0,'All time']].map(([d,l])=>`<button type="button" class="chip" data-webp="${d}" aria-pressed="${d===WEBP}">${l}</button>`).join('')}</div>
+   <div class="wkBigs">${big('Visitors',k(vis),chg)}${big('Page views',k(PV.length),sN?`${(PV.length/sN).toFixed(1)} per visit`:'')}${big('Bounce rate',bounce+'%','left after one page')}${big('Orders sent',k(W.length),'from the shop')}${big('Conversion',conv+'%','visits that sent an order')}</div>`;
+  /* visits over time */
+  const nd=WEBP===1?24:WEBP||Math.max(7,Math.min(60,Math.ceil((now-(A.reduce((m,x)=>Math.min(m,x.d0),now)))/864e5)+1));
+  const bins=[...Array(nd)].map((_,i)=>{if(WEBP===1){const a=new Date(td);a.setHours(i);const b=new Date(a);b.setHours(i+1);return [a,b,i%6?'':(i%12||12)+(i<12?'am':'pm')]}const a=new Date(td);a.setDate(a.getDate()-nd+1+i);const b=new Date(a);b.setDate(b.getDate()+1);return [a,b,nd<=14||i%Math.ceil(nd/10)===0?a.getDate()+' '+MON[a.getMonth()]:'']});
+  const bv=bins.map(([a,b])=>[uniq(PV.filter(x=>x.d0>=a&&x.d0<b).map(x=>x.v)),PV.filter(x=>x.d0>=a&&x.d0<b).length]);const mx=Math.max(1,...bv.map(x=>x[1]));
+  $('anWebD').innerHTML=`<div class="webBars">${bv.map((v,i)=>`<div class="webB" title="${esc(bins[i][2]||'')} ${v[0]} visitors, ${v[1]} page views"><div class="webS" style="height:${Math.round(v[1]/mx*100)}%"><i class="c" style="flex:${Math.max(0,v[1]-v[0])}"></i><i class="o" style="flex:${v[0]}"></i></div><small>${esc(bins[i][2])}</small></div>`).join('')}</div><div class="webKey"><span><i class="o"></i>Visitors</span><span><i class="c"></i>More pages they opened</span></div>`;
+  /* lists */
+  const top=(arr,f,n)=>{const m={};arr.forEach(x=>{const k=f(x);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,n||6)};
+  const list=(t,rows,tot)=>`<div class="card wkL"><div class="sec"><h2>${t}</h2></div>${rows.length?rows.map(([k2,v])=>`<div class="wkR"><span>${esc(k2)}</span><b>${k(v)}</b><i style="width:${Math.round(v/(tot||rows[0][1])*100)}%"></i></div>`).join(''):'<div class="empty">Nothing yet</div>'}</div>`;
+  const PN={'/':'Home','/bear-world':'Bear World','/help':'Help','/order':'Order'};
+  const SRC=r=>{r=String(r||'').toLowerCase();return !r?'Direct or WhatsApp':/instagram/.test(r)?'Instagram':/facebook|fb\./.test(r)?'Facebook':/whatsapp|wa\.me/.test(r)?'WhatsApp':/google/.test(r)?'Google':r};
+  const CT={'Asia/Karachi':'Pakistan','Asia/Dubai':'United Arab Emirates','Asia/Riyadh':'Saudi Arabia','Asia/Qatar':'Qatar','Asia/Kolkata':'India','Asia/Calcutta':'India','Europe/London':'United Kingdom','Europe/Dublin':'Ireland','Europe/Stockholm':'Sweden','Asia/Singapore':'Singapore','Asia/Kuala_Lumpur':'Malaysia','Asia/Shanghai':'China','Europe/Berlin':'Germany','Europe/Paris':'France'};
+  const CTY=z=>CT[z]||(/^America\//.test(z)?'Americas':/^Australia\//.test(z)?'Australia':/^Europe\//.test(z)?'Europe':z?z.split('/').pop().replace(/_/g,' '):'');
+  const firsts=PV.filter(x=>x.n==='1'),DV={m:'Phone',d:'Laptop or desktop',t:'Tablet'};
+  const hrs=[...Array(24)].map((_,h)=>PV.filter(x=>x.d0.getHours()===h).length),hmx=Math.max(1,...hrs),DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],dys=DN.map((_,d)=>PV.filter(x=>x.d0.getDay()===d).length),dmx=Math.max(1,...dys);
+  const gm=G.map(x=>num(x.d)),best=gm.reduce((m,x)=>Math.max(m,x),0),avg=gm.length?Math.round(gm.reduce((a,b)=>a+b,0)/gm.length):0;
+  const bw=uniq(PV.filter(x=>x.p==='/bear-world').map(x=>x.v)),ov=uniq(PV.filter(x=>x.p==='/order').map(x=>x.v));
+  const fun=[['Visited',vis],['Opened Bear World',bw],['Went to order',ov],['Sent an order',ordS.size||W.length]];
+  $('anWebL').innerHTML=`<div class="wkGrid">${list('Top pages',top(PV,x=>PN[x.p]||x.p),PV.length)}${list('Where visitors came from',top(firsts,x=>SRC(x.r)),firsts.length)}${list('Devices',top(firsts,x=>DV[x.d]||x.d),firsts.length)}${list('Countries',top(firsts,x=>CTY(x.z)),firsts.length)}</div>
+   <div class="wkGrid two"><div class="card"><div class="sec"><h2>Busiest hours</h2></div><div class="wkHr">${hrs.map((v,h)=>`<i title="${(h%12||12)}${h<12?'am':'pm'}: ${v} page views" style="opacity:${(0.12+v/hmx*.88).toFixed(2)}"></i>`).join('')}</div><div class="wkHrL"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span></div><div class="sec" style="margin-top:14px"><h2>Busiest days</h2></div>${DN.map((d,i)=>`<div class="wkR"><span>${d}</span><b>${k(dys[i])}</b><i style="width:${Math.round(dys[i]/dmx*100)}%"></i></div>`).join('')}</div>
+   <div class="card"><div class="sec"><h2>From visit to order</h2></div>${fun.map(([l,v],i)=>`<div class="wkF"><span>${l}</span><b>${k(v)}</b><em>${i&&fun[0][1]?Math.round(v/fun[0][1]*100)+'%':''}</em><i style="width:${fun[0][1]?Math.max(4,Math.round(v/fun[0][1]*100)):0}%"></i></div>`).join('')}
+   <div class="sec" style="margin-top:16px"><h2>Bear World</h2></div><div class="wkMini">${big('Games played',k(G.length))}${big('Best run',k(best)+' m')}${big('Average run',k(avg)+' m')}${big('Cards made',k(C.length))}</div></div></div>`;
 }
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-webp]');if(!b)return;WEBP=+b.dataset.webp;try{renderWeb()}catch(x){console.warn(x)}});
 function parseRaw(arr){
     const [os,o,ls,l,c,t,gcv,cuv,spv,lnv,inv,lsv,sav,wov]=arr;
     S.oSum=os[0]||[];S.lSum=finSum(ls);finSrc(spv,lnv,inv,lsv);
@@ -3060,7 +3087,7 @@ function dashTiles(profit,fund,coll){const d=dashStats(),t=(a,v,c,n,x)=>`<div cl
   const opn=(S.o||[]).filter(o=>o.status!=='Delivered'&&o.pay==='Unpaid'&&o.bal>0).length;
   return [t('Profit so far',pkr(profit),profit<0?'r':'g',`${d.allIn?`${mg}% of ${esc(pkr(d.allIn))} sales kept`:'sales minus spending'} · ${esc(pkr(Math.round(profit/d.days*7)))} a week`),
     t('Still to collect',(()=>{const n=(S.o||[]).filter(o=>o.pay==='Unpaid'&&o.bal>0).length;return n?`${n} order${n>1?'s':''}`:'All paid'})(),coll?'r':'g',d.over.length?`<span class="dn">${d.over.length} delivered and not paid</span> · open to see who`:opn?`nothing overdue · ${opn} not delivered yet`:'everyone has paid'),
-    (()=>{const F=finLoans();return F.lent>0?t('Loans to pay back',F.owed?`${F.pct}% paid back`:'All paid back',F.owed?'':'g',`${(()=>{const n=F.L.filter(x=>x.owed>0).length;return n?`${n} lender${n>1?'s':''} still owed`:'nobody is owed'})()} · open to see them<span class="tBar"><span style="width:${F.pct}%"></span></span>`,'tPb'):t('Profit so far',pkr(profit),profit<0?'r':'g','sales minus spending')})(),
+    (()=>{const F=finLoans();return F.lent>0?t('Loans to pay back',F.owed?`${F.pct}% paid back`:'All paid back',F.owed?'':'g',`${(()=>{const n=F.L.filter(x=>x.owed>0).length;return n?`${n} lender${n>1?'s':''} still owed`:'nobody is owed'})()} · open to see them<span class="tBar"><span style="width:${F.pct}%"></span></span>`,'tPb'):''})(),
     t('Average order',pkr(d.avg),'',`${Math.round(d.per)} brownies each across ${(S.o||[]).filter(o=>o.due>0&&o.pay!=='Free').length} paid orders`)].join('')}
 /* ---------- greeting: what changed since you last looked, and the bakery so far ---------- */
 let seenDiff=null;
@@ -5993,14 +6020,21 @@ var vs=document.createElement('script');vs.defer=true;vs.src='/_vercel/insights/
 (function(){var Q=[],seen={};var BASE=location.pathname.replace(/[^/]*$/,'');
 function adm(){return document.body.classList.contains('admin')||document.querySelector('#gate.on')}
 function send(o){try{if(window.va){if(o.event)va('event',{name:o.path});else va('pageview',{route:o.path,path:BASE+o.path.slice(1)})}}catch(x){}}
-function pv(path,title){if(adm())return;if(seen[path]&&Date.now()-seen[path]<1500)return;seen[path]=Date.now();send({path:path,title:title||path})}
+var BOT=/bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse/i.test(navigator.userAgent||'');
+function rid(k,store){try{var v=store.getItem(k);if(!v){v=Math.random().toString(36).slice(2,10);store.setItem(k,v)}return v}catch(x){return 'x'}}
+var VID=rid('bb-vid',localStorage),SID=rid('bb-sid',sessionStorage),NPV=0;
+function src(){var r='';try{r=document.referrer?new URL(document.referrer).hostname.replace(/^www\./,''):''}catch(x){}if(r&&r===location.hostname)r='';var u=new URLSearchParams(location.search).get('utm_source')||new URLSearchParams(location.search).get('ref');return (u||r||'').slice(0,40)}
+function dev(){var w=Math.min(screen.width||innerWidth,innerWidth);return /iPad|Tablet/i.test(navigator.userAgent)||(w>=700&&w<1100&&'ontouchstart' in window)?'t':w<700?'m':'d'}
+function tz(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(x){return ''}}
+function pv(path,title){if(adm())return;if(seen[path]&&Date.now()-seen[path]<1500)return;seen[path]=Date.now();send({path:path,title:title||path});
+  if(BOT)return;NPV++;window.bbLog&&bbLog('Page view',['p='+path,'v='+VID,'s='+SID,'d='+dev(),NPV===1?'r='+src():'','z='+tz().slice(0,32),NPV===1?'n=1':''].filter(Boolean).join('|').slice(0,120))}
 window.bbLog=function(ev,d){try{if(adm()||!window.BB_API_URL||/^(localhost|127\.)/.test(location.hostname)||navigator.webdriver)return;fetch(window.BB_API_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'log',event:ev,detail:d||''})})}catch(x){}};
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#bcSave'))bbLog('Card saved','')},true);
 window.bbStat={pv:pv,ev:function(n,t){if(!adm())send({path:n,title:t||n,event:true})}};
 var NM={home:'Home',club:'Bear World',help:'Help'};
 setTimeout(function(){var h=location.hash.slice(1);if(!h||h==='shop')pv('/','Home')},900);
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-pg],a[data-pg],[data-scroll="sOrder"],#waBtn,#igBtn');if(!b)return;
-  if(b.id==='waBtn'||b.id==='igBtn'){if(b.getAttribute('aria-disabled')!=='true')bbStat.ev(b.id==='waBtn'?'order-sent-whatsapp':'order-sent-instagram',b.id==='waBtn'?'Order sent on WhatsApp':'Order sent on Instagram');return}
+  if(b.id==='waBtn'||b.id==='igBtn'){if(b.getAttribute('aria-disabled')!=='true'){bbLog('Order sent',(b.id==='waBtn'?'WhatsApp':'Instagram')+'|s='+SID+'|v='+VID)}if(b.getAttribute('aria-disabled')!=='true')bbStat.ev(b.id==='waBtn'?'order-sent-whatsapp':'order-sent-instagram',b.id==='waBtn'?'Order sent on WhatsApp':'Order sent on Instagram');return}
   if(b.dataset.scroll){pv('/order','Order');return}
   var p=b.dataset.pg;if(NM[p])pv(p==='home'?'/':'/'+(p==='club'?'bear-world':p),NM[p])},true);
 var gs=document.getElementById('gJump'),gl=document.getElementById('gSlide'),pg=document.getElementById('gPlay'),played=0;
@@ -6094,5 +6128,61 @@ html body.admin .moreM .mmS{display:flex!important;padding:6px 12px 8px!importan
  function labels(){var m=document.getElementById('moreM');if(!m)return;var gs=m.querySelectorAll('.mmG');gs.forEach(function(g){var n=g.nextElementSibling,vis=false;while(n&&!n.classList.contains('mmG')){if(n.offsetParent!==null||(n.getClientRects&&n.getClientRects().length))vis=true;n=n.nextElementSibling}g.style.display=vis?'':'none'})}
  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#moreBtn'))setTimeout(labels,0)},true);
  var n=0,t=setInterval(function(){tidy();dashSg();if(++n>20)clearInterval(t)},500);})();</script>
+<style id="bbWebStats">
+#analytics .webPer{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 12px}
+#analytics .wkBigs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:var(--card);border:1.5px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:16px;box-shadow:0 10px 26px -18px var(--shadow)}
+#analytics .wkBig{padding:16px 18px;border-right:1px solid var(--line);min-width:0}
+#analytics .wkBigs .wkBig:last-child{border-right:0}
+#analytics .wkBig small{display:block;font:700 12px var(--sans);color:var(--mute);letter-spacing:.02em}
+#analytics .wkBig b{display:block;font:700 34px/1.1 'Fredoka',var(--sans);color:var(--ink,#3b2128);margin:6px 0 2px;letter-spacing:-.01em}
+#analytics .wkBig i{display:block;font:600 11.5px var(--sans);font-style:normal;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#analytics .wkChart{margin-bottom:16px}
+#analytics .webBars{height:170px}#analytics .webBars .webS{max-width:46px}
+#analytics .wkGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+#analytics .wkGrid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#analytics .wkGrid>.card{margin:0!important}
+#analytics .wkR,#analytics .wkF{position:relative;display:flex;justify-content:space-between;gap:10px;padding:8px 10px;margin:3px 0;border-radius:10px;font-size:13.5px;z-index:0}
+#analytics .wkR i,#analytics .wkF i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--acc,#840000) 11%,transparent);border-radius:10px;z-index:-1;transition:width .5s ease}
+#analytics .wkR b,#analytics .wkF b{font-variant-numeric:tabular-nums}
+#analytics .wkF em{font-style:normal;color:var(--mute);font-size:12px;margin-left:auto;padding-left:8px}
+#analytics .wkF b{min-width:28px;text-align:right}
+#analytics .wkHr{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin-top:6px}
+#analytics .wkHr i{height:30px;border-radius:5px;background:var(--acc,#840000)}
+#analytics .wkHrL{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute);margin-top:4px}
+#analytics .wkMini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#analytics .wkMini .wkBig{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+#analytics .wkMini .wkBig b{font-size:22px}
+#analytics .wkFoot{font-size:12px;color:var(--mute);margin:4px 2px 8px}
+#analytics .wkFoot a{color:var(--acc,#840000);font-weight:700}
+@media(max-width:1100px){#analytics .wkGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){#analytics .wkBigs{grid-template-columns:repeat(2,minmax(0,1fr))}#analytics .wkBig{border-bottom:1px solid var(--line)}#analytics .wkBigs .wkBig:first-child{grid-column:1/-1}#analytics .wkBig b{font-size:28px}#analytics .wkGrid,#analytics .wkGrid.two{grid-template-columns:1fr}#analytics .webBars{height:130px}}
+</style>
+<style id="bbPolish">
+/* polish: one motion language, clear focus, calm press states, tidy numbers */
+html{-webkit-tap-highlight-color:transparent}
+html body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+::selection{background:color-mix(in srgb,var(--acc,#840000) 22%,transparent)}
+a{text-underline-offset:3px;text-decoration-thickness:1.5px}
+html body .btn,html body .chip,html body .ib,html body nav.tabs .tab,html body .pgT,html body .bbPg button,html body .navShop>a,html body .navShop>button,html body .moreM button,html body .qp button,html body .sk{transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,background-color .2s ease,color .2s ease,border-color .2s ease,filter .2s ease}
+@media(hover:hover){
+  html body .btn:not([disabled]):not([aria-disabled="true"]):hover{transform:translateY(-1px);box-shadow:0 8px 18px -10px color-mix(in srgb,var(--acc,#840000) 70%,transparent)}
+  html body .chip:hover,html body .qp button:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--acc,#840000) 45%,transparent)}
+  html body .ib:hover{background:color-mix(in srgb,var(--acc,#840000) 9%,transparent)}
+  html body .navShop>a:hover,html body .navShop>button:not(.cta):hover,html body .pgT:hover{background:color-mix(in srgb,var(--acc,#840000) 8%,transparent)}
+  html body .mini.ot:hover,html body #orders .oc:hover,html body #cuGrid tr:hover{box-shadow:0 10px 24px -16px var(--shadow,rgba(90,10,24,.4))}
+}
+html body .btn:not([disabled]):active,html body .chip:active,html body .ib:active,html body .qp button:active,html body nav.tabs .tab:active{transform:translateY(0) scale(.97);transition-duration:.06s}
+html body :is(.btn,.chip,.ib,a,button,input,select,textarea,[role=button],[tabindex]):focus-visible{outline:2.5px solid var(--acc,#840000)!important;outline-offset:3px!important}
+html body input.fld:focus,html body select.fld:focus,html body textarea.fld:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc,#840000) 14%,transparent)!important;border-color:color-mix(in srgb,var(--acc,#840000) 60%,transparent)!important}
+html body .btn[aria-disabled="true"],html body .btn[disabled]{cursor:not-allowed}
+html body :is(.amt,.tile b,.mini b,.cash .v,.wkBig b,td.num,.num){font-variant-numeric:tabular-nums}
+html body img{image-rendering:auto}
+/* the lock that opens the owner side: quiet but findable */
+html body:not(.admin) .top a[href="#overview"],html body:not(.admin) .top .lock,html body:not(.admin) .top [aria-label*="wner"]{opacity:.6;transition:opacity .2s}
+html body:not(.admin) .top a[href="#overview"]:hover,html body:not(.admin) .top .lock:hover,html body:not(.admin) .top [aria-label*="wner"]:hover{opacity:1}
+/* customer pages on phones: no dead space under the footer */
+@media(max-width:700px){html body:not(.admin){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 12px)!important}html body:not(.admin) main{padding-bottom:20px!important}}
+@media(prefers-reduced-motion:reduce){html body *{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
 </body>
 </html>
