@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798552915';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798552915"></script><script src="api.js?v=1798552915"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798553124';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798553124"></script><script src="api.js?v=1798553124"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
@@ -5114,7 +5114,7 @@ b.addEventListener('click',()=>{if(!navigator.geolocation){n.textContent='Type y
  e=>{if(done)return;done=true;clearTimeout(giveUp);b.disabled=false;n.textContent='Type your address instead.';if(!b.dataset.auto)a.focus();delete b.dataset.auto},{enableHighAccuracy:true,timeout:8000,maximumAge:60000})});
 /* Dec 28: a typed address is checked by area. Only DHA Phase 7 (his own phase) counts as inside 2 km; everything else typed is PKR 200. A pinned location is measured exactly. */
 const near=v=>/\b(phase|ph)[\s.\-]*(7|vii|seven)\b/i.test(v);let tq;
-a.addEventListener('input',e=>{if(!e.isTrusted||/Pinned location:/.test(a.value)||window.bbPin)return;clearTimeout(tq);tq=setTimeout(()=>{const v=a.value.trim();if(!v){n.textContent='';if(window.DELIV_FEE!==FEE)setFee(FEE);return}const f=near(v)?0:FEE;if(window.DELIV_FEE!==f)setFee(f);n.textContent=f?'Delivery to you is PKR 200.':'Delivery to you is free.'},450);b.textContent='Use my current location'});
+a.addEventListener('input',e=>{if(window.bbGeo||!e.isTrusted||/Pinned location:/.test(a.value)||window.bbPin)return;clearTimeout(tq);tq=setTimeout(()=>{const v=a.value.trim();if(!v){n.textContent='';if(window.DELIV_FEE!==FEE)setFee(FEE);return}const f=near(v)?0:FEE;if(window.DELIV_FEE!==f)setFee(f);n.textContent=f?'Delivery to you is PKR 200.':'Delivery to you is free.'},450);b.textContent='Use my current location'});
 })();</script>
 <style id="bbTheme3">/* Dec 28: Berry values apply to the shop and to the owner side only when Berry is picked, so the owner theme picker works. Dec 28 launch theme: the loved Berry look (pink, deep berry red, coral, cocoa ink) made cleaner. Fredoka headings like the logo, Nunito text. Same on the customer and owner sides. */
 :root{--disp:Fredoka,Nunito,system-ui,sans-serif;--sans:Nunito,system-ui,-apple-system,'Segoe UI',sans-serif}
@@ -6382,6 +6382,16 @@ html body:not(.admin) .nxFBot span:last-child{display:none}
 })();
 </script>
 <style id="bbCheckoutCss">
+#cMapW{position:relative;margin-top:10px}#cMapW[hidden]{display:none!important}
+#cMap{height:230px;border-radius:16px;overflow:hidden;border:1.5px solid rgba(132,0,0,.14);background:#f6ece6}
+#cMap .leaflet-tile-pane{filter:saturate(.45) sepia(.12) brightness(1.04) contrast(.94)}
+.cMapHint{position:absolute;left:10px;top:10px;z-index:500;pointer-events:none;background:rgba(255,255,255,.92);color:#840000;font:700 12.5px var(--sans,system-ui);padding:6px 10px;border-radius:999px;box-shadow:0 4px 12px -6px rgba(74,42,50,.45)}.cMapHint[hidden]{display:none}
+.bbPinI{background:none;border:0}.bbPinI svg{filter:drop-shadow(0 3px 4px rgba(74,42,50,.35))}
+#cMap .leaflet-control-zoom{border:0!important;box-shadow:0 4px 12px -6px rgba(74,42,50,.45)!important;border-radius:12px;overflow:hidden}
+#cMap .leaflet-control-zoom a{width:30px!important;height:30px!important;line-height:30px!important;color:#840000!important;font:700 16px var(--sans,system-ui)!important;border:0!important}
+#cMap .leaflet-control-attribution{font-size:9px!important;background:rgba(255,255,255,.7)!important;padding:0 5px!important;border-radius:6px 0 0 0}
+#cMapB{display:none!important}
+
 html body:not(.admin) .nxFCols .nxFCol:has(h4),html body:not(.admin) .nxFCta{display:none!important}
 
 @keyframes bbNudge{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.bbNudge{animation:bbNudge .35s ease 2}
@@ -6448,28 +6458,45 @@ phone.placeholder='WhatsApp number';phone.required=true;
 try{const last=JSON.parse(localStorage.getItem('bb-last')||'null')||{};if(last.phone&&!phone.value)phone.value=last.phone;if(last.name&&!name.value)name.value=last.name;if(last.addr&&!addr.value){addr.value=last.addr;addr.dispatchEvent(new Event('input',{bubbles:true}))}}catch(e){}
 /* ---------- map pin ---------- */
 const nAddr=addr.closest('.nxAddr')||addrW;
-const mb=document.createElement('button');mb.type='button';mb.className='btn alt sm';mb.id='cMapB';mb.textContent='Pin on map';nAddr.appendChild(mb);
-const mw=document.createElement('div');mw.id='cMapW';mw.hidden=true;mw.innerHTML='<div id="cMap" role="application" aria-label="Map: tap to drop a pin at your door"></div><small id="cMapN">Tap the map at your door. You can drag the pin to adjust it.</small>';addrW.appendChild(mw);
+const mb=document.createElement('button');mb.type='button';mb.id='cMapB';mb.hidden=true;nAddr.appendChild(mb);
+const mw=document.createElement('div');mw.id='cMapW';mw.innerHTML='<div id="cMap" role="application" aria-label="Map: tap your door to drop a pin"></div><span class="cMapHint" id="cMapN">Tap your door on the map</span>';addrW.appendChild(mw);
 let map=null,mk=null;
-const putMk=ll=>{if(!map)return;if(!mk){mk=L.marker(ll,{draggable:true}).addTo(map);mk.on('dragend',()=>{const p=mk.getLatLng();setPin([p.lat,p.lng],'map')})}else mk.setLatLng(ll)};
+const PIN=()=>L.divIcon({className:'bbPinI',html:'<svg viewBox="0 0 32 42" width="32" height="42" aria-hidden="true"><path d="M16 41s13-14.6 13-24.5A13 13 0 0 0 3 16.5C3 26.4 16 41 16 41z" fill="#840000"/><circle cx="16" cy="16.5" r="5.2" fill="#fff"/></svg>',iconSize:[32,42],iconAnchor:[16,41]});
+const putMk=ll=>{if(!map)return;if(!mk){mk=L.marker(ll,{draggable:true,icon:PIN(),keyboard:false}).addTo(map);mk.on('dragend',()=>{const p=mk.getLatLng();setPin([p.lat,p.lng],'map')})}else mk.setLatLng(ll);const h=$('cMapN');if(h)h.hidden=true};
 const loadL=()=>window.L?Promise.resolve():new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(l);const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 const pinFromAddr=()=>{const m=addr.value.match(/q=(-?[\d.]+),(-?[\d.]+)/);return m?[+m[1],+m[2]]:null};
 let feeSeq=0;
 const status=t=>{const n=$('cLocN');if(n){n.textContent=t;n.hidden=false;n.style.display=''}};
 function setPin(ll,src){window.bbPin=[+(+ll[0]).toFixed(5),+(+ll[1]).toFixed(5)];try{if(mk)mk.setLatLng(window.bbPin);else if(map){putMk(window.bbPin)}if(map&&src!=='map')map.setView(window.bbPin,16)}catch(e){}
-  const lb=$('cLoc');if(lb&&src==='map')lb.textContent='Use my current location';
+  
   const sf=f=>{window.DELIV_FEE=f;addr.dispatchEvent(new Event('input',{bubbles:true}))};const my=++feeSeq;status('Pin dropped. Checking your delivery charge…');
-  (window.bbApi?window.bbApi.fee(window.bbPin[0],window.bbPin[1]):Promise.resolve(null)).then(free=>{if(my!==feeSeq)return;const f=free?0:200;sf(f);status(free?'Pin dropped. Delivery to you is free.':'Pin dropped. Delivery to you is PKR 200.')})}
+  (window.bbApi?window.bbApi.fee(window.bbPin[0],window.bbPin[1]):Promise.resolve(null)).then(free=>{if(my!==feeSeq)return;const f=free?0:200,lead=src==='geo'?'Pinned your address.':src==='loc'?'Using your location.':'Pin dropped.';sf(f);status(`${lead} Delivery to you is ${free?'free':'PKR 200'}.`)})}
 /* the location button writes a map link into the box: move it into the pin, keep the box readable */
 addr.addEventListener('input',()=>{const p=pinFromAddr();if(!p)return;addr.value=addr.value.replace(/\s*·?\s*Pinned location: \S+/,'').trim();if(!window.bbPin||window.bbPin[0]!==+p[0].toFixed(5)||window.bbPin[1]!==+p[1].toFixed(5))setPin(p,'loc')});
 addr.placeholder='House number, street and area';
-mb.addEventListener('click',async()=>{mw.hidden=!mw.hidden;mb.textContent=mw.hidden?'Pin on map':'Hide map';if(mw.hidden)return;
-  try{await loadL()}catch(e){$('cMapN').textContent='The map could not load. Type your address, or use your current location.';return}
+window.bbGeo=1;let geoT=0,geoSeq=0;
+const clearPin=()=>{window.bbPin=null;feeSeq++;try{if(mk&&map){map.removeLayer(mk)}}catch(e){}mk=null;const h=$('cMapN');if(h)h.hidden=false;const lb=$('cLoc');if(lb)lb.textContent='Add my location'};
+addr.addEventListener('input',e=>{if(!e.isTrusted)return;const v=addr.value.trim();if(window.bbPin)clearPin();
+  window.DELIV_FEE=200;clearTimeout(geoT);const my=++geoSeq;
+  if(!v){const n=$('cLocN');if(n)n.textContent='';addr.dispatchEvent(new Event('input',{bubbles:true}));return}
+  status('Finding that address…');
+  geoT=setTimeout(async()=>{let hit=null;try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=pk&bounded=1&viewbox=66.85,25.05,67.35,24.75&q='+encodeURIComponent(v+', Karachi'));const j=await r.json();if(j&&j[0])hit=[+j[0].lat,+j[0].lon]}catch(err){}
+    if(my!==geoSeq||window.bbPin)return;
+    if(hit){setPin(hit,'geo')}else{window.DELIV_FEE=200;addr.dispatchEvent(new Event('input',{bubbles:true}));status('Delivery to you is PKR 200. Drop a pin on the map if you\u2019re close by.')}},900)});
+let mapTry=false;
+async function openMap(){if(map){setTimeout(()=>map.invalidateSize(),60);return}if(mapTry)return;mapTry=true;
+  try{await loadL()}catch(e){mw.hidden=true;return}
   const start=window.bbPin||null;
-  if(!map){map=L.map('cMap',{scrollWheelZoom:false}).setView(start||[24.8607,67.0011],start?16:12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-    if(start)putMk(start);map.on('click',e=>{putMk([e.latlng.lat,e.latlng.lng]);setPin([e.latlng.lat,e.latlng.lng],'map')});
-    if(!start&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{if(!mk)map.setView([p.coords.latitude,p.coords.longitude],16)},()=>{},{timeout:6000,maximumAge:60000})}
-  setTimeout(()=>map.invalidateSize(),60)});
+  map=L.map('cMap',{scrollWheelZoom:false,zoomControl:false,attributionControl:true}).setView(start||[24.805,67.06],start?16:14);
+  L.control.zoom({position:'bottomright'}).addTo(map);map.attributionControl.setPrefix(false);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}).addTo(map);
+  if(start)putMk(start);map.on('click',e=>{putMk([e.latlng.lat,e.latlng.lng]);setPin([e.latlng.lat,e.latlng.lng],'map')});
+  try{if(!start&&navigator.permissions&&navigator.geolocation){const st=await navigator.permissions.query({name:'geolocation'});if(st.state==='granted')navigator.geolocation.getCurrentPosition(p=>{if(!mk)map.setView([p.coords.latitude,p.coords.longitude],16)},()=>{},{timeout:6000,maximumAge:60000})}}catch(e){}
+  setTimeout(()=>map.invalidateSize(),60)}
+mb.addEventListener('click',openMap);
+/* the map shows with Delivery and loads once it scrolls into view */
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();openMap()}},{rootMargin:'200px'});io.observe(mw)}else openMap();
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#cFulS [data-cful="Delivery"]'))setTimeout(()=>{if(map)map.invalidateSize()},80)});
 /* ---------- payment ---------- */
 const ful=()=>{const b=document.querySelector('#cFulS [data-cful][aria-pressed=true]');return b?b.dataset.cful:'Delivery'};
 const pw=document.createElement('div');pw.className='nxF';pw.id='ckPay';pw.hidden=true;

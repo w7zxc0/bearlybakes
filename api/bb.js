@@ -174,7 +174,7 @@ async function place(o) {
     proof = { mime: m[1], data: m[2] };
   }
   /* the delivery charge comes from the pin, worked out here too, so the total always matches */
-  let feeNow = feeIn;
+  let feeNow = ful === 'Delivery' ? (pin ? feeIn : 200) : 0;
   if (ful === 'Delivery' && pin) { const f = await fee(+pin.split(',')[0], +pin.split(',')[1]).catch(() => null); if (f && f.checked) feeNow = f.free ? 0 : 200; }
   const totalNow = ful === 'Delivery' ? Math.max(0, total - feeIn + feeNow) : total;
   const items = clean(o.items, 300), note = clean(o.note, 300), code = clean(o.code, 30), msg = clean(o.message, 2000), need = clean(o.needBy, 40);
