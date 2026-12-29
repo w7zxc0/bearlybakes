@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798523610';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798523610"></script><script src="api.js?v=1798523610"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798523921';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798523921"></script><script src="api.js?v=1798523921"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
 <link rel="canonical" id="bbCanon" href="https://bearlybakes.vercel.app/"><script>try{document.getElementById("bbCanon").href=location.origin+location.pathname.replace(/[^/]*$/,"")}catch(e){}</script>
 <meta name="claude:search" content="The Bearly Bakes website for a small home brownie bakery. Customers see the menu with photos and prices, build an order and send it on WhatsApp or Instagram. The owner signs into an admin side with a dashboard, orders, finances, costing and a codes page, all saved to the bakery's Google Sheet.">
@@ -5994,5 +5994,61 @@ var gs=document.getElementById('gJump'),gl=document.getElementById('gSlide'),pg=
 function gp(){if(!played){played=1;bbStat.ev('game-played','Played Bearly Made It')}}
 [gs,gl,pg].forEach(function(x){x&&x.addEventListener('pointerdown',gp)});
 })();</script>
+<style id="bbMobileFix">
+/* phones: compact customer rows, a tab bar that scrolls instead of squashing, room above Safari's toolbar */
+@media(max-width:700px){
+  html body.admin #customers .cuTblC{padding:2px 0!important}
+  html body.admin #cuGrid tr{display:flex!important;flex-wrap:wrap;align-items:center;gap:3px 10px;padding:11px 12px 11px 14px!important;grid-template-columns:none!important}
+  html body.admin #cuGrid tr.owes{box-shadow:inset 3px 0 0 var(--red)}
+  html body.admin .cut tr.owes td:first-child{box-shadow:none!important}
+  html body.admin #cuGrid td{padding:0!important;margin:0!important;min-width:0}
+  html body.admin #cuGrid td::before{display:none!important}
+  html body.admin #cuGrid td:nth-child(1){flex:1 1 55%;order:1}
+  html body.admin #cuGrid td:nth-child(1) .tnm{gap:8px}
+  html body.admin #cuGrid td:nth-child(1) .cuNm{font-size:15px;line-height:1.2}
+  html body.admin #cuGrid td:nth-child(1) .oph{display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+  html body.admin #cuGrid td:nth-child(6){order:2;margin-left:auto!important}
+  html body.admin #cuGrid td:nth-child(6):has(.mut){display:none!important}
+  html body.admin #cuGrid td:nth-child(2),html body.admin #cuGrid td:nth-child(3),html body.admin #cuGrid td:nth-child(4),html body.admin #cuGrid td:nth-child(5),html body.admin #cuGrid td:nth-child(7){order:3;font-size:12px!important;color:var(--mute)!important;font-weight:500!important;white-space:nowrap}
+  html body.admin #cuGrid td:nth-child(2):has(.mut){height:0;overflow:hidden;font-size:0!important;line-height:0}
+  html body.admin #cuGrid td:nth-child(2){flex-basis:100%;padding-left:44px!important}
+  html body.admin #cuGrid td:nth-child(3){padding-left:44px!important}
+  html body.admin #cuGrid td:nth-child(3)::after{content:" orders";}
+  html body.admin #cuGrid td:nth-child(4)::after{content:" brownies"}
+  html body.admin #cuGrid td:nth-child(5)::before{content:"PKR "!important;display:inline!important;font:inherit!important;color:inherit!important}
+  html body.admin #cuGrid td:nth-child(7)::before{content:"· "!important;display:inline!important;font:inherit!important;color:inherit!important}
+  html body.admin #cuGrid td:nth-child(3) .cuTag{display:none}
+  html body.admin #cuGrid td:nth-child(8){order:4;margin-left:auto!important;display:flex!important;gap:6px;align-items:center}
+  html body.admin #cuGrid td:nth-child(8) .btn.sm{padding:6px 12px!important;font-size:12.5px!important;min-height:32px}
+  html body.admin #cuGrid td:nth-child(8) .cuDelB{padding:6px 8px!important}
+  html body.admin #cuGrid .cuOwe{font-size:12.5px;padding:3px 9px}
+  html body.admin #cuGrid tr:nth-child(even){background:rgba(150,40,60,.04)}
+  /* tab bar: scrolls sideways, every label fits, badge sits inside */
+  html body.admin .top nav.tabs{overflow-x:auto!important;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;justify-content:flex-start!important}
+  html body.admin .top nav.tabs .tab{flex:0 0 auto!important;min-width:66px!important;padding:6px 8px 5px!important;font-size:11px!important;scroll-snap-align:center;overflow:visible!important}
+  html body.admin .top nav.tabs .tab .tbd{right:6px!important;top:2px!important}
+  html body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 72px)!important}
+  /* open order cards: one compact row each */
+  html body.admin #orders .oc{padding:10px 12px!important;margin-bottom:8px!important}
+  html body.admin #orders .oc .a{display:grid!important;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 10px}
+  html body.admin #orders .oc .qB{width:44px!important;height:44px!important;min-width:44px!important;padding:0!important;border-radius:12px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center}
+  html body.admin #orders .oc .qB b{font-size:18px!important;line-height:1!important}
+  html body.admin #orders .oc .qB small{font-size:7.5px!important;letter-spacing:.04em}
+  html body.admin #orders .oc .an b{font-size:15px!important}
+  html body.admin #orders .oc .an small{font-size:12px!important}
+  html body.admin #orders .oc .wh{grid-column:auto!important;margin:0!important;font-size:11px!important;white-space:nowrap}
+  html body.admin #orders .oc .c{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px!important;margin-top:8px!important;padding:0!important}
+  html body.admin #orders .oc .c .btn{padding:7px 12px!important;font-size:12.5px!important;min-height:34px}
+  html body.admin #orders .oc .c .id,html body.admin #orders .oc .oid{margin-left:auto}
+  html body.admin #orders .board h3{flex-wrap:wrap;row-gap:6px}
+  /* bigger-order price list fits the width */
+  html body.admin .prcR{grid-template-columns:minmax(0,1.1fr) minmax(40px,1fr) auto!important;gap:8px!important}
+  html body.admin .prcR span{font-size:13px!important;white-space:nowrap}
+  /* the wandering bear stays off the owner side on phones, where it covers buttons */
+  html body.admin #bb2Layer{display:none!important}
+}
+</style>
+<script id="bbMobileFixJs">/* keep the open tab in view in the sideways tab bar on phones */
+(function(){function c(){var t=document.querySelector('body.admin .top nav.tabs .tab[aria-current="page"],body.admin .top nav.tabs .tab.on,body.admin .top nav.tabs .tab[aria-selected="true"]');if(t&&matchMedia('(max-width:700px)').matches)t.scrollIntoView({inline:'center',block:'nearest'})}addEventListener('hashchange',function(){setTimeout(c,60)});setTimeout(c,800)})();</script>
 </body>
 </html>
