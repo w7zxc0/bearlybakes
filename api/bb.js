@@ -180,7 +180,7 @@ async function place(o) {
   let feeNow = ful === 'Delivery' ? (pin ? feeIn : 200) : 0;
   if (ful === 'Delivery' && pin) { const f = await fee(+pin.split(',')[0], +pin.split(',')[1]).catch(() => null); if (f && f.checked) feeNow = f.fee; else feeNow = Math.max(200, feeIn); }
   const totalNow = ful === 'Delivery' ? Math.max(0, total - feeIn + feeNow) : total;
-  const items = clean(o.items, 300), note = clean(o.note, 300), code = clean(o.code, 30), msg = clean(o.message, 2000), need = clean(o.needBy, 40);
+  const items = clean(o.items, 300), note = clean(o.note, 300), code = clean(o.code, 30).toUpperCase(), msg = clean(o.message, 2000), need = clean(o.needBy, 40);
   /* next order number and row, and the customer by WhatsApp number */
   const { D } = await DB.loadAll(false);
   const nums = [...(D.orders || []).map(x => x.order_id), ...(D.trash || []).map(x => x.what)].map(v => { const mm = String(v || '').match(/BOX-(\d+)/); return mm ? +mm[1] : 0; });
@@ -213,7 +213,7 @@ async function track(id, phone) {
   const db = await DB.runner();
   const bad = await db.one(`SELECT value FROM settings WHERE key = 'track_bad'`); const tb = JSON.parse((bad[0] || {}).value || '{"n":0,"t":0}');
   if (tb.n > 40 && Date.now() - tb.t < 10 * 60e3) fail('rate_limited', 'Please try again in a few minutes');
-  const r = await db.one(`SELECT order_id, phone, status, payment, delivery_date, ordered_on, fulfilment, brownies, amount_due, pay_choice FROM orders WHERE order_id = $1`, [id]);
+  const r = await db.one(`SELECT order_id, phone, status, payment, delivery_date, ordered_on, fulfilment, brownies, amount_due, pay_choice, proof FROM orders WHERE order_id = $1`, [id]);
   const o = r[0];
   if (!o) {
     const t = await db.one(`SELECT data FROM trash WHERE what LIKE $1 ORDER BY rid DESC LIMIT 5`, [`Order ${id} ·%`]);
@@ -221,7 +221,7 @@ async function track(id, phone) {
       if (d && d.cancel && Array.isArray(d.v) && d.v[0] === id && digits(d.v[9]) === digits(phone)) return { ok: true, id, cancelled: true, by: d.cancel.by || 'owner', status: 'Cancelled', reason: d.cancel.by === 'customer' ? '' : String(d.cancel.reason || '').slice(0, 300) }; }
   }
   if (!o || digits(o.phone) !== digits(phone)) { await DB.setting('track_bad', JSON.stringify({ n: (Date.now() - tb.t < 10 * 60e3 ? tb.n : 0) + 1, t: Date.now() })); fail('not_found', 'We could not find that order. Check the number and the WhatsApp number you used.'); }
-  return { ok: true, id: o.order_id, status: o.status, paid: o.payment === 'Paid' || o.payment === 'Free', date: o.delivery_date, ful: o.fulfilment, qty: o.brownies, total: o.amount_due, pay: o.pay_choice, canCancel: o.status === 'Pending', keepPay: (o.payment === 'Paid' || o.pay_choice === 'Online') && keepsPay(o) };
+  return { ok: true, id: o.order_id, status: o.status, paid: o.payment === 'Paid' || o.payment === 'Free', date: o.delivery_date, ful: o.fulfilment, qty: o.brownies, total: o.amount_due, pay: o.pay_choice, proof: !!o.proof, canCancel: o.status === 'Pending', keepPay: (o.payment === 'Paid' || o.pay_choice === 'Online') && keepsPay(o) };
 }
 
 /* the customer can cancel their own order until it is confirmed; it goes to the trash, so the owner can restore it */
@@ -255,8 +255,8 @@ async function mine(cks) {
   const db = await DB.runner(); const out = [];
   for (const k of (Array.isArray(cks) ? cks : []).slice(0, 8)) {
     const ck = clean(k, 40); if (!/^[a-z0-9]{12,40}$/i.test(ck)) continue;
-    const o = (await db.one(`SELECT order_id, status, payment, delivery_date, ordered_on, fulfilment, brownies, amount_due, pay_choice FROM orders WHERE client_key LIKE $1`, [ck + '|%']))[0];
-    if (o) { out.push({ ck, id: o.order_id, status: o.status, paid: o.payment === 'Paid' || o.payment === 'Free', date: o.delivery_date, ful: o.fulfilment, qty: o.brownies, total: o.amount_due, pay: o.pay_choice, canCancel: o.status === 'Pending', keepPay: (o.payment === 'Paid' || o.pay_choice === 'Online') && keepsPay(o) }); continue; }
+    const o = (await db.one(`SELECT order_id, status, payment, delivery_date, ordered_on, fulfilment, brownies, amount_due, pay_choice, proof FROM orders WHERE client_key LIKE $1`, [ck + '|%']))[0];
+    if (o) { out.push({ ck, id: o.order_id, status: o.status, paid: o.payment === 'Paid' || o.payment === 'Free', date: o.delivery_date, ful: o.fulfilment, qty: o.brownies, total: o.amount_due, pay: o.pay_choice, proof: !!o.proof, canCancel: o.status === 'Pending', keepPay: (o.payment === 'Paid' || o.pay_choice === 'Online') && keepsPay(o) }); continue; }
     const t = (await db.one(`SELECT data FROM trash WHERE data LIKE $1 ORDER BY rid DESC LIMIT 1`, ['%"' + ck + '|%']))[0];
     if (t) { try { const d = JSON.parse(t.data); if (d.cancel) out.push({ ck, id: d.v[0], cancelled: true, by: d.cancel.by || 'owner', reason: d.cancel.by === 'customer' ? '' : String(d.cancel.reason || '').slice(0, 300), qty: d.v[3] }); } catch (e) { } }
   }
@@ -266,6 +266,14 @@ async function mine(cks) {
 /* delivery charge by straight-line distance from the owner's home (the pick-up point) */
 const TIERS = [[1.3, 0], [2, 100], [5, 200], [10, 300], [20, 500], [100, 1000], [1000, 10000]];
 const feeFor = km => { for (const [d, f] of TIERS) if (km <= d) return f; return 20000; };
+async function roadKm(a, b) {
+  try {
+    const c = new AbortController(); const t = setTimeout(() => c.abort(), 3500);
+    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=false&alternatives=false`, { signal: c.signal });
+    clearTimeout(t); const j = await r.json(); const d = j && j.code === 'Ok' && j.routes && j.routes[0] && j.routes[0].distance;
+    return d > 0 ? d / 1000 : null;
+  } catch (e) { return null; }
+}
 async function fee(lat, lng) {
   lat = Number(lat); lng = Number(lng);
   const db = await DB.runner(); const r = await db.one(`SELECT value FROM settings WHERE key = 'home'`);
@@ -273,7 +281,10 @@ async function fee(lat, lng) {
   if (!home || home.length !== 2 || !isFinite(home[0]) || !isFinite(home[1]) || !isFinite(lat) || !isFinite(lng)) return { free: false, fee: 200, checked: false };
   const R = 6371, t = x => x * Math.PI / 180, dl = t(lat - home[0]), dg = t(lng - home[1]);
   const h = Math.sin(dl / 2) ** 2 + Math.cos(t(home[0])) * Math.cos(t(lat)) * Math.sin(dg / 2) ** 2;
-  const f = feeFor(2 * R * Math.asin(Math.sqrt(h)));
+  const straight = 2 * R * Math.asin(Math.sqrt(h));
+  /* Dec 29: charge by the distance on the road, which is what a rider drives; the straight line is only the fallback */
+  const road = await roadKm(home, [lat, lng]);
+  const f = feeFor(road != null ? Math.max(road, straight) : straight * 1.35);
   return { free: f === 0, fee: f, checked: true };
 }
 
