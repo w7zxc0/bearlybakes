@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798555320';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798555320"></script><script src="api.js?v=1798555320"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798555497';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798555497"></script><script src="api.js?v=1798555497"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
@@ -2341,7 +2341,7 @@ button.fpKc[aria-pressed="true"]{box-shadow:0 0 0 2px var(--pri)}
   <div class="band bbCardB" id="sCard">
     <div class="kick"><img src="bear-peek.png" alt="" aria-hidden="true" decoding="async"><span>Just for fun</span></div>
     <h2>Your Bearly bear card</h2>
-    <div class="bcG"><div class="bcL"><p class="lead">Type your name and the bear makes you a silly little card. If you've ordered before, it finds your customer number and gives you a title. It's just for fun: no discounts, no secret powers.</p><label for="bcName">Name on your card</label><input class="fld" id="bcName" maxlength="24" placeholder="Your name" autocomplete="name"><div class="bcBtns"><button type="button" class="btn alt" id="bcNew">New title</button><button type="button" class="btn" id="bcSave">Save my card</button></div><small class="bcHint" id="bcHint">Your card stays on your phone or laptop. Nothing is sent anywhere.</small></div><div class="bcR"><canvas id="bcC" width="900" height="540" role="img" aria-label="Your Bearly Bakes bear card"></canvas></div></div>
+    <div class="bcG"><div class="bcL"><p class="lead">Type your name and the bear makes you a fun little card. If you've ordered before, it finds your customer number and gives you a title. It's just for fun: no discounts, no secret powers.</p><label for="bcName">Name on your card</label><input class="fld" id="bcName" maxlength="24" placeholder="Your name" autocomplete="name"><div class="bcBtns"><button type="button" class="btn alt" id="bcNew">New title</button><button type="button" class="btn" id="bcSave">Save my card</button></div><small class="bcHint" id="bcHint">Your card stays on your phone or laptop. Nothing is sent anywhere.</small></div><div class="bcR"><canvas id="bcC" width="900" height="540" role="img" aria-label="Your Bearly Bakes bear card"></canvas></div></div>
   </div>
   <div class="paws" aria-hidden="true"></div>
   <div class="band hasPeek" id="sFaq">
@@ -4939,7 +4939,7 @@ function card(cv,d){const x=cv.getContext('2d'),W=900,H=540,R=36;
  x.restore();
  x.save();rr(1.5,1.5,W-3,H-3,R);x.strokeStyle=LINE;x.lineWidth=3;x.stroke();x.restore()}
 async function save(cv,fname,hint){const b=await new Promise(r=>cv.toBlob(r,'image/png'));if(!b)return;
- try{const c=self.claude||window.claude;const dl=c&&c.use?await c.use('downloads'):null;if(dl&&dl.save){await dl.save({filename:fname,data:b});if(hint)hint.textContent='Saved. Enjoy your silly little card!';return}}catch(e){if(e&&e.code==='declined')return}
+ try{const c=self.claude||window.claude;const dl=c&&c.use?await c.use('downloads'):null;if(dl&&dl.save){await dl.save({filename:fname,data:b});if(hint)hint.textContent='Saved. Enjoy your bear card!';return}}catch(e){if(e&&e.code==='declined')return}
  try{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);if(hint)hint.textContent='Saved to your downloads.'}catch(e){if(hint)hint.textContent='Your browser blocked the save. Press and hold the card, or right-click it, and choose Save image.'}}
 const month=dt=>dt.toLocaleString('en-US',{month:'long'})+' '+dt.getFullYear();
 /* shop card: name and an optional customer number, nothing looked up */
@@ -5095,7 +5095,7 @@ html[data-bbpg]:not([data-bbpg=club]) body:not(.admin) :is(#bb2Bars,#bb2Dim,#bb2
 </style>
 <script id="bbPagesJs">(()=>{const shop=document.getElementById('shop');if(!shop||shop.dataset.pg)return;
 const card=document.getElementById('sCard');let world=null;
-if(card&&!document.getElementById('sWorld')){world=document.createElement('div');world.className='band bbWorld';world.id='sWorld';world.innerHTML='<div class="kick"><span>Bear World</span></div><h2>Meet the bear</h2><p class="lead">Watch the bear\'s episodes, call it over to say hi, make your silly bear card or play for money off.</p><div class="bbWBtns"><button type="button" class="btn bbEpB" id="bbWEp">Watch an episode</button><button type="button" class="btn alt" id="bbWCall">Call the bear</button><button type="button" class="btn alt" id="bbWOff"></button></div>';card.before(world)}
+if(card&&!document.getElementById('sWorld')){world=document.createElement('div');world.className='band bbWorld';world.id='sWorld';world.innerHTML='<div class="kick"><span>Bear World</span></div><h2>Meet the bear</h2><p class="lead">Watch the bear\'s episodes, call it over to say hi, make your bear card or play for money off.</p><div class="bbWBtns"><button type="button" class="btn bbEpB" id="bbWEp">Watch an episode</button><button type="button" class="btn alt" id="bbWCall">Call the bear</button><button type="button" class="btn alt" id="bbWOff"></button></div>';card.before(world)}
 const P={home:['.hero','.ribbon','#sMenu','#sOrder'],club:['#sWorld','#sCard','#sPlay'],help:['#sFaq']};
 for(const [p,sels] of Object.entries(P))sels.forEach(s=>{const el=shop.querySelector(':scope>'+s);if(el)el.dataset.p=p});
 [...shop.children].forEach(c=>{if(!c.dataset.p&&!c.classList.contains('skipO')&&!c.classList.contains('paws')&&!c.classList.contains('bbPg'))c.dataset.p='home'});
@@ -6107,9 +6107,9 @@ html body:not(.admin) #shop #sCard .bcTier.gold{background:linear-gradient(90deg
 <style>#sCard .bcFun{margin:14px 0 0;font:500 13.5px/1.5 var(--sans);color:#8a5a60}#sCard .bcL .lead{display:none}</style>
 <script id="bbScaleFitJs">(()=>{const g=document.querySelector('#sCard .bcG'),L=g&&g.querySelector('.bcL');if(!g||!L||g.querySelector('.bcSide'))return;
 const side=document.createElement('div');side.className='bcSide';
-side.innerHTML='<span class="bcKick">Just for fun</span><h3>Your silly bear card</h3>';
+side.innerHTML='<span class="bcKick">Just for fun</span><h3>Your bear card</h3>';
 side.appendChild(L);
-const t=document.createElement('p');t.className='bcFun';t.textContent='It\u2019s just a silly little card. No discounts, no perks, no secret powers. The joke title on it (Cub, Bear, Grizzly, Golden Bear) changes as you order more.';
+const t=document.createElement('p');t.className='bcFun';t.textContent='It\u2019s just for fun. No discounts, no perks, no secret powers. The joke title on it (Cub, Bear, Grizzly, Golden Bear) changes as you order more.';
 side.appendChild(t);g.appendChild(side);})();</script>
 <style id="bbGamePad">
 #sPlay .bmiPad{display:flex;justify-content:center;align-items:center;gap:14px;padding:14px 16px 18px;border-top:2px solid var(--line,#e2a0ae);background:#fff6f2 url(crust4-light.png) center/460px}
@@ -6296,7 +6296,7 @@ html body:not(.admin) .top a[href="#overview"]:hover,html body:not(.admin) .top 
 @media(max-width:700px){html body:not(.admin){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 12px)!important}html body:not(.admin) main{padding-bottom:20px!important}}
 @media(prefers-reduced-motion:reduce){html body *{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
-<style id="bbPro" media="not all">
+<style id="bbPro">
 /* ===== design system: one width, one type scale, one card and button language ===== */
 :root{--pro-w:1160px;--pro-r:26px;--pro-r2:16px;--pro-ease:cubic-bezier(.2,.8,.2,1);
   --pro-sh:inset 0 1px 0 rgba(255,255,255,.75),0 2px 6px -2px rgba(90,10,30,.10),0 22px 44px -30px rgba(90,10,30,.55);
@@ -6722,6 +6722,7 @@ html body.admin #helloD,#sched .scStrip,#sched .hubH .btn.sm.alt,#hub .hubC:firs
 .wbL{display:block;margin:0 0 12px;font:700 13px var(--sans);color:#5a0012}.wbL .fld,.wbL input{display:block;width:100%;box-sizing:border-box;margin-top:6px}
 #wbQP{display:block;max-width:160px;margin:0 0 8px;border-radius:10px;border:1px solid rgba(132,0,0,.15)}.wbN{display:block;margin-top:8px;color:var(--mute)}
 </style>
+<style>html body:not(.admin) .hiCard .hiBear img.hiPh{width:100%!important;height:100%!important;object-fit:cover;border-radius:50%}html body:not(.admin) .hiCard .hiBear{overflow:hidden;padding:0!important}html body:not(.admin) .ckTrackBtn{margin:0 0 16px!important;min-height:46px}</style>
 <style id="bbMature" media="not all">
 /* a grown-up bakery look: a classic serif for headings, a clean sans for everything else, calmer colour, photography first */
 html body{--disp:'Fraunces',Georgia,'Times New Roman',serif;--sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--pro-disp:'Fraunces',Georgia,serif;font-family:var(--sans)}
