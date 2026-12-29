@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798551576';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798551576"></script><script src="api.js?v=1798551576"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798552659';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798552659"></script><script src="api.js?v=1798552659"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
@@ -3096,10 +3096,9 @@ function dashStats(){const now=new Date(),y=now.getFullYear(),m=now.getMonth(),p
 function dashTiles(profit,fund,coll){const d=dashStats(),t=(a,v,c,n,x)=>`<div class="tile${x?' '+x:''}"><small>${a}</small><b class="${c||''}">${esc(v)}</b>${n?`<i>${n}</i>`:''}</div>`,ch=(a,b)=>a===b?'same as':a>b?`<span class="up">▲ ${esc(pkr(a-b))}</span> on`:`<span class="dn">▼ ${esc(pkr(b-a))}</span> on`;
   const mg=d.allIn>0?Math.round(profit/d.allIn*100):0,left=Math.max(0,fund-profit),pace=profit>0?profit/d.days:0,wk=pace>0?Math.ceil(left/pace/7):0,pctB=fund>0?Math.max(0,Math.min(100,Math.round(profit/fund*100))):0;
   const opn=(S.o||[]).filter(o=>o.status!=='Delivered'&&o.pay==='Unpaid'&&o.bal>0).length;
-  return [t('Profit so far',pkr(profit),profit<0?'r':'g',`${d.allIn?`${mg}% of ${esc(pkr(d.allIn))} sales kept`:'sales minus spending'} · ${esc(pkr(Math.round(profit/d.days*7)))} a week`),
-    t('Still to collect',(()=>{const n=(S.o||[]).filter(o=>o.pay==='Unpaid'&&o.bal>0).length;return n?`${n} order${n>1?'s':''}`:'All paid'})(),coll?'r':'g',d.over.length?`<span class="dn">${d.over.length} delivered and not paid</span> · open to see who`:opn?`nothing overdue · ${opn} not delivered yet`:'everyone has paid'),
-    (()=>{const F=finLoans();return F.lent>0?t('Loans to pay back',F.owed?`${F.pct}% paid back`:'All paid back',F.owed?'':'g',`${(()=>{const n=F.L.filter(x=>x.owed>0).length;return n?`${n} lender${n>1?'s':''} still owed`:'nobody is owed'})()} · open to see them<span class="tBar"><span style="width:${F.pct}%"></span></span>`,'tPb'):''})(),
-    t('Average order',pkr(d.avg),'',`${Math.round(d.per)} brownies each across ${(S.o||[]).filter(o=>o.due>0&&o.pay!=='Free').length} paid orders`)].join('')}
+  return [t('Profit so far',pkr(profit),profit<0?'r':'g',''),
+    t('Still to collect',(()=>{const n=(S.o||[]).filter(o=>o.pay==='Unpaid'&&o.bal>0).length;return n?`${n} order${n>1?'s':''}`:'All paid'})(),coll?'r':'g',d.over.length?`<span class="dn">${d.over.length} delivered and not paid</span>`:''),
+    (()=>{const F=finLoans();return F.lent>0?t('Loans to pay back',F.owed?`${F.pct}% paid back`:'All paid back',F.owed?'':'g',`${(()=>{const n=F.L.filter(x=>x.owed>0).length;return n?`${n} lender${n>1?'s':''} still owed`:'nobody is owed'})()} · open to see them<span class="tBar"><span style="width:${F.pct}%"></span></span>`,'tPb'):''})()].join('')}
 /* ---------- greeting: what changed since you last looked, and the bakery so far ---------- */
 let seenDiff=null;
 function seenSnap(){return {at:Date.now(),o:Object.fromEntries(S.o.map(o=>[o.id,[o.status,o.pay]])),l:S.l.length}}
@@ -3110,7 +3109,7 @@ function renderSince(){const el=$('hSince');if(!el||!ready||S.cached)return;
     if(p&&p.o){const nw=S.o.filter(o=>!p.o[o.id]),dl=S.o.filter(o=>p.o[o.id]&&p.o[o.id][0]!=='Delivered'&&o.status==='Delivered'),pd=S.o.filter(o=>p.o[o.id]&&p.o[o.id][1]!=='Paid'&&o.pay==='Paid'),ne=Math.max(0,S.l.length-p.l);seenDiff={at:p.at,nw,dl,pd,ne}}else seenDiff={first:true};seenSave()}
   const d=seenDiff,first=S.o.map(o=>parseD(o.date)).filter(Boolean).sort((a,b)=>a-b)[0],days=first?Math.floor((Date.now()-first)/864e5)+1:0,q=S.o.reduce((a,o)=>a+o.qty,0)+S.l.filter(x=>/\((\d+)\s*brownies\)/i.test(x.part)).reduce((a,x)=>a+ +x.part.match(/\((\d+)\s*brownies\)/i)[1],0);
   const chips=[];if(!d.first){if(d.nw.length)chips.push(`<b>${d.nw.length}</b> new order${d.nw.length>1?'s':''} (${esc(d.nw.map(o=>firstN(o.name)).join(', '))})`);if(d.pd.length)chips.push(`<b>${esc(pkr(d.pd.reduce((a,o)=>a+o.due,0)))}</b> paid by ${esc(d.pd.map(o=>firstN(o.name)).join(', '))}`);if(d.dl.length)chips.push(`<b>${d.dl.length}</b> delivered`);const oth=d.ne-d.pd.length;if(oth>0)chips.push(`<b>${oth}</b> new ledger entr${oth>1?'ies':'y'}`)}
-  el.innerHTML=`<div class="hsA">${d.first?'<span class="hsL">Welcome in</span>':`<span class="hsL">Since you last looked, ${esc(agoTxt(d.at))}</span>`}${chips.length?chips.map(c=>`<span class="hsC">${c}</span>`).join(''):d.first?'':'<span class="hsC q">nothing new</span>'}</div>${days?(()=>{const D=dashStats();return `<div class="hsB"><span><b>Day ${days}</b> of Bearly Bakes</span><span><b>${S.o.length}</b> orders</span><span><b>${k(q)}</b> brownies</span><span><b>${D.custs}</b> customers</span><span><b>${D.custs?Math.round(D.rep/D.custs*100):0}%</b> came back</span></div>`})():''}`}
+  el.innerHTML=`<div class="hsA">${d.first?'<span class="hsL">Welcome in</span>':`<span class="hsL">Since you last looked, ${esc(agoTxt(d.at))}</span>`}${chips.length?chips.map(c=>`<span class="hsC">${c}</span>`).join(''):d.first?'':'<span class="hsC q">nothing new</span>'}</div>${days?(()=>{const D=dashStats();return `<div class="hsB"><span><b>Day ${days}</b> of Bearly Bakes</span><span><b>${S.o.length}</b> orders</span><span><b>${k(q)}</b> brownies</span><span><b>${D.custs}</b> customers</span></div>`})():''}`}
 /* ---------- delivery schedule: two weeks at a glance, then each day's orders ---------- */
 function renderSched(){const el=$('sched');if(!el)return;const t0=new Date();t0.setHours(0,0,0,0);const op=S.o.filter(o=>o.status!=='Delivered');const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const at=(o)=>{const d=parseD(o.del);return d?Math.round((d-t0)/864e5):null};const late=op.filter(o=>{const n=at(o);return n!==null&&n<0}),nod=op.filter(o=>at(o)===null);
@@ -3199,14 +3198,14 @@ function renderAnalytics(){if(!$('anKs'))return;anShow();
   const mNow=moK(now),mS=sales.filter(x=>moK(parseD(x.date))===mNow).reduce((a,x)=>a+x.dr,0);
   $('pb_analytics').textContent=`${O.length} orders · ${(S.cu||[]).length} customers · ${L.length} ledger entries, read live from your records`;
   /* sales */
-  $('anKs').innerHTML=[anKpi('Average sale',pkr(sales.length?Math.round(sT/sales.length):0),`across ${sales.length} payments in`),anKpi(`${FMo[now.getMonth()]} so far`,pkr(mS),''),anKpi('A typical week',pkr(Math.round(last4/4)),'average of the last 4 weeks'),anKpi('Best week',bestW?pkr(bestW[1]):'–',bestW?'week of '+wkL(+bestW[0]):'')].join('');
+  $('anKs').innerHTML=['',anKpi(`${FMo[now.getMonth()]} so far`,pkr(mS),''),anKpi('Best week',bestW?pkr(bestW[1]):'–',bestW?'week of '+wkL(+bestW[0]):'')].join('');
   const ch={};sales.forEach(x=>{const a=x.acc==='Orders'?'Orders':x.acc||'Other';ch[a]=(ch[a]||0)+x.dr});const CC=['var(--pri)','#d4734a','#2e7d6b','#7b4fa0','#b8860b'];
   $('anCh').innerHTML=Object.keys(ch).length?anSt(Object.entries(ch).sort((a,b)=>b[1]-a[1]).map(([l,v],i)=>[l==='Popup & events'?'Popups and events':l==='Orders'?'Orders':l,v,CC[i%CC.length],`${pkr(v)} · ${Math.round(v/sT*100)}%`])):'<div class="empty">No sales yet.</div>';
   const byM={};sales.forEach(x=>{const kk=moK(parseD(x.date));byM[kk]=(byM[kk]||0)+x.dr});
   $('anMo').innerHTML=anH(Object.keys(byM).map(Number).sort((a,b)=>a-b).map(kk=>[esc(`${FMo[kk%12]} ${Math.floor(kk/12)}`),byM[kk]]),pkr);
   /* orders */
   const paidO=O.filter(o=>o.due>0),q=O.reduce((a,o)=>a+o.qty,0),lead=O.map(o=>{const a=parseD(o.date),b=parseD(o.del);return a&&b?Math.round((b-a)/864e5):null}).filter(x=>x!=null&&x>=0);
-  $('anKo').innerHTML=[anKpi('Orders',k(O.length),`${O.filter(o=>o.status!=='Delivered').length} still to deliver`),anKpi('Brownies',k(q),`${(q/(O.length||1)).toFixed(1)} per order`),anKpi('Average order',pkr(paidO.length?Math.round(paidO.reduce((a,o)=>a+o.due,0)/paidO.length):0),'free orders left out'),anKpi('Notice people give',lead.length?`${(lead.reduce((a,b)=>a+b,0)/lead.length).toFixed(1)} days`:'–','from ordering to delivery')].join('');
+  $('anKo').innerHTML=[anKpi('Orders',k(O.length),`${O.filter(o=>o.status!=='Delivered').length} still to deliver`),anKpi('Brownies',k(q),''),''&&anKpi('Average order',pkr(paidO.length?Math.round(paidO.reduce((a,o)=>a+o.due,0)/paidO.length):0),'free orders left out'),anKpi('Notice people give',lead.length?`${(lead.reduce((a,b)=>a+b,0)/lead.length).toFixed(1)} days`:'–','from ordering to delivery')].join('');
   const oW={};O.forEach(o=>{const d=parseD(o.date);if(!d)return;const kk=wkK(d);const b=oW[kk]=oW[kk]||{n:0,q:0};b.n++;b.q+=o.qty});const ow=Object.keys(oW).map(Number);
   if(ow.length){const st=Math.min(...ow),en=Math.max(cw,...ow),cols=[];for(let kk=Math.max(st,en-7*9);kk<=en;kk+=7)cols.push([wkL(kk),(oW[kk]||{}).n||0,`${(oW[kk]||{}).q||0} brownies`,kk===cw]);$('anOw').innerHTML=anV(cols)}else $('anOw').innerHTML='<div class="empty">No orders yet.</div>';
   const sz={};O.forEach(o=>{const l=o.qty===12?'12 brownies (2 boxes)':o.qty===6?'Box of 6':o.qty===1?'One brownie':o.qty>12?'Custom, more than 12':'Custom, other amounts';sz[l]=(sz[l]||0)+1});
@@ -3234,12 +3233,12 @@ function renderAnalytics(){if(!$('anKs'))return;anShow();
   /* costs */
   const cr=L.filter(x=>x.hasCr&&x.cr>0&&x.acc!=='Funding'),cT=cr.reduce((a,x)=>a+x.cr,0),byA={};cr.forEach(x=>{const a=String(x.type||x.acc||'Other').replace(/^Spending · /,'');byA[a]=(byA[a]||0)+x.cr});const mC=cr.filter(x=>{const d=parseD(x.date);return d&&moK(d)===mNow}).reduce((a,x)=>a+x.cr,0);
   const bq=O.reduce((a,o)=>a+o.qty,0)+(L.filter(x=>/\((\d+)\s*brownies\)/i.test(x.part)).reduce((a,x)=>a+ +x.part.match(/\((\d+)\s*brownies\)/i)[1],0));
-  $('anKx').innerHTML=[anKpi('Average payment out',pkr(cr.length?Math.round(cT/cr.length):0),`across ${cr.length} payments`),anKpi('Spent per brownie made',bq?pkr(Math.round(cT/bq)):'–',`${bq} brownies across orders and popups`),anKpi('Biggest category',Object.keys(byA).length?Object.entries(byA).sort((a,b)=>b[1]-a[1])[0][0]:'–',Object.keys(byA).length?`${Math.round(Object.entries(byA).sort((a,b)=>b[1]-a[1])[0][1]/(cT||1)*100)}% of spending`:'')].join('');
+  $('anKx').innerHTML=[''&&anKpi('Average payment out',pkr(cr.length?Math.round(cT/cr.length):0),`across ${cr.length} payments`),anKpi('Spent per brownie made',bq?pkr(Math.round(cT/bq)):'–',`${bq} brownies across orders and popups`),anKpi('Biggest category',Object.keys(byA).length?Object.entries(byA).sort((a,b)=>b[1]-a[1])[0][0]:'–',Object.keys(byA).length?`${Math.round(Object.entries(byA).sort((a,b)=>b[1]-a[1])[0][1]/(cT||1)*100)}% of spending`:'')].join('');
   $('anAc').innerHTML=anH(Object.entries(byA).sort((a,b)=>b[1]-a[1]).map(([l,v])=>[esc(l),v,`${Math.round(v/(cT||1)*100)}%`]),pkr,'r');
   $('anBig').innerHTML=[...cr].sort((a,b)=>b.cr-a.cr).slice(0,6).map(x=>`<div class="li"><div><div class="who">${esc(x.part)}</div><div class="meta">${esc(short(x.date))} · ${esc(String(x.type||x.acc).replace(/^Spending · /,''))}</div></div><span class="amt" style="color:var(--red)">${esc(pkr(x.cr))}</span></div>`).join('')||'<div class="empty">No spending yet.</div>';
   /* ---- extra analytics ---- */
   try{const t0=sales.map(x=>parseD(x.date)).sort((a,b)=>a-b),dOpen=t0.length?Math.max(1,Math.round((now-t0[0])/864e5)+1):1,qS=O.reduce((a,o)=>a+o.qty,0)+(L.filter(x=>/\((\d+)\s*brownies\)/i.test(x.part)).reduce((a,x)=>a+ +x.part.match(/\((\d+)\s*brownies\)/i)[1],0));
-    $('anKs').innerHTML=[anKpi('Total sales',pkr(sT),`${sales.length} payments in since ${t0.length?`${t0[0].getDate()} ${MON[t0[0].getMonth()]}`:'–'}`),anKpi('Average sale',pkr(sales.length?Math.round(sT/sales.length):0),'per payment in'),anKpi('A typical week',pkr(Math.round(last4/4)),'average of the last 4 weeks'),anKpi('Best week',bestW?pkr(bestW[1]):'–',bestW?'week of '+wkL(+bestW[0]):''),anKpi('Sales per day',pkr(Math.round(sT/dOpen)),`over ${dOpen} days of trading`),anKpi('Per brownie sold',qS?pkr(Math.round(sT/qS)):'–',`${k(qS)} brownies across orders and popups`)].join('');
+    $('anKs').innerHTML=[anKpi('Total sales',pkr(sT),`${sales.length} payments in since ${t0.length?`${t0[0].getDate()} ${MON[t0[0].getMonth()]}`:'–'}`),anKpi('Best week',bestW?pkr(bestW[1]):'–',bestW?'week of '+wkL(+bestW[0]):'')].join('');
     /* running total */
     {const pts=[...sales].sort((a,b)=>parseD(a.date)-parseD(b.date));let run=0;const P2=pts.map(x=>{run+=x.dr;return [parseD(x.date),run]});
      if(P2.length){const W=innerWidth<700?420:1000,H=innerWidth<700?200:220,pad=innerWidth<700?40:48,tA=+P2[0][0],tB=Math.max(+now,tA+864e5),mx=run||1,X=t=>pad+(t-tA)/(tB-tA)*(W-2*pad),Y=v=>H-26-(v/mx)*(H-56);let d=`M${X(tA).toFixed(1)} ${Y(0).toFixed(1)}`;P2.forEach(([t,v],i)=>{const prev=i?P2[i-1][1]:0;d+=` L${X(+t).toFixed(1)} ${Y(prev).toFixed(1)} L${X(+t).toFixed(1)} ${Y(v).toFixed(1)}`});d+=` L${X(+now).toFixed(1)} ${Y(run).toFixed(1)}`;
@@ -3261,7 +3260,7 @@ function renderAnalytics(){if(!$('anKs'))return;anShow();
     {const ow2=Object.keys(oW).map(Number);if(ow2.length){const st=Math.min(...ow2),en=Math.max(cw,...ow2),cols=[];for(let kk=Math.max(st,en-7*9);kk<=en;kk+=7)cols.push([wkL(kk),(oW[kk]||{}).q||0,'',kk===cw]);$('anQw').innerHTML=anV(cols)}else $('anQw').innerHTML='<div class="empty">No orders yet.</div>'}
     /* customers: spend bands and win-back */
     {const CL2=Object.values(cs),band={'Under PKR 1,000':0,'PKR 1,000 to 2,499':0,'PKR 2,500 to 4,999':0,'PKR 5,000 or more':0};CL2.forEach(c=>{band[c.v<1000?'Under PKR 1,000':c.v<2500?'PKR 1,000 to 2,499':c.v<5000?'PKR 2,500 to 4,999':'PKR 5,000 or more']++});
-     const avgC=CL2.length?CL2.reduce((a,c)=>a+c.v,0)/CL2.length:0;$('anSpend').innerHTML=`<div class="anDcG" style="margin-bottom:12px"><div><small>Average per customer</small><b>${esc(pkr(Math.round(avgC)))}</b><i>across ${CL2.length} customers</i></div><div><small>Top customer</small><b>${esc(pkr(Math.max(0,...CL2.map(c=>c.v))))}</b><i>${esc((CL2.sort((a,b)=>b.v-a.v)[0]||{}).n||'')}</i></div></div>`+anH(Object.entries(band).map(([l,v])=>[esc(l),v]),v=>`${v} customer${v===1?'':'s'}`);
+     const avgC=CL2.length?CL2.reduce((a,c)=>a+c.v,0)/CL2.length:0;$('anSpend').innerHTML=`<div class="anDcG" style="margin-bottom:12px"><div hidden><small>Average per customer</small><b>${esc(pkr(Math.round(avgC)))}</b><i>across ${CL2.length} customers</i></div><div><small>Top customer</small><b>${esc(pkr(Math.max(0,...CL2.map(c=>c.v))))}</b><i>${esc((CL2.sort((a,b)=>b.v-a.v)[0]||{}).n||'')}</i></div></div>`+anH(Object.entries(band).map(([l,v])=>[esc(l),v]),v=>`${v} customer${v===1?'':'s'}`);
      const win=CL2.filter(c=>c.k===1&&c.last&&(now-c.last)/864e5>14).sort((a,b)=>b.v-a.v).slice(0,6);$('anWin').innerHTML=win.map(c=>`<div class="li cust" role="button" tabindex="0" data-cust="${esc(c.id)}" title="Open ${esc(c.n)}'s record">${av(c.n)}<div><div class="who">${esc(c.n)}</div><div class="meta">${c.q} brownies · ordered ${esc(agoTxt(c.last))}</div></div><span class="amt">${c.v?esc(pkr(c.v)):'Gift box'}</span></div>`).join('')||'<div class="empty">Everyone who ordered once did so recently.</div>'}
     /* costs: in and out by week */
     {const iw={},xw={};L.filter(x=>x.acc!=='Funding'&&parseD(x.date)).forEach(x=>{const kk=wkK(parseD(x.date));if(x.hasDr)iw[kk]=(iw[kk]||0)+x.dr;if(x.hasCr)xw[kk]=(xw[kk]||0)+x.cr});const ks=[...new Set([...Object.keys(iw),...Object.keys(xw)].map(Number))];
@@ -3358,7 +3357,7 @@ function render(){
   $('moneyTiles').innerHTML=dashTiles(profit,fund,coll);
   const nd=num(os[8]),up=num(os[9]);
   const nO=O.length,paidO=O.filter(o=>o.due>0),dueAll=paidO.reduce((a,o)=>a+o.due,0);
-  $('ovOrders').innerHTML=[mini('Orders',k(nO),'bag'),mini('Brownies sold',k(num(os[3])),'box'),mini('Average order',pkr(paidO.length?dueAll/paidO.length:0),'avg')].join('');
+  $('ovOrders').innerHTML=[mini('Orders',k(nO),'bag'),mini('Brownies sold',k(num(os[3])),'box'),''].join('');
   try{renderWeb()}catch(e){console.warn(e)}
   try{setTimeout(webDecor,0)}catch(e){console.warn(e)}
   {const op=S.o.filter(o=>o.status!=='Delivered'),lt=op.filter(o=>dueK(o)==='late').length,td=op.filter(o=>dueK(o)==='today').length;$('orderTiles').innerHTML=[mini('Open orders',k(op.length),'bag').replace('<div class="mini"','<div class="mini ot" role="button" tabindex="0" data-of="In process" title="Show orders in process"'),mini('Brownies due',k(op.reduce((a,o)=>a+o.qty,0)),'box').replace('<div class="mini"','<div class="mini ot" role="button" tabindex="0" data-ot="bake" title="Open the bake plan"'),mini(lt?'Late':'Due today',k(lt||td),'check').replace('<div class="mini"',`<div class="mini ot${lt?' bad':td?' warn':''}"`)].join('')}
@@ -4115,7 +4114,7 @@ let cuSortK='last';
 function renderCuTop(){const el=$('cuTop');if(!el)return;const t0=new Date();t0.setHours(0,0,0,0);const cs={};(S.cu||[]).forEach(c=>{cs[c.id]={c,k:0,v:0,owe:0,last:null,first:null}});S.o.forEach(o=>{const r=cs[o.cid];if(!r)return;r.k++;r.v+=o.due;if(o.pay==='Unpaid'&&o.bal>0)r.owe+=o.bal;const d=parseD(o.date);if(d){if(!r.last||d>r.last)r.last=d;if(!r.first||d<r.first)r.first=d}});
   const L=Object.values(cs),buy=L.filter(r=>r.k),rep=buy.filter(r=>r.k>1),ow=L.filter(r=>r.owe>0),owT=ow.reduce((a,r)=>a+r.owe,0),qd=t0-21*864e5,quiet=L.filter(r=>r.last&&r.last<qd&&!r.owe),nw=buy.filter(r=>r.first&&r.first.getMonth()===t0.getMonth()&&r.first.getFullYear()===t0.getFullYear()),top=[...buy].sort((a,b)=>b.v-a.v)[0],avgV=buy.length?Math.round(buy.reduce((a,r)=>a+r.v,0)/buy.length):0;
   const tile=(cs_,lab,val,sub,cls)=>`<${cs_?`button type="button" data-cs="${cs_}" aria-pressed="${cuSortK===cs_}"`:'div'} class="cuT"><small>${esc(lab)}</small><b class="${cls||''}">${val}</b><i>${sub}</i></${cs_?'button':'div'}>`;
-  el.innerHTML=`<div class="cuLine"><span><b>${L.length}</b> customers</span><span><b>${nw.length}</b> new this month</span><span><b class="g">${buy.length?Math.round(rep.length/buy.length*100)+'%':'–'}</b> came back</span>${owT?`<span><b class="r">${esc(pkr(owT))}</b> owed to you</span>`:''}</div>`}
+  el.innerHTML=`<div class="cuLine"><span><b>${L.length}</b> customers</span><span><b>${nw.length}</b> new this month</span>${owT?`<span><b class="r">${esc(pkr(owT))}</b> owed to you</span>`:''}</div>`}
 $('cuTop').addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!b)return;cuSortK=cuSortK===b.dataset.cs?'last':b.dataset.cs;renderCustomers()});
 function renderCustomers(){try{renderCuTop()}catch(e){console.error(e)}const g=$('cuGrid');if(!g)return;const m={};(S.cu||[]).forEach(c=>{m[c.id]={c,n:c.name,id:c.id,ph:c.phone,note:c.note,k:0,q:0,v:0,owe:0,last:null,ids:[]}});
   S.o.forEach(o=>{const r=m[o.cid];if(!r)return;r.k++;r.q+=o.qty;r.v+=o.due;if(o.pay==='Unpaid'&&o.bal>0)r.owe+=o.bal;const d=parseD(o.date);if(d&&(!r.last||d>r.last))r.last=d;r.ids.push(o.id)});
@@ -4788,13 +4787,13 @@ function openSheet(o){if(!o)return;const pin=o.pin&&/^-?[\d.]+,-?[\d.]+$/.test(o
   const status=[when,payT,pu?'Pick-up':ho?'Hand-over':o.ful?'Delivery':''].filter(Boolean).join(' · ');
   const addr=pu?'':ho?(o.addr||''):(o.addr||'').replace(/^Pinned location:.*$/,'Pinned on the map'),mapQ=pin||(!pu&&!ho&&o.addr&&!/^Pinned/.test(o.addr)?o.addr+', Karachi':'');
   const msgT=done?(owe?remMsg(o):''):confMsg(o);
-  const line=(href,ic,txt,sub)=>`<a class="shL" href="${href}" target="_blank" rel="noopener"><span class="shIc">${ic}</span><span><b>${txt}</b>${sub?`<small>${sub}</small>`:''}</span></a>`;
+  const line=(href,ic,txt,sub)=>`<a class="shLn" href="${href}" target="_blank" rel="noopener"><span class="shIc">${ic}</span><span><b>${txt}</b>${sub?`<small>${sub}</small>`:''}</span></a>`;
   const IC_PIN='<svg class="i" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',IC_WA=I.chat||'';
   const primary=!done?`<button type="button" class="btn shP" data-act="deliver">${dLab(o)}</button>`:owe?`<button type="button" class="btn shP" data-act="paid">Mark paid</button>`:'';
   const second=!done&&owe?`<button type="button" class="btn alt shP2" data-act="delpaid">${dLab(o)} + paid</button>`:'';
   const m=wbModal(`<div class="shHead">${av(o.name)}<div><h3>${esc(o.name)}</h3><p class="wbSub">${esc(o.id)} · ${o.qty} brownies · ${esc(pkr(o.due))}</p></div><button type="button" class="ib shX" data-wbx aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <p class="shSt">${esc(status)}</p>
-  <div class="shLs">${addr||mapQ?(mapQ?line(`https://maps.google.com/?q=${encodeURIComponent(mapQ)}`,IC_PIN,esc(addr||'Pinned on the map'),'Open in Google Maps'):`<div class="shL"><span class="shIc">${IC_PIN}</span><span><b>${esc(addr)}</b></span></div>`):''}${n?line(`https://wa.me/${n}${msgT?'?text='+encodeURIComponent(msgT):''}`,IC_WA,esc(o.phone),msgT?(done?'Send a payment reminder':'Send the confirmation'):'Open the chat'):''}${o.proof?`<button type="button" class="shL" data-sh="proof"><span class="shIc">${IC_WA?'':''}<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 14l3-3 5 5"/></svg></span><span><b>Payment screenshot</b><small>${o.pay==='Paid'?'Checked':'Tap to check and verify'}</small></span></button>`:''}</div>
+  <div class="shLs">${addr||mapQ?(mapQ?line(`https://maps.google.com/?q=${encodeURIComponent(mapQ)}`,IC_PIN,esc(addr||'Pinned on the map'),'Open in Google Maps'):`<div class="shLn"><span class="shIc">${IC_PIN}</span><span><b>${esc(addr)}</b></span></div>`):''}${n?line(`https://wa.me/${n}${msgT?'?text='+encodeURIComponent(msgT):''}`,IC_WA,esc(o.phone),msgT?(done?'Send a payment reminder':'Send the confirmation'):'Open the chat'):''}${o.proof?`<button type="button" class="shLn" data-sh="proof"><span class="shIc">${IC_WA?'':''}<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 14l3-3 5 5"/></svg></span><span><b>Payment screenshot</b><small>${o.pay==='Paid'?'Checked':'Tap to check and verify'}</small></span></button>`:''}</div>
   ${note?`<p class="shNote">${esc(note)}</p>`:''}
   <div class="shActs" data-id="${esc(o.id)}">${primary}${second}</div>
   <div class="shFoot" data-id="${esc(o.id)}"><button type="button" class="shT" data-act="edit">Edit</button>${web&&!done?'<button type="button" class="shT dng" data-sh="cancel">Cancel order</button>':'<button type="button" class="shT dng" data-act="delo">Move to trash</button>'}</div>`);
@@ -6524,12 +6523,23 @@ window.bbTrack=openTrack;
 .wbRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(132,0,0,.14)}
 .wbRow a.btn{text-decoration:none}
 /* simpler dashboard and finances */
+/* laptop: same essentials as the phone */
+html body.admin.admin.admin #overview #hSince,html body.admin.admin.admin #overview #hSince .hsB{display:none!important}
+#moneyTiles .tile:nth-child(3){display:none!important}
+@media(min-width:701px){.ot thead th:nth-child(3),.ot tbody td:nth-child(3){display:none!important}}
+.ycPw{display:inline-flex;align-items:center;gap:6px;flex:none}.ycPw b{white-space:nowrap}
+
+#oBoard{align-items:stretch!important}#oBoard>.board{align-self:stretch!important}
+#bProc>h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#bProc>h3>.btn{margin-left:0!important;white-space:nowrap}#bProc>h3>#bakeBtn{margin-left:auto!important}
+#otSec .hintx,.ot .pick,.ot .shEd,.ot .viaT,.ot .oph{display:none!important}
+@media(min-width:701px){.ot thead th:nth-child(10),.ot tbody td:nth-child(10){display:none!important}.ot tbody td:first-child .id{margin-left:0}}
+
 /* declutter: things that aren't used day to day */
 html body.admin #helloD,#sched .scStrip,#sched .hubH .btn.sm.alt,#hub .hubC:first-child .hubKs>div:nth-child(2){display:none!important}
 #hub .hubC:first-child .hubKs{grid-template-columns:1fr!important}
 #pb_customers,.cuFoot{display:none!important}
 #f5Act{display:none!important}.f5Two{grid-template-columns:1fr!important}
-#anKs .anC:nth-child(3),#anKs .anC:nth-child(4),#anKs .anC:nth-child(5),#anKs .anC:nth-child(6),#anRun,.anP .card:has(#anRun),#anBc .anDcG,.anP .card:has(#anTopS){display:none!important}
+#anRun,.anP .card:has(#anRun),#anBc .anDcG,.anP .card:has(#anTopS){display:none!important}
 #prcG .prcN,html body.admin footer .kbdHelp{display:none!important}
 #codeTiles .mini:nth-child(3){display:none!important}
 #scO .scP{display:none}
@@ -6540,8 +6550,8 @@ html body.admin #helloD,#sched .scStrip,#sched .hubH .btn.sm.alt,#hub .hubC:firs
 
 .shSt{margin:10px 0 12px;font:700 14px var(--sans);color:#840000}
 .shLs{display:grid;border-radius:14px;overflow:hidden;border:1px solid rgba(132,0,0,.12);background:#fff}
-.shL{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-bottom:1px solid rgba(132,0,0,.08);cursor:pointer;color:#3d1a1f}.shL:last-child{border:0}.shL:hover{background:#fbeef0}
-.shL b{display:block;font:600 15px/1.3 var(--sans);word-break:break-word}.shL small{display:block;font:600 12.5px var(--sans);color:#a3192b;margin-top:2px}
+.shLn{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-bottom:1px solid rgba(132,0,0,.08);cursor:pointer;color:#3d1a1f}.shLn:last-child{border:0}.shLn:hover{background:#fbeef0}
+.shLn b{display:block;font:600 15px/1.3 var(--sans);word-break:break-word}.shLn small{display:block;font:600 12.5px var(--sans);color:#a3192b;margin-top:2px}
 .shIc{flex:none;width:34px;height:34px;border-radius:50%;background:#fbe9ec;display:grid;place-items:center;color:#840000}.shIc .i{width:18px;height:18px}
 .shNote{margin:12px 2px 0;font:500 14px/1.45 var(--sans);color:#5a2a30;background:#fff7e8;border-radius:12px;padding:10px 12px}
 .shActs{display:grid;gap:8px;margin-top:14px}.shActs:empty{display:none}.shP,.shP2{width:100%;justify-content:center;min-height:48px;font-size:16px!important}
