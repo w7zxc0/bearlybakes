@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798519250';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798519250"></script><script src="api.js?v=1798519250"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798519477';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798519477"></script><script src="api.js?v=1798519477"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bearly Bakes</title>
@@ -4712,20 +4712,10 @@ function card(cv,d){const x=cv.getContext('2d'),W=900,H=540,R=36;
  x.clearRect(0,0,W,H);x.save();rr(0,0,W,H,R);x.clip();
  /* cream face with the site's crackly texture */
  x.fillStyle=CARD;x.fillRect(0,0,W,H);tex(CL,1);tex(CN,.55,'multiply');tex(CD,.18,'multiply');
- /* faint diagonal pinstripes and dotted grid for a printed-card feel */
- x.save();x.globalAlpha=.07;x.strokeStyle=ACC;x.lineWidth=1;for(let k=-H;k<W;k+=14){x.beginPath();x.moveTo(k,H);x.lineTo(k+H,0);x.stroke()}x.restore();
- x.save();x.fillStyle=ACC;x.globalAlpha=.10;for(let yy=18;yy<H;yy+=24)for(let xx=340+((yy/24)%2)*12;xx<W;xx+=24){x.beginPath();x.arc(xx,yy,1.4,0,7);x.fill()}x.restore();
- /* crumbs and sparkles */
- const crumb=(X,Y,s,r)=>{x.save();x.translate(X,Y);x.rotate(r);x.fillStyle='#5a2e1a';x.globalAlpha=.85;rr(-s/2,-s/2,s,s,s*.25);x.fill();x.fillStyle='#8a4a2a';rr(-s/2+1.5,-s/2+1.5,s-3,s*.4,s*.2);x.fill();x.restore()};
- const star=(X,Y,r,c,a)=>{x.save();x.translate(X,Y);x.globalAlpha=a||1;x.fillStyle=c;x.beginPath();for(let i=0;i<8;i++){const q=i%2?r*.3:r,ang=i*Math.PI/4;x.lineTo(Math.cos(ang)*q,Math.sin(ang)*q)}x.closePath();x.fill();x.restore()};
- crumb(355,205,9,.4);crumb(610,205,7,-.3);crumb(860,300,8,.7);crumb(700,62,6,.2);crumb(372,420,6,-.6);star(770,215,9,'#e9b949');star(345,150,7,CORAL,.7);star(880,250,6,CORAL,.6);star(640,40,6,'#e9b949',.8);
- let g=x.createRadialGradient(W*.78,H*.2,20,W*.78,H*.2,420);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
  /* berry side panel with a soft curved edge, like the Your box panel */
  const PW=318;x.save();x.beginPath();x.moveTo(0,0);x.lineTo(PW,0);x.bezierCurveTo(PW+34,H*.32,PW-26,H*.68,PW+8,H);x.lineTo(0,H);x.closePath();x.clip();
  g=x.createLinearGradient(0,0,PW,H);g.addColorStop(0,'#a3122b');g.addColorStop(.55,ACC);g.addColorStop(1,DEEP);x.fillStyle=g;x.fillRect(0,0,PW+40,H);
  if(ok(CD)){x.globalAlpha=.42;x.globalCompositeOperation='screen';x.fillStyle=x.createPattern(CD,'repeat');x.fillRect(0,0,PW+40,H);x.globalAlpha=1;x.globalCompositeOperation='source-over'}if(ok(CN)){x.globalAlpha=.5;x.globalCompositeOperation='multiply';x.fillStyle=x.createPattern(CN,'repeat');x.fillRect(0,0,PW+40,H);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
- x.save();x.fillStyle='#ffd3dc';x.globalAlpha=.13;for(let yy=12;yy<H;yy+=20)for(let xx=10+((yy/20)%2)*10;xx<PW+30;xx+=20){x.beginPath();x.arc(xx,yy,2.2,0,7);x.fill()}x.restore();
- for(const [sx,sy,sr] of [[250,70,10],[205,160,7],[268,215,6],[150,110,5]]){x.save();x.translate(sx,sy);x.fillStyle='#ffe3a3';x.globalAlpha=.9;x.beginPath();for(let i=0;i<8;i++){const q=i%2?sr*.3:sr,ang=i*Math.PI/4;x.lineTo(Math.cos(ang)*q,Math.sin(ang)*q)}x.closePath();x.fill();x.restore()}
  g=x.createRadialGradient(150,H-60,10,150,H-60,260);g.addColorStop(0,'rgba(255,190,205,.35)');g.addColorStop(1,'rgba(255,190,205,0)');x.fillStyle=g;x.fillRect(0,0,PW+40,H);
  if(bear.complete&&bear.naturalWidth){x.save();x.shadowColor='rgba(40,0,8,.35)';x.shadowBlur=22;x.shadowOffsetY=6;const bw=300,bh=bw*bear.naturalHeight/bear.naturalWidth;x.drawImage(bear,6,H-bh+18,bw,bh);x.restore();const k=bw/bear.naturalWidth,by=H-bh+18;x.fillStyle='rgba(255,140,165,.55)';for(const cx of [62,170]){x.beginPath();x.ellipse(6+cx*k,by+205*k,15*k,9*k,0,0,7);x.fill()}}
  x.restore();
@@ -4749,10 +4739,8 @@ function card(cv,d){const x=cv.getContext('2d'),W=900,H=540,R=36;
  const sy=H-124,sw=RW;x.save();x.shadowColor='rgba(110,10,30,.16)';x.shadowBlur=14;x.shadowOffsetY=5;x.fillStyle='#fff';rr(L,sy,sw,84,18);x.fill();x.restore();x.strokeStyle=LINE;x.lineWidth=1.5;rr(L,sy,sw,84,18);x.stroke();
  const since=String(d.since||'').replace(/^Member since\s*/i,''),F=[['NO.',String(d.num||''),.3],['MEMBER SINCE',since,.44],['ORDERS',n?String(n):'New',.26]];let cx0=L;
  F.forEach(([k,v,f],i)=>{const cw=sw*f,fx=cx0+18;if(i){x.strokeStyle=LINE;x.setLineDash([3,4]);x.beginPath();x.moveTo(cx0,sy+16);x.lineTo(cx0,sy+68);x.stroke();x.setLineDash([])}x.fillStyle=MUTE;x.font=SAN(700,10.5);sp(k,fx,sy+32,2);const vz=fit(v,cw-28,21,q=>FR(700,q),12);x.fillStyle=INK;x.font=FR(700,vz);x.fillText(v,fx,sy+62);cx0+=cw});
- /* holographic sheen */
- g=x.createLinearGradient(W*.2,0,W*.8,H);[[0,'rgba(255,255,255,0)'],[.42,'rgba(255,255,255,0)'],[.48,'rgba(255,170,200,.18)'],[.51,'rgba(180,215,255,.16)'],[.54,'rgba(255,236,170,.16)'],[.6,'rgba(255,255,255,0)'],[1,'rgba(255,255,255,0)']].forEach(([o,c])=>g.addColorStop(o,c));x.fillStyle=g;x.fillRect(0,0,W,H);
  x.restore();
- x.save();rr(1.5,1.5,W-3,H-3,R);x.strokeStyle=LINE;x.lineWidth=3;x.stroke();rr(12,12,W-24,H-24,R-10);x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=1.5;x.setLineDash([2,6]);x.stroke();x.restore()}
+ x.save();rr(1.5,1.5,W-3,H-3,R);x.strokeStyle=LINE;x.lineWidth=3;x.stroke();x.restore()}
 async function save(cv,fname,hint){const b=await new Promise(r=>cv.toBlob(r,'image/png'));if(!b)return;
  try{const c=self.claude||window.claude;const dl=c&&c.use?await c.use('downloads'):null;if(dl&&dl.save){await dl.save({filename:fname,data:b});if(hint)hint.textContent='Saved. Welcome to the club!';return}}catch(e){if(e&&e.code==='declined')return}
  try{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);if(hint)hint.textContent='Saved to your downloads.'}catch(e){if(hint)hint.textContent='Your browser blocked the save. Press and hold the card, or right-click it, and choose Save image.'}}
