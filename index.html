@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798557060';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798557060"></script><script src="api.js?v=1798557060"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798557171';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798557171"></script><script src="api.js?v=1798557171"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
@@ -4802,7 +4802,7 @@ function wbCancel(o){const m=wbModal(`<h3>Cancel ${esc(o.id)}?</h3><p class="wbS
 function cxNotice(){const box=document.querySelector('#orders');if(!box)return;let el=document.getElementById('wbCxN');
   const L=(S.t||[]).filter(t=>t.d&&t.d.cancel&&t.d.cancel.by==='customer'&&!t.d.seen);
   if(!L.length){if(el)el.remove();return}
-  if(!el){el=document.createElement('div');el.id='wbCxN';el.className='wbCxN';const h=box.querySelector('h2,.sh,.ph')||box.firstElementChild;h?h.after(el):box.prepend(el);
+  if(!el){el=document.createElement('div');el.id='wbCxN';el.className='wbCxN';box.append(el);
     el.addEventListener('click',e=>{const b=e.target.closest('[data-cxok]');if(!b)return;const t=(S.t||[]).find(x=>String(x.row)===b.dataset.cxok);if(!t)return;const d={...t.d,seen:true};t.d=d;b.closest('.wbCxR').remove();if(!el.querySelector('.wbCxR'))el.remove();put(`Trash!D${t.row}`,[[JSON.stringify(d)]]).catch(()=>{})})}
   el.innerHTML=L.map(t=>{const v=t.d.v||[],nm=String(v[2]||'').trim().split(/\s+/)[0]||'A customer';return `<div class="wbCxR"><span><b>${esc(v[0]||'')}</b> was cancelled by ${esc(nm)}.${t.d.refund?` <em>Refund due: ${esc(pkr(num(v[4])))}</em>`:t.d.kept?` <em>No refund: it was cancelled on its delivery day</em>`:''}</span><button type="button" class="btn alt" data-cxok="${t.row}">OK</button></div>`}).join('')}
 function webDecor(){const W=S.o.filter(o=>o.src==='Website');cxNotice();
@@ -6834,6 +6834,7 @@ html body.admin .wbTags{display:inline-flex!important;margin:0 0 0 8px!important
 html body.admin :is(.ht,.an):has(>.wbTags)>small{display:block!important}
 html body.admin .tab:has(.wbTd) .tbd{display:none!important}
 html body.admin .bcards>.oc{margin-bottom:0!important}
+html body.admin #wbCxN{margin:16px 0 0!important}
 html body.admin .akHd{padding-right:0!important}
 html body.admin .akHd .akSave{position:static!important;margin-left:auto}
 html body.admin .akHd small{white-space:nowrap}
