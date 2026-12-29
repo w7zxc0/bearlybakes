@@ -136,7 +136,7 @@ async function place(o) {
   const since = new Date(Date.now() - 3600e3).toISOString();
   const c = await db.one(`SELECT count(*)::int AS n FROM web_orders WHERE received LIKE '____-__-__T%' AND received >= $1`, [since]);
   if (c[0].n > 40) fail('rate_limited', 'Too many orders right now. Please message us on WhatsApp.');
-  const qty = Math.round(Number(o.qty)), total = Math.round(Number(o.total)), fee = Math.round(Number(o.fee) || 0);
+  const qty = Math.round(Number(o.qty)), total = Math.round(Number(o.total)), feeIn = Math.round(Number(o.fee) || 0);
   if (!(qty >= 1 && qty <= 60)) fail('bad_order', 'Please pick between 1 and 60 brownies');
   if (!(total >= 0 && total <= 20000)) fail('bad_order', 'Please check your total');
   const name = clean(o.name, 80), phone = clean(o.phone, 30);
@@ -156,6 +156,10 @@ async function place(o) {
     if (m[2].length > 2400000) fail('too_big', 'That screenshot is too big');
     proof = { mime: m[1], data: m[2] };
   }
+  /* the delivery charge comes from the pin, worked out here too, so the total always matches */
+  let feeNow = feeIn;
+  if (ful === 'Delivery' && pin) { const f = await fee(+pin.split(',')[0], +pin.split(',')[1]).catch(() => null); if (f && f.checked) feeNow = f.free ? 0 : 200; }
+  const totalNow = ful === 'Delivery' ? Math.max(0, total - feeIn + feeNow) : total;
   const items = clean(o.items, 300), note = clean(o.note, 300), code = clean(o.code, 30), msg = clean(o.message, 2000), need = clean(o.needBy, 40);
   /* next order number and row, and the customer by WhatsApp number */
   const { D } = await DB.loadAll(false);
@@ -174,11 +178,11 @@ async function place(o) {
   if (proof) qs.push([`INSERT INTO payment_proofs (order_id, mime, data) VALUES ($1, $2, $3)`, [id, proof.mime, proof.data]]);
   qs.push([`INSERT INTO orders (pos, order_id, ordered_on, recipient, brownies, amount_due, status, delivery_date, payment, notes, phone, customer_id, fulfilment, delivery_fee, address, paid_on, paid_via, source, pin, pay_choice, proof, web_new, client_key)
     VALUES ($1, $2, $3, $4, $5, $6, 'Pending', $7, 'Unpaid', $8, $9, $10, $11, $12, $13, '', '', 'Website', $14, $15, ${proof ? `(SELECT max(rid)::text FROM payment_proofs WHERE order_id = '${id}')` : "''"}, 'New', $16)`,
-    [pos, id, KHI_DAY(), name, String(qty), String(total), need, notes, phone, cu.customer_id, ful, ful === 'Delivery' ? String(fee) : '', addr, pin, pay, ck + '|' + now]]);
+    [pos, id, KHI_DAY(), name, String(qty), String(totalNow), need, notes, phone, cu.customer_id, ful, ful === 'Delivery' ? String(feeNow) : '', addr, pin, pay, ck + '|' + now]]);
   qs.push([`INSERT INTO web_orders (pos, received, via, name, phone, fulfilment, address, needed_by, total, message, logged) VALUES ((SELECT COALESCE(MAX(pos), 1) + 1 FROM web_orders), $1, 'Website', $2, $3, $4, $5, $6, $7, $8, 'TRUE')`,
-    [now, name, phone, ful, addr, need, 'PKR ' + total.toLocaleString('en-US'), msg || notes]]);
+    [now, name, phone, ful, addr, need, 'PKR ' + totalNow.toLocaleString('en-US'), msg || notes]]);
   await db.many(qs);
-  return { ok: true, id };
+  return { ok: true, id, total: totalNow, fee: feeNow };
 }
 
 /* order tracking: only with the order number and the WhatsApp number it was placed with */

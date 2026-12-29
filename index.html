@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798547257';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798547257"></script><script src="api.js?v=1798547257"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798547381';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798547381"></script><script src="api.js?v=1798547381"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
@@ -4038,7 +4038,7 @@ function cUpd(){
   {const cl=$('cLines'),ks=Object.keys(CQ).filter(k=>CQ[k]);cl.hidden=!ks.length;cl.innerHTML=DL.map(([q,nm,pr])=>`<div><span><b>${q} ×</b> ${esc(nm)}</span><span>${bN>12?'':esc(pkr(pr))}</span></div>`).join('')+(ks.length?(bN>12?`<div><span>${bN} brownies</span><span>${esc(pkr(bt))}</span></div>`:'')+`<div class="fulL"><span>${cFul==='Delivery'?'Delivery':'Pick-up'}</span><span>${cFul==='Delivery'?(DELIV_FEE?esc(pkr(DELIV_FEE)):'Free'):'Free'}</span></div>`:'')}
   const name=$('cName').value.trim(),d=fromISO($('cDay').value),note=$('cNote').value.trim();
   const rw=REWARDS_ON&&rewardSaved();$('cRewardRow').hidden=!rw;if(rw){$('cRewardTxt').textContent=`Use my game prize: ${rw.label} (${rw.code})${rw.sent?`, already sent with an order on ${rw.sent}`:''}${!rw.sent&&rw.name&&name&&fnorm(rw.name)!==fnorm(name)?`. This prize is for ${rw.name}, so the order needs to be in that name`:''}`;if(rw.sent&&!$('cReward').dataset.touched){$('cReward').checked=false}}const gr=rw&&$('cReward').checked?rw:null;$('cDisc').hidden=!(gr&&tot);if(gr&&tot)$('cDisc').textContent=`With your ${gr.label} prize: ${pkr(Math.round(bt*(100-gr.pct)/100)+fee)}`;
-  const addr=$('cAddr').value.trim();cMsg=['Hi Bearly Bakes! I would like to order:',...lines,(lines.length&&window.bbPack)?`Packing: ${window.bbPack}`:'',cFul==='Delivery'?`Delivery to: ${addr||'address to follow'} (${DELIV_FEE?'PKR '+DELIV_FEE:'free'})`:`Pick-up (free)`,`Total: ${pkr(tot)}`,gr?`Game prize: ${gr.label} (code ${gr.code})`:'',gr&&tot?`Total after prize: ${pkr(Math.round(bt*(100-gr.pct)/100)+fee)}`:'',(()=>{if(gr)return '';const c=$('cCode').value.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,20);return c.length>=3&&!/^BEAR(5|10|15)-/.test(c)?`Discount code: ${c}`:''})(),name?`Name: ${name}${window.bbCub?` (customer ${window.bbCub.id})`:''}`:'',$('cPhone').value.trim()?`Phone: ${$('cPhone').value.trim()}`:'',d?`Needed by: ${d}`:'',note?`Note: ${note}`:'',...(window.bbGiftLines?window.bbGiftLines():[])].filter(Boolean).join('\n');
+  const addr=$('cAddr').value.trim()+(window.bbPin&&cFul==='Delivery'?`${$('cAddr').value.trim()?' · ':''}Pinned location: https://maps.google.com/?q=${window.bbPin[0]},${window.bbPin[1]}`:'');cMsg=['Hi Bearly Bakes! I would like to order:',...lines,(lines.length&&window.bbPack)?`Packing: ${window.bbPack}`:'',cFul==='Delivery'?`Delivery to: ${addr||'address to follow'} (${DELIV_FEE?'PKR '+DELIV_FEE:'free'})`:`Pick-up (free)`,`Total: ${pkr(tot)}`,gr?`Game prize: ${gr.label} (code ${gr.code})`:'',gr&&tot?`Total after prize: ${pkr(Math.round(bt*(100-gr.pct)/100)+fee)}`:'',(()=>{if(gr)return '';const c=$('cCode').value.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,20);return c.length>=3&&!/^BEAR(5|10|15)-/.test(c)?`Discount code: ${c}`:''})(),name?`Name: ${name}${window.bbCub?` (customer ${window.bbCub.id})`:''}`:'',$('cPhone').value.trim()?`Phone: ${$('cPhone').value.trim()}`:'',d?`Needed by: ${d}`:'',note?`Note: ${note}`:'',...(window.bbGiftLines?window.bbGiftLines():[])].filter(Boolean).join('\n');
   {const n=$('ctaN'),nb=Object.values(CQ).reduce((x,v)=>x+v,0);if(n){n.hidden=!tot;n.textContent=nb;n.closest('button').setAttribute('aria-label',tot?`Order, ${nb} item${nb===1?'':'s'} picked`:'Order')}}
   const ok=lines.length>0;$('waBtn').setAttribute('aria-disabled',!ok);$('igBtn').setAttribute('aria-disabled',!ok);
   $('waBtn').href='https://wa.me/923218230000?text='+encodeURIComponent(cMsg);
@@ -5069,7 +5069,7 @@ b.addEventListener('click',()=>{if(!navigator.geolocation){n.textContent='Type y
  e=>{if(done)return;done=true;clearTimeout(giveUp);b.disabled=false;n.textContent='Type your address instead.';a.focus()},{enableHighAccuracy:true,timeout:8000,maximumAge:60000})});
 /* Dec 28: a typed address is checked by area. Only DHA Phase 7 (his own phase) counts as inside 2 km; everything else typed is PKR 200. A pinned location is measured exactly. */
 const near=v=>/\b(phase|ph)[\s.\-]*(7|vii|seven)\b/i.test(v);let tq;
-a.addEventListener('input',e=>{if(!e.isTrusted||/Pinned location:/.test(a.value))return;clearTimeout(tq);tq=setTimeout(()=>{const v=a.value.trim();if(!v){n.textContent='';if(window.DELIV_FEE!==FEE)setFee(FEE);return}const f=near(v)?0:FEE;if(window.DELIV_FEE!==f)setFee(f);n.textContent=f?'Delivery to you is PKR 200.':'Delivery to you is free.'},450);b.textContent='Use my current location'});
+a.addEventListener('input',e=>{if(!e.isTrusted||/Pinned location:/.test(a.value)||window.bbPin)return;clearTimeout(tq);tq=setTimeout(()=>{const v=a.value.trim();if(!v){n.textContent='';if(window.DELIV_FEE!==FEE)setFee(FEE);return}const f=near(v)?0:FEE;if(window.DELIV_FEE!==f)setFee(f);n.textContent=f?'Delivery to you is PKR 200.':'Delivery to you is free.'},450);b.textContent='Use my current location'});
 })();</script>
 <style id="bbTheme3">/* Dec 28: Berry values apply to the shop and to the owner side only when Berry is picked, so the owner theme picker works. Dec 28 launch theme: the loved Berry look (pink, deep berry red, coral, cocoa ink) made cleaner. Fredoka headings like the logo, Nunito text. Same on the customer and owner sides. */
 :root{--disp:Fredoka,Nunito,system-ui,sans-serif;--sans:Nunito,system-ui,-apple-system,'Segoe UI',sans-serif}
@@ -6353,6 +6353,7 @@ html body:not(.admin) .nxF2.ckDate{display:block}
 #ckPrev{display:block;max-width:160px;max-height:160px;margin:10px auto 0;border-radius:10px}
 #cMapW{margin-top:10px}#cMap{height:280px;border-radius:16px;overflow:hidden;border:1.5px solid rgba(132,0,0,.16);z-index:0}
 #cMapN{display:block;margin-top:6px;font:600 13px var(--sans,'DM Sans',sans-serif);color:#7a4a52}
+#cAddrW #cLocN{display:block;margin-top:8px;font:700 13.5px var(--sans,'DM Sans',sans-serif);color:#840000}
 .nxAddr #cMapB{flex:none}
 html body:not(.admin) .nxBox .sendrow #placeBtn{background:#fff!important;color:#840000!important;min-height:56px;font:800 17px var(--sans)!important;border:0}
 html body:not(.admin) .nxBox .sendrow #placeBtn[aria-busy=true]{opacity:.7;pointer-events:none}
@@ -6396,19 +6397,25 @@ try{const last=JSON.parse(localStorage.getItem('bb-last')||'null')||{};if(last.p
 /* ---------- map pin ---------- */
 const nAddr=addr.closest('.nxAddr')||addrW;
 const mb=document.createElement('button');mb.type='button';mb.className='btn alt sm';mb.id='cMapB';mb.textContent='Pin on map';nAddr.appendChild(mb);
-const mw=document.createElement('div');mw.id='cMapW';mw.hidden=true;mw.innerHTML='<div id="cMap" role="application" aria-label="Map: tap to drop a pin at your door"></div><small id="cMapN">Tap the map to drop a pin at your door. You can drag it to adjust.</small>';addrW.appendChild(mw);
+const mw=document.createElement('div');mw.id='cMapW';mw.hidden=true;mw.innerHTML='<div id="cMap" role="application" aria-label="Map: tap to drop a pin at your door"></div><small id="cMapN">Tap the map at your door. You can drag the pin to adjust it.</small>';addrW.appendChild(mw);
 let map=null,mk=null;
+const putMk=ll=>{if(!map)return;if(!mk){mk=L.marker(ll,{draggable:true}).addTo(map);mk.on('dragend',()=>{const p=mk.getLatLng();setPin([p.lat,p.lng],'map')})}else mk.setLatLng(ll)};
 const loadL=()=>window.L?Promise.resolve():new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(l);const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 const pinFromAddr=()=>{const m=addr.value.match(/q=(-?[\d.]+),(-?[\d.]+)/);return m?[+m[1],+m[2]]:null};
-function setPin(ll){window.bbPin=[+ll[0].toFixed(5),+ll[1].toFixed(5)];const link=`https://maps.google.com/?q=${window.bbPin[0]},${window.bbPin[1]}`,rest=addr.value.replace(/\s*·?\s*Pinned location: \S+/,'').trim();addr.value=(rest?rest+' · ':'')+'Pinned location: '+link;
-  const n=$('cLocN')||$('cMapN');const sf=f=>{window.DELIV_FEE=f;addr.dispatchEvent(new Event('input',{bubbles:true}))};$('cMapN').textContent='Checking your delivery charge…';
-  (window.bbApi?window.bbApi.fee(window.bbPin[0],window.bbPin[1]):Promise.resolve(null)).then(free=>{if(free===null){sf(200);$('cMapN').textContent='Pin saved. Delivery is PKR 200.';return}sf(free?0:200);$('cMapN').textContent=free?'Pin saved. Delivery to you is free.':'Pin saved. Delivery to you is PKR 200.'})}
+let feeSeq=0;
+const status=t=>{const n=$('cLocN');if(n){n.textContent=t;n.hidden=false;n.style.display=''}};
+function setPin(ll,src){window.bbPin=[+(+ll[0]).toFixed(5),+(+ll[1]).toFixed(5)];try{if(mk)mk.setLatLng(window.bbPin);else if(map){putMk(window.bbPin)}if(map&&src!=='map')map.setView(window.bbPin,16)}catch(e){}
+  const lb=$('cLoc');if(lb&&src==='map')lb.textContent='Use my current location';
+  const sf=f=>{window.DELIV_FEE=f;addr.dispatchEvent(new Event('input',{bubbles:true}))};const my=++feeSeq;status('Pin dropped. Checking your delivery charge…');
+  (window.bbApi?window.bbApi.fee(window.bbPin[0],window.bbPin[1]):Promise.resolve(null)).then(free=>{if(my!==feeSeq)return;const f=free?0:200;sf(f);status(free?'Pin dropped. Delivery to you is free.':'Pin dropped. Delivery to you is PKR 200.')})}
+/* the location button writes a map link into the box: move it into the pin, keep the box readable */
+addr.addEventListener('input',()=>{const p=pinFromAddr();if(!p)return;addr.value=addr.value.replace(/\s*·?\s*Pinned location: \S+/,'').trim();if(!window.bbPin||window.bbPin[0]!==+p[0].toFixed(5)||window.bbPin[1]!==+p[1].toFixed(5))setPin(p,'loc')});
+addr.placeholder='House number, street and area';
 mb.addEventListener('click',async()=>{mw.hidden=!mw.hidden;mb.textContent=mw.hidden?'Pin on map':'Hide map';if(mw.hidden)return;
   try{await loadL()}catch(e){$('cMapN').textContent='The map could not load. Type your address, or use your current location.';return}
-  const start=window.bbPin||pinFromAddr();
+  const start=window.bbPin||null;
   if(!map){map=L.map('cMap',{scrollWheelZoom:false}).setView(start||[24.8607,67.0011],start?16:12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-    const put=ll=>{if(!mk){mk=L.marker(ll,{draggable:true}).addTo(map);mk.on('dragend',()=>{const p=mk.getLatLng();setPin([p.lat,p.lng])})}else mk.setLatLng(ll)};
-    if(start)put(start);map.on('click',e=>{put(e.latlng);setPin([e.latlng.lat,e.latlng.lng])});
+    if(start)putMk(start);map.on('click',e=>{putMk([e.latlng.lat,e.latlng.lng]);setPin([e.latlng.lat,e.latlng.lng],'map')});
     if(!start&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{if(!mk)map.setView([p.coords.latitude,p.coords.longitude],16)},()=>{},{timeout:6000,maximumAge:60000})}
   setTimeout(()=>map.invalidateSize(),60)});
 /* ---------- payment ---------- */
@@ -6435,10 +6442,10 @@ function read(){const wa=$('waBtn');let msg='';try{msg=decodeURIComponent((wa.hr
   const tl=L.find(l=>/^Total after prize:/.test(l))||L.find(l=>/^Total:/.test(l))||'';
   const code=((L.find(l=>/^Discount code:/.test(l))||'').split(':')[1]||'').trim()||(((L.find(l=>/^Game prize:/.test(l))||'').match(/code ([A-Z0-9-]+)/)||[])[1]||'');
   const items=L.filter(l=>/^- /.test(l)).map(l=>l.slice(2).replace(/\s*\(PKR[^)]*\)/,'')).join(', ')+(window.bbPack?` · ${window.bbPack}`:'');
-  const f=ful(),pin=pinFromAddr()||window.bbPin||null;
-  return {ck:CK,qty,total:num(tl),fee:f==='Delivery'?(+window.DELIV_FEE||0):0,name:name.value.trim(),phone:phone.value.trim(),ful:f,address:f==='Delivery'?addr.value.replace(/\s*·?\s*Pinned location: \S+/,'').trim()+(pin?'':''):'',pin:f==='Delivery'?pin:null,pay:PAY,proof:PAY==='Online'?PROOF:'',items,needBy:dTxt(($('cDay')||{}).value),note:(($('cNote')||{}).value||'').trim(),code,message:msg}}
+  const f=ful(),pin=window.bbPin||null;
+  return {ck:CK,qty,total:num(tl),fee:f==='Delivery'?(+window.DELIV_FEE||0):0,name:name.value.trim(),phone:phone.value.trim(),ful:f,address:f==='Delivery'?addr.value.trim():'',pin:f==='Delivery'?pin:null,pay:PAY,proof:PAY==='Online'?PROOF:'',items,needBy:dTxt(($('cDay')||{}).value),note:(($('cNote')||{}).value||'').trim(),code,message:msg}}
 function check(o){if(!o.qty)return 'Add at least one brownie first.';if(!o.name)return 'Add your name.';if(o.phone.replace(/\D/g,'').length<10)return 'Add your WhatsApp number so we can confirm your order.';if(!o.needBy)return 'Pick the day you need your brownies.';if(o.ful==='Delivery'&&!o.address&&!o.pin)return 'Add your address or drop a pin on the map.';if(o.pay==='Online'&&!o.proof)return 'Upload your payment screenshot, or choose cash.';return ''}
-const remember=o=>{try{const l=JSON.parse(localStorage.getItem('bb-last')||'{}')||{};Object.assign(l,{name:o.name,phone:o.phone,addr:o.ful==='Delivery'?addr.value:l.addr,pin:o.pin||l.pin});localStorage.setItem('bb-last',JSON.stringify(l))}catch(e){}};
+const remember=o=>{try{const l=JSON.parse(localStorage.getItem('bb-last')||'{}')||{};Object.assign(l,{name:o.name,phone:o.phone,addr:o.ful==='Delivery'?addr.value:l.addr});localStorage.setItem('bb-last',JSON.stringify(l))}catch(e){}};
 pb.addEventListener('click',async()=>{const o=read(),bad=check(o);msgEl.textContent=bad;if(bad){const f=bad.includes('name')?name:bad.includes('WhatsApp')?phone:bad.includes('address')?addr:null;if(f)f.focus();return}
   pb.setAttribute('aria-busy','true');pb.textContent='Placing your order…';
   try{const j=await post({action:'place',order:o});if(j.error){const er=new Error(j.message||'Your order didn\u2019t go through. Please try again.');er.bb=1;throw er}remember(o);try{(document.querySelector('[data-cpay]')&&0)}catch(e){}
