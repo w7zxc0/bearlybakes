@@ -3651,7 +3651,7 @@ $('fDel').addEventListener('submit',e=>{e.preventDefault();$('dlgDel').close();i
 
 /* ---------- Bearly Made It: the discount game ---------- */
 const TIERS=[{pct:5,m:2000,label:'5% off',name:'Crumb Gate',hard:'Hard',rank:1},{pct:10,m:3200,label:'10% off',name:'Golden Whisk',hard:'Very, very hard',rank:2},{pct:15,m:4200,label:'15% off',name:'The Legendary Oven',hard:'Almost impossible',rank:3}];
-const BMI_SALT='bb-bmi-2026-paws',BMI_EPOCH=Date.UTC(2026,0,1),BMI_DAYS=30;
+const BMI_SALT='bb-bmi-r29-fresh',BMI_EPOCH=Date.UTC(2026,0,1),BMI_DAYS=30;
 const fnorm=n=>(String(n||'').trim().split(/\s+/)[0]||'').toLowerCase().replace(/[^a-z]/g,'');
 const bmiDay=()=>Math.floor((Date.now()-BMI_EPOCH)/864e5);
 const b32=(n,l)=>{let s='';for(let i=0;i<l;i++){s=CODE_ALPH[n%32]+s;n=Math.floor(n/32)}return s};
@@ -3771,7 +3771,7 @@ const mix=(a,b,t)=>{const A=hexRgb(a),B=hexRgb(b);return `rgb(${A.map((v,i)=>Mat
 function zCol(m,i){const z=BMI.zoneAt(m),Z=BMI.ZONES,n=Z[z+1];if(!n)return ZC[z][i];const t=Math.max(0,Math.min(1,(m-(n.m-80))/80));return t>0?mix(ZC[z][i],ZC[z+1][i],t):ZC[z][i]}
 const hsh=n=>{n=Math.imul(n^0x9e3779b9,0x85ebca6b);n^=n>>>13;n=Math.imul(n,0xc2b2ae35);return ((n^n>>>16)>>>0)/4294967296};
 let G={R:null,run:false,over:false,paused:false,t:0,real:0,simT:0,best:0,parts:[],pops:[],shake:0,banner:0,bannerTxt:'',bannerSub:'',zone:0,won:null,pendTier:0,deathT:0,keys:{j:false,d:false},gatesHit:{},stars:[]};
-try{G.best=+localStorage.getItem('bb-bmi-best')||0}catch(e){}
+try{['bb-reward','bb-bmi-best'].forEach(k=>localStorage.removeItem(k));G.best=+localStorage.getItem('bb-bmi-best-r29')||0}catch(e){}
 for(let i=0;i<40;i++)G.stars.push([hsh(i*7)*GW,hsh(i*13)*GH*.55,hsh(i*29)]);
 function gResize(){const r=gc.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=Math.max(280,Math.round(r.width));gc.width=Math.round(w*dpr);gc.height=Math.round(w*GH/GW*dpr);gDraw()}
 function nextTier(m){return TIERS.find(t=>m<t.m)||null}
@@ -3804,7 +3804,7 @@ function winTier(t){if(!fair())return;sfx('gate');G.shake=.2;for(let i=0;i<60;i+
   G.banner=2.6;G.bannerTxt=`${t.label.toUpperCase()} WON!`;G.bannerSub=t.pct<15?`Keep going for ${TIERS[t.rank].label}`:'You beat the Legendary Oven. Legend.';
   G.won=t;const name=$('gName').value.trim();if(fnorm(name))grantReward(t,name);else G.pendTier=t.pct}
 function endRun(){const R=G.R;G.over=true;G.run=false;$('gPlay').textContent='Play again';
-  const m=Math.floor(R.m);G.newBest=m>G.best;if(G.newBest){G.best=m;try{localStorage.setItem('bb-bmi-best',m)}catch(e){}}
+  const m=Math.floor(R.m);G.newBest=m>G.best;if(G.newBest){G.best=m;try{localStorage.setItem('bb-bmi-best-r29',m)}catch(e){}}
   $('gScore').textContent=`${k(m)} m`;$('gBest').textContent=`${k(G.best)} m`;sideUpd();gDraw()}
 /* ---- drawing ---- */
 function gRR(x,y,w,h,r){gx.beginPath();gx.moveTo(x+r,y);gx.arcTo(x+w,y,x+w,y+h,r);gx.arcTo(x+w,y+h,x,y+h,r);gx.arcTo(x,y+h,x,y,r);gx.arcTo(x,y,x+w,y,r);gx.closePath()}
@@ -3902,10 +3902,10 @@ function gDraw(){const dpr=gc.width/GW;gx.setTransform(dpr,0,0,dpr,0,0);const R=
 const GAME_ON=true;
 const REWARDS_ON=GAME_ON;
 document.querySelectorAll('[data-game]').forEach(e=>{e.hidden=!GAME_ON;e.style.display=GAME_ON?'':'none'});
-function rewardSaved(){try{const r=JSON.parse(localStorage.getItem('bb-reward')||'null');if(!r||!r.pct)return null;const p=bmiOk(r.code,r.name);if(p){if(!bmiLive(p))return null;r.until=dTxt(p.until);return r}
-  return /^BB1[05]-[A-Z0-9]{5}$/.test(r.code||'')?r:null}catch(e){return null}}
+function rewardSaved(){try{const r=JSON.parse(localStorage.getItem('bb-reward-r29')||'null');if(!r||!r.pct)return null;const p=bmiOk(r.code,r.name);if(p){if(!bmiLive(p))return null;r.until=dTxt(p.until);return r}
+  return null}catch(e){return null}}
 function grantReward(t,name){if(!REWARDS_ON)return;const cur=rewardSaved();
-  if(!cur||cur.sent||(cur.rank||0)<t.rank||fnorm(cur.name)!==fnorm(name)){const code=bmiMake(t.pct,name);try{localStorage.setItem('bb-reward',JSON.stringify({label:t.label,pct:t.pct,code,rank:t.rank,name:name.trim(),m:Math.floor(G.R?G.R.m:0)}))}catch(e){}}
+  if(!cur||cur.sent||(cur.rank||0)<t.rank||fnorm(cur.name)!==fnorm(name)){const code=bmiMake(t.pct,name);try{localStorage.setItem('bb-reward-r29',JSON.stringify({label:t.label,pct:t.pct,code,rank:t.rank,name:name.trim(),m:Math.floor(G.R?G.R.m:0)}))}catch(e){}}
   G.pendTier=0;showReward();if(typeof cUpd==='function')cUpd()}
 function showReward(){const r=rewardSaved(),el=$('gReward');if(!REWARDS_ON||!r){el.hidden=true;sideUpd();return}el.hidden=false;
   el.innerHTML=`<b>You won ${esc(r.label)}</b><span class="bmiCode"><code>${esc(r.code)}</code><button type="button" class="btn alt sm" id="gCopy">Copy</button></span><small>${r.sent?`Sent with your order on ${esc(r.sent)}. Win again for a new one.`:`It's already added to your order below. For ${esc(r.name||'you')} only, one order, works until ${esc(r.until||'')}.`}</small>`;
@@ -3957,7 +3957,7 @@ $('igBtn').addEventListener('click',e=>{if($('igBtn').getAttribute('aria-disable
   if(last&&last.q){if(last.name&&!$('cName').value)$('cName').value=last.name;if(last.phone&&!$('cPhone').value)$('cPhone').value=last.phone;
     const parts=Object.keys(CN).filter(k=>last.q[k]>0).map(k=>`${CN[k]} × ${last.q[k]}`);
     if(parts.length){const b=$('cAgain');b.hidden=false;b.textContent=`Same as last time: ${parts.join(', ')}`;b.addEventListener('click',()=>{Object.keys(CQ).forEach(k=>CQ[k]=Math.max(0,Math.min(50,+last.q[k]||0)));cUpd();b.hidden=true;$('welcomeB').hidden=true});const w=$('welcomeB'),fn=(last.name||'').trim().split(/\s+/)[0];w.hidden=false;w.innerHTML=`<span class="wbT">${fn?`Welcome back, ${esc(fn)}`:'Welcome back'}</span><span class="wbS">Order the same again: ${esc(parts.join(', '))}</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;w.addEventListener('click',()=>{b.click();document.getElementById('sOrder').scrollIntoView({behavior:'smooth',block:'start'})})}}
-  const remember=()=>{if(!Object.values(CQ).some(Boolean))return;try{const rw=REWARDS_ON&&rewardSaved();if(rw&&$('cReward').checked){const r=JSON.parse(localStorage.getItem('bb-reward'));r.sent=short(fromISO(todayISO()));localStorage.setItem('bb-reward',JSON.stringify(r))}}catch(e){}try{localStorage.setItem('bb-last',JSON.stringify({name:$('cName').value.trim(),phone:$('cPhone').value.trim(),q:{...CQ}}))}catch(e){}};
+  const remember=()=>{if(!Object.values(CQ).some(Boolean))return;try{const rw=REWARDS_ON&&rewardSaved();if(rw&&$('cReward').checked){const r=JSON.parse(localStorage.getItem('bb-reward-r29'));r.sent=short(fromISO(todayISO()));localStorage.setItem('bb-reward-r29',JSON.stringify(r))}}catch(e){}try{localStorage.setItem('bb-last',JSON.stringify({name:$('cName').value.trim(),phone:$('cPhone').value.trim(),q:{...CQ}}))}catch(e){}};
   ['waBtn','igBtn'].forEach(id=>$(id).addEventListener('click',remember))}
 cUpd();
 addEventListener('scroll',()=>{const b=document.body,y=scrollY;b.classList.toggle('scrolled',y>12);if(y>140)b.classList.add('deep');else if(y<40)b.classList.remove('deep')},{passive:true});
@@ -4504,13 +4504,13 @@ function rcLine(){return `<div class="rcL"><input class="fld rcI" list="rcItems"
   <div class="rcF"><button type="button" class="btn sm alt" id="rcAdd">Add another item</button><span id="rcSum"></span><button type="button" class="btn" id="rcSave">Save receipt</button><small class="rcK">Press Enter to move to the next box, and Ctrl + Enter to save.</small></div>
   <datalist id="rcItems"></datalist><datalist id="rcUnits">${RC_UNITS.map(u=>`<option value="${u}">`).join('')}</datalist></div>`);
   rcReset()})();
-function rcReset(){const L=$('rcLines');if(!L)return;L.innerHTML=rcLine()+rcLine();$('rcD').value=todayISO();$('rcV').value=rcVia();if($('rcFd'))window.bbFunders&&window.bbFunders($('rcFd'),S);rcSum()}
+function rcReset(){const L=$('rcLines');if(!L)return;L.innerHTML=rcLine();$('rcD').value=todayISO();$('rcV').value=rcVia();if($('rcFd'))window.bbFunders&&window.bbFunders($('rcFd'),S);rcSum()}
 function rcItems(){const dl=$('rcItems');if(!dl)return;const names=[...new Set((S.sp||[]).map(x=>String(x.v[1]||'').trim()).filter(Boolean))].sort();const h=names.map(n=>`<option value="${esc(n)}">`).join('');if(dl.dataset.h!==h){dl.innerHTML=h;dl.dataset.h=h}}
 function rcRows(){return [...document.querySelectorAll('#rcLines .rcL')].map(l=>({l,item:l.querySelector('.rcI').value.trim(),q:+l.querySelector('.rcQ').value||0,u:l.querySelector('.rcU').value.trim(),t:+l.querySelector('.rcT').value||0,c:l.querySelector('.rcC').value}))}
 function rcSum(){const R=rcRows().filter(r=>r.item&&r.t>0),s=$('rcSum');if(s)s.textContent=R.length?`${R.length} ${R.length===1?'item':'items'} · ${pkr(R.reduce((a,r)=>a+r.t,0))}`:''}
 document.addEventListener('input',e=>{const l=e.target.closest&&e.target.closest('#rcLines .rcL');if(!l)return;
   if(e.target.classList.contains('rcI')){const g=rcGuess(e.target.value);l.querySelector('.rcC').value=g.cat;const u=l.querySelector('.rcU');if(g.unit&&!u.value)u.value=g.unit;l.querySelector('.rcH').textContent=g.rate?`Last time ${pkr(g.rate)} per ${g.unit||'unit'}`:'';
-    const all=document.querySelectorAll('#rcLines .rcL');if(l===all[all.length-1]&&e.target.value.trim())$('rcLines').insertAdjacentHTML('beforeend',rcLine())}
+    const all=document.querySelectorAll('#rcLines .rcL');if(false)$('rcLines').insertAdjacentHTML('beforeend',rcLine())}
   const q=+l.querySelector('.rcQ').value||0,t=+l.querySelector('.rcT').value||0,h=l.querySelector('.rcH');if(q>0&&t>0)h.textContent=`${pkr(Math.round(t/q*100)/100)} each`;rcSum()});
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
   if(t.closest('.rcX')){const L=$('rcLines');t.closest('.rcL').remove();if(!L.children.length)L.innerHTML=rcLine();rcSum();return}
@@ -5783,7 +5783,7 @@ html[data-skin=berry]:root body:not(.admin) #nxBox{background:url(crust-n.png) 0
 
 body.admin #moneyTiles>.tPb{display:none!important}
 body.admin #hub .hubC[data-hub=costing]{display:none!important}
-@media(min-width:701px){body.admin #moneyTiles{grid-template-columns:1fr!important;grid-auto-rows:1fr!important}}
+@media(min-width:701px){body.admin #moneyTiles{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:1fr!important;align-items:stretch!important}body.admin #moneyTiles>.tile:not(.tPb){display:flex!important;flex-direction:column!important;justify-content:center!important}}
 @media(min-width:701px){body.admin #hub{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 
 /* Dec 29 final polish */
@@ -5807,6 +5807,48 @@ html body:not(.admin) #shop>#sWorld .lead{display:none!important}
 
 /* Dec 29: fun stats back; on phones they sit in one swipeable row */
 @media(max-width:700px){html body.admin.admin #overview #hSince .hsB{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;overflow-x:auto;scrollbar-width:none;margin-top:10px}body.admin #overview .hSince .hsB::-webkit-scrollbar{display:none}html body.admin.admin #overview #hSince .hsB>span{flex:none!important;padding:6px 10px!important;font-size:12px!important;white-space:nowrap}body.admin #overview .hSince .hsB>span b{font-size:15px!important}html body.admin.admin #overview #hSince{display:block!important}html body.admin.admin #overview #hSince .hsA{display:none!important}html body.admin.admin #overview>.hello{grid-template-columns:auto 1fr!important}body.admin #moneyTiles>.tile:nth-child(4):not(.tPb){grid-column:span 2}}
+</style>
+<style id="bbRevamp">
+/* Dec 29: Home and bear card redesign */
+@media(min-width:901px){
+html body:not(.admin) #nxHome{max-width:1240px;margin-left:auto!important;margin-right:auto!important}
+html body:not(.admin) #nxHome .nxHero{padding:56px 64px!important;min-height:460px;gap:40px!important;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)!important;align-items:center!important;border-radius:32px!important}
+html body:not(.admin) #nxHome .nxHero h1{font-size:68px!important;line-height:1!important;margin:0 0 26px!important;letter-spacing:-.015em}
+html body:not(.admin) #nxHome .nxHero .nxBtn{min-height:56px!important;padding:0 32px!important;font-size:17px!important;border-radius:999px!important;box-shadow:0 14px 28px -14px rgba(132,0,0,.55)!important}
+html body:not(.admin) #nxHome .nxHero .nxPhoto{width:400px!important;height:400px!important;justify-self:center}
+html body:not(.admin) #nxShop{grid-template-columns:minmax(0,1fr) 380px!important;gap:32px!important;margin-top:44px!important;align-items:start!important}
+html body:not(.admin) #nxShop .nxMain h2{font-size:32px!important;margin:0 0 16px!important;letter-spacing:-.01em}
+html body:not(.admin) #nxDet{margin-top:40px!important}
+html body:not(.admin) .nxPick{padding:18px!important;gap:32px!important;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)!important;border-radius:28px!important}
+html body:not(.admin) .nxPick .nxPic{border-radius:20px!important}
+html body:not(.admin) .nxPick .nxQty .nxN{font-size:56px!important}
+html body:not(.admin) .nxPick .nxQty .nxP{font-size:28px!important}
+html body:not(.admin) #nxForm{padding:24px!important;border-radius:28px!important}
+html body:not(.admin) #nxForm .fld,html body:not(.admin) #nxForm input.fld{min-height:52px!important;border-radius:14px!important;font-size:15.5px!important}
+html body:not(.admin) #nxForm .dchips button,html body:not(.admin) #nxForm .fulSeg button{min-height:52px!important;border-radius:14px!important;font-size:15px!important}
+html body:not(.admin) #nxBox{position:sticky!important;top:96px!important;padding:28px!important;border-radius:28px!important;min-height:300px}
+html body:not(.admin) #nxBox h2,html body:not(.admin) #nxBox h3{font-size:28px!important}
+}
+@media(max-width:900px){
+html body:not(.admin) #nxHome .nxHero{padding:26px 20px 24px!important;border-radius:28px!important}
+html body:not(.admin) #nxHome .nxHero .nxPhoto{width:240px!important;height:240px!important;margin:0 auto 6px!important}
+html body:not(.admin) #nxHome .nxHero .nxBtn{min-height:54px!important;width:100%!important;font-size:16.5px!important}
+html body:not(.admin) #nxShop .nxMain h2{font-size:26px!important}
+html body:not(.admin) #nxForm .fld,html body:not(.admin) #nxForm .dchips button,html body:not(.admin) #nxForm .fulSeg button{min-height:50px!important;border-radius:14px!important}
+}
+/* bear card: big card in the middle, name and buttons in one neat row under it */
+html body:not(.admin) #sCard .bcG{grid-template-columns:1fr!important;justify-items:center!important;gap:24px!important;padding:32px 28px!important}
+html body:not(.admin) #sCard .bcR{order:-1;width:100%;max-width:660px;display:flex;justify-content:center}
+html body:not(.admin) #sCard .bcR canvas{width:100%!important;height:auto!important;max-width:660px;filter:drop-shadow(0 26px 34px rgba(90,0,18,.35));transform:rotate(-1.5deg);transition:transform .35s ease}
+html body:not(.admin) #sCard .bcR canvas:hover{transform:rotate(0) scale(1.01)}
+html body:not(.admin) #sCard .bcL{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;width:100%;max-width:660px}
+html body:not(.admin) #sCard .bcL .lead,html body:not(.admin) #sCard .bcL .bcHint{display:none!important}
+html body:not(.admin) #sCard .bcL label{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html body:not(.admin) #sCard .bcL .bcBtns{display:contents!important}
+html body:not(.admin) #sCard .bcL .fld,html body:not(.admin) #sCard .bcL .btn{min-height:52px!important;margin:0!important;border-radius:14px!important}
+html body:not(.admin) #sCard .bcL .btn{padding:0 22px!important;white-space:nowrap}
+@media(max-width:600px){html body:not(.admin) #sCard .bcG{padding:20px 14px!important}html body:not(.admin) #sCard .bcL{grid-template-columns:1fr 1fr}html body:not(.admin) #sCard .bcL .fld{grid-column:1/-1}html body:not(.admin) #sCard .bcR canvas{transform:none}}
+
 </style>
 </body>
 </html>
