@@ -6,14 +6,14 @@ The Bearly Bakes shop and owner dashboard, served free by GitHub Pages at **bear
 
 - **This repository** holds only code, pictures and fonts. No customers, orders, money or addresses live here.
 - **The Bearly Bakes Google Sheet** is the single source of truth. Everything the owner side shows is read from it, and every change made on the site is written straight back to it.
-- **The Apps Script** (`apps-script/Code.gs`) sits on that sheet and is the only door to it. It runs as the sheet's owner, checks the owner password, writes customer orders to a **Website Orders** tab, and works out the 2 km free-delivery check without putting the pick-up location in public code.
+- **The Apps Script** (`apps-script/Website.gs`) sits on that sheet and is the only door to it. It runs as the sheet's owner, checks the owner password, writes customer orders to a **Website Orders** tab, and works out the 2 km free-delivery check without putting the pick-up location in public code.
 - **`config.js`** holds the Apps Script link. Change that one line and every page uses it.
 
 Edit any file here (on github.com or by pushing) and the live site updates within a minute or two.
 
 ## One-time setup
 
-1. **Apps Script:** open the Bearly Bakes sheet, then Extensions > Apps Script. Replace the code with `apps-script/Code.gs`. Under Services (+), add **Google Sheets API**.
+1. **Apps Script:** open the Bearly Bakes sheet, then Extensions > Apps Script. Add a script file named `Website` with the code from `apps-script/Website.gs` (keep the existing `Code.gs`, which records payments when you edit the sheet). Under Services (+), add **Google Sheets API**.
 2. **Script properties** (Project Settings > Script properties):
    - `OWNER_KEY`: the owner password for the admin side.
    - `HOME`: the pick-up point as `lat,lng`.
@@ -30,7 +30,7 @@ Edit any file here (on github.com or by pushing) and the live site updates withi
 - **Owner side:** tap the small lock, type the owner password. It stays signed in on that device until the password changes.
 - **Customer orders:** still arrive on WhatsApp or Instagram as before, and every one sent is also logged in the sheet's **Website Orders** tab with a tick box for when it's in the tracker.
 - **Changing the password:** change `OWNER_KEY` in Script properties. Every device is signed out.
-- **Code changes:** after editing `Code.gs`, use Deploy > Manage deployments > edit > New version, so the same link keeps working.
+- **Code changes:** after editing `Website.gs`, use Deploy > Manage deployments > edit > New version, so the same link keeps working.
 
 ## What only works in the Claude copy
 
