@@ -194,6 +194,11 @@ async function track(id, phone) {
   if (tb.n > 40 && Date.now() - tb.t < 10 * 60e3) fail('rate_limited', 'Please try again in a few minutes');
   const r = await db.one(`SELECT order_id, phone, status, payment, delivery_date, fulfilment, brownies, amount_due, pay_choice FROM orders WHERE order_id = $1`, [id]);
   const o = r[0];
+  if (!o) {
+    const t = await db.one(`SELECT data FROM trash WHERE what LIKE $1 ORDER BY rid DESC LIMIT 5`, [`Order ${id} ·%`]);
+    for (const x of t) { let d; try { d = JSON.parse(x.data || '{}'); } catch (e) { continue; }
+      if (d && d.cancel && Array.isArray(d.v) && d.v[0] === id && digits(d.v[9]) === digits(phone)) return { ok: true, id, cancelled: true, status: 'Cancelled', reason: String(d.cancel.reason || '').slice(0, 300) }; }
+  }
   if (!o || digits(o.phone) !== digits(phone)) { await DB.setting('track_bad', JSON.stringify({ n: (Date.now() - tb.t < 10 * 60e3 ? tb.n : 0) + 1, t: Date.now() })); fail('not_found', 'We could not find that order. Check the number and the WhatsApp number you used.'); }
   return { ok: true, id: o.order_id, status: o.status, paid: o.payment === 'Paid' || o.payment === 'Free', date: o.delivery_date, ful: o.fulfilment, qty: o.brownies, total: o.amount_due, pay: o.pay_choice };
 }
