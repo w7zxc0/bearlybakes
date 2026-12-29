@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798555497';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798555497"></script><script src="api.js?v=1798555497"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798556641';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798556641"></script><script src="api.js?v=1798556641"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
@@ -3132,8 +3132,19 @@ function sgFacts(){const t0=new Date();t0.setHours(0,0,0,0);const op=S.o.filter(
     customers:Object.values(cs).map(c=>({id:c.id,name:c.name,orders:c.orders,spent:c.spent,days_since_last_order:c.last?Math.round((t0-c.last)/864e5):null})),
     menu:S.menu.map(m=>({brownies:m.qty,cost:Math.round(m.cost),price:m.price})),pantry:S.mats.map(m=>({item:m.name,pack_price:m.price,batches_per_pack:m.batches})),
     last_ledger:S.l.slice(-8).map(x=>({date:x.date,what:x.part,account:x.acc,in:x.hasDr?x.dr:0,out:x.hasCr?x.cr:0}))}}
+/* Dec 29: on the live site (no Claude), suggestions are worked out from the orders and customers */
+async function sgLocal(){let ns=null;try{ns=window.claude?await window.claude.use('sample'):null}catch(e){}if(ns)return false;
+  const L=[],op=(S.o||[]).filter(o=>o.status!=='Delivered'&&!/cancel/i.test(o.status||'')),pl=n=>n===1?'':'s';
+  const pend=op.filter(o=>o.status==='Pending');if(pend.length)L.push({title:`Confirm ${pend.length} new order${pl(pend.length)}`,why:`${pend.map(o=>o.name).slice(0,3).join(', ')} ${pend.length===1?'is':'are'} waiting to hear back from you.`,oid:pend.length===1?pend[0].id:'',page:'orders'});
+  const td=op.filter(o=>daysTo(o.del)!=null&&daysTo(o.del)<=0),tm=op.filter(o=>daysTo(o.del)===1),q=a=>a.reduce((s,o)=>s+num(o.qty),0);
+  if(td.length)L.push({title:`Deliver ${td.length} order${pl(td.length)} today`,why:`${q(td)} brownies for ${td.map(o=>o.name).slice(0,3).join(', ')}.`,oid:td.length===1?td[0].id:'',page:'orders'});
+  if(tm.length)L.push({title:`Bake ${q(tm)} brownies for tomorrow`,why:`${tm.length} order${pl(tm.length)}: ${tm.map(o=>o.name).slice(0,3).join(', ')}.`,page:'orders'});
+  const ow=(S.o||[]).filter(o=>o.status==='Delivered'&&o.bal>0).sort((a,b)=>b.bal-a.bal);if(ow.length)L.push({title:`Collect ${pkr(ow[0].bal)} from ${ow[0].name}`,why:`Delivered and not paid yet.${ow.length>1?` ${ow.length-1} more ${ow.length===2?'order':'orders'} still to pay.`:''}`,oid:ow[0].id});
+  const t0=new Date();t0.setHours(0,0,0,0);const cs={};(S.o||[]).forEach(o=>{const k2=o.cid||o.name;if(!k2)return;const c=cs[k2]=cs[k2]||{cid:o.cid,name:o.name,n:0,last:null};c.n++;const d=parseD(o.date);if(d&&(!c.last||d>c.last))c.last=d});
+  const quiet=Object.values(cs).filter(c=>c.n===1&&c.last&&(t0-c.last)/864e5>=14).sort((a,b)=>a.last-b.last);if(quiet.length)L.push({title:`Bring ${quiet[0].name} back`,why:`One order, ${Math.round((t0-quiet[0].last)/864e5)} days ago. A short message could get a second box.`,cid:quiet[0].cid});
+  sgShow(L.slice(0,4),Date.now());if(!L.length)$('sgList').innerHTML='<div class="sgE">Nothing needs you right now.</div>';return true}
 const SG_GO={dashboard:'overview',orders:'orders',customers:'customers',finances:'ledger',accounts:'accounts',analytics:'analytics',costing:'costing'};
-async function sgRun(force){const box=$('sgList');if(sgBusy)return;
+async function sgRun(force){const box=$('sgList');if(sgBusy)return;if(await sgLocal())return;
   let cache=null;try{cache=JSON.parse(sessionStorage.getItem('bb-sg')||'null')}catch(e){}
   if(!force&&cache&&Date.now()-cache.at<30*6e4){sgShow(cache.list,cache.at);return}
   if(sgNS===undefined){try{sgNS=window.claude?await window.claude.use('sample'):null}catch(e){sgNS=null}}
@@ -3497,7 +3508,7 @@ function drawSpark(){
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   svg.innerHTML=`<line x1="${P}" x2="${W-P}" y1="${Y(0)}" y2="${Y(0)}" style="stroke:var(--line)" stroke-dasharray="4 4"/><path d="${d} L${X(last)},${Y(mn)} L${X(0)},${Y(mn)}Z" style="fill:var(--pink2)"/><path d="${d}" fill="none" style="stroke:var(--acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(last)}" cy="${Y(pts[last])}" r="5" style="fill:var(--acc)"/><text x="${P}" y="${H-6}" style="fill:var(--mute);font:13px var(--sans)">${esc(short(S.l[0].date))}</text><text x="${W-P}" y="${H-6}" text-anchor="end" style="fill:var(--mute);font:13px var(--sans)">${esc(short(S.l[last].date))}</text>`;
 }
-const spHov=e=>{const svg=$('spark'),L=S.l||[];if(!L.length)return;const r=svg.getBoundingClientRect(),W=r.width,H=r.height,P=28,n=L.length;const i=n===1?0:Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-P)/(W-P*2)*(n-1))));const pts=L.map(x=>x.dc==='Cr'?-x.bal:x.bal),mx=Math.max(...pts,0),mn=Math.min(...pts,0),rng=mx-mn||1;const x=P+(n===1?0:i/(n-1))*(W-P*2),y=10+(1-(pts[i]-mn)/rng)*(H-40);let g=svg.querySelector('#spHov');if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='spHov';svg.appendChild(g)}const lab=`${short(L[i].date)}  ${pkr(pts[i])}`,left=x>W/2;g.innerHTML=`<line x1="${x}" x2="${x}" y1="8" y2="${H-26}" style="stroke:var(--acc);opacity:.35" stroke-dasharray="3 3"/><circle cx="${x}" cy="${y}" r="5" style="fill:var(--card);stroke:var(--acc)" stroke-width="2.5"/><text x="${left?x-10:x+10}" y="18" text-anchor="${left?'end':'start'}" style="fill:var(--acc);font:600 14px var(--disp)">${esc(lab)}</text>`};
+const spHov=e=>{const svg=$('spark'),L=S.l||[];if(!L.length)return;const r=svg.getBoundingClientRect(),W=r.width,H=r.height,P=28,n=L.length;const i=n===1?0:Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-P)/(W-P*2)*(n-1))));const pts=L.map(x=>x.dc==='Cr'?-x.bal:x.bal),mx=Math.max(...pts,0),mn=Math.min(...pts,0),rng=mx-mn||1;const x=P+(n===1?0:i/(n-1))*(W-P*2),y=10+(1-(pts[i]-mn)/rng)*(H-40);let g=svg.querySelector('#spHov');if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='spHov';svg.appendChild(g)}const lab=`${short(L[i].date)}  ${pkr(pts[i])}`,left=x>W/2;g.innerHTML=`<line x1="${x}" x2="${x}" y1="8" y2="${H-26}" style="stroke:var(--acc);opacity:.35" stroke-dasharray="3 3"/><circle cx="${x}" cy="${y}" r="5" style="fill:var(--card);stroke:var(--acc)" stroke-width="2.5"/><text x="${left?x-10:x+10}" y="${y<46?y+28:y-14}" text-anchor="${left?'end':'start'}" style="fill:var(--acc);font:600 14px var(--disp);paint-order:stroke;stroke:var(--card);stroke-width:6px;stroke-linejoin:round">${esc(lab)}</text>`};
 $('spark').addEventListener('pointermove',spHov);$('spark').addEventListener('pointerdown',spHov);
 $('spark').addEventListener('pointerleave',()=>{const g=$('spHov');if(g)g.remove()});
 const ro=new ResizeObserver(()=>{drawSpark();gResize()});ro.observe($('spark'));ro.observe($('gc'));
@@ -4793,7 +4804,7 @@ function cxNotice(){const box=document.querySelector('#orders');if(!box)return;l
   if(!L.length){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='wbCxN';el.className='wbCxN';const h=box.querySelector('h2,.sh,.ph')||box.firstElementChild;h?h.after(el):box.prepend(el);
     el.addEventListener('click',e=>{const b=e.target.closest('[data-cxok]');if(!b)return;const t=(S.t||[]).find(x=>String(x.row)===b.dataset.cxok);if(!t)return;const d={...t.d,seen:true};t.d=d;b.closest('.wbCxR').remove();if(!el.querySelector('.wbCxR'))el.remove();put(`Trash!D${t.row}`,[[JSON.stringify(d)]]).catch(()=>{})})}
-  el.innerHTML=L.map(t=>{const v=t.d.v||[],nm=String(v[2]||'').trim().split(/\s+/)[0]||'A customer';return `<div class="wbCxR"><span><b>${esc(v[0]||'')}</b> was cancelled by ${esc(nm)}.${t.d.refund?` <em>Refund due: ${esc(pkr(num(v[4])))}</em>`:''}</span><button type="button" class="btn alt" data-cxok="${t.row}">OK</button></div>`}).join('')}
+  el.innerHTML=L.map(t=>{const v=t.d.v||[],nm=String(v[2]||'').trim().split(/\s+/)[0]||'A customer';return `<div class="wbCxR"><span><b>${esc(v[0]||'')}</b> was cancelled by ${esc(nm)}.${t.d.refund?` <em>Refund due: ${esc(pkr(num(v[4])))}</em>`:t.d.kept?` <em>No refund: it was cancelled on its delivery day</em>`:''}</span><button type="button" class="btn alt" data-cxok="${t.row}">OK</button></div>`}).join('')}
 function webDecor(){const W=S.o.filter(o=>o.src==='Website');cxNotice();
   document.querySelectorAll('#orders [data-id],#overview [data-id]').forEach(el=>{if(el.querySelector('.wbTags'))return;const o=ord(el.dataset.id);if(!o||o.src!=='Website')return;
     const chk=o.payc==='Online'&&o.pay!=='Paid';if(!o.isNew&&!chk)return;
@@ -6567,7 +6578,7 @@ const STEPS=[['Pending','Received'],['In process','Confirmed'],['Delivered','Del
 function trackHTML(j){if(j.cancelled)return j.by==='customer'?`<p style="margin:0 0 4px"><b>${esc(j.id)}</b></p><p class="ckCx"><b>You cancelled this order</b></p>`:`<p style="margin:0 0 4px"><b>${esc(j.id)}</b></p><p class="ckCx"><b>Cancelled by Bearly Bakes</b>${j.reason?`<br>${esc(j.reason)}`:''}</p><p style="margin:8px 0 0">Message us on WhatsApp if you have any questions.</p>`;const i=j.status==='Delivered'?2:j.status==='In process'?1:0,last=j.ful==='Pick-up'?'Picked up':j.ful==='Hand-over'?'Handed over':'Delivered';
   return `<p style="margin:0 0 4px"><b>${esc(j.id)}</b> · ${esc(j.qty)} brownies${j.date?` · for ${esc(j.date)}`:''}</p><ol class="ckSteps">${STEPS.map((s,k)=>`<li class="${k<=i?'on':''}"><i>${k<=i?'✓':k+1}</i>${k===2?last:s[1]}</li>`).join('')}<li class="${j.paid?'on':''}"><i>${j.paid?'✓':'•'}</i>${j.paid?'Paid':j.pay==='Online'?'Payment being checked':'Not paid yet'}</li></ol>${j.canCancel?`<div class="ckBtns" style="margin-top:10px"><button type="button" class="ckL" data-tcx>Cancel this order</button></div>`:i<2?`<p class="ckSm">It’s confirmed, so <a href="https://wa.me/923218230000?text=${encodeURIComponent('Hi Bearly Bakes! About my order '+j.id+':')}" target="_blank" rel="noopener">message us on WhatsApp</a> to change it.</p>`:''}`}
 function openTrack(id,ph){const m=modal(`<h3>Track your order</h3><div class="ckTrack"><div class="nxF2"><input class="fld" id="ckTI" placeholder="Order number, e.g. BOX-024" value="${esc(id||'')}"><input class="fld" id="ckTP" type="tel" inputmode="tel" placeholder="WhatsApp number" value="${esc(ph||'')}"></div><div class="ckBtns" style="margin-top:12px"><button type="button" class="ckP" id="ckTG">Check status</button></div><div id="ckTrackR" aria-live="polite"></div><div class="ckBtns" style="margin-top:6px"><button type="button" class="ckL" data-ckx>Close</button></div></div>`);
-  const go=async()=>{const r=m.querySelector('#ckTrackR');r.textContent='Checking…';try{const j=await post({action:'track',id:m.querySelector('#ckTI').value,phone:m.querySelector('#ckTP').value});r.innerHTML=j.error?`<p>${esc(j.message||'We could not find that order.')}</p>`:trackHTML(j);const cx=r.querySelector('[data-tcx]');if(cx)cx.addEventListener('click',async()=>{if(cx.dataset.sure!=='1'){cx.dataset.sure='1';cx.textContent='Tap again to cancel '+j.id;return}cx.textContent='Cancelling…';const mk=mineGet().find(x=>x.id===j.id);try{const k=await post(mk&&mk.ck?{action:'cancel',ck:mk.ck}:{action:'cancel',id:j.id,phone:m.querySelector('#ckTP').value});if(k.error){cx.textContent=k.message||'Couldn’t cancel. Message us on WhatsApp';return}r.innerHTML=trackHTML({id:j.id,cancelled:true,by:'customer'})+(k.refund?'<p class="ckSm">We’ll send your payment back and message you on WhatsApp.</p>':'');mineDraw()}catch(e){cx.textContent='Couldn’t cancel. Try again'}})}catch(e){r.innerHTML='<p>We could not check right now. Please try again.</p>'}};
+  const go=async()=>{const r=m.querySelector('#ckTrackR');r.textContent='Checking…';try{const j=await post({action:'track',id:m.querySelector('#ckTI').value,phone:m.querySelector('#ckTP').value});r.innerHTML=j.error?`<p>${esc(j.message||'We could not find that order.')}</p>`:trackHTML(j);const cx=r.querySelector('[data-tcx]');if(cx)cx.addEventListener('click',async()=>{if(cx.dataset.sure!=='1'){cx.dataset.sure='1';cx.textContent=j.keepPay?'Tap again to cancel. Today’s brownies are already baked, so the payment isn’t refunded':'Tap again to cancel '+j.id;return}cx.textContent='Cancelling…';const mk=mineGet().find(x=>x.id===j.id);try{const k=await post(mk&&mk.ck?{action:'cancel',ck:mk.ck}:{action:'cancel',id:j.id,phone:m.querySelector('#ckTP').value});if(k.error){cx.textContent=k.message||'Couldn’t cancel. Message us on WhatsApp';return}r.innerHTML=trackHTML({id:j.id,cancelled:true,by:'customer'})+(k.refund?'<p class="ckSm">We’ll send your payment back and message you on WhatsApp.</p>':k.kept?'<p class="ckSm">Your brownies were already baked for today, so the payment isn’t refunded.</p>':'');mineDraw()}catch(e){cx.textContent='Couldn’t cancel. Try again'}})}catch(e){r.innerHTML='<p>We could not check right now. Please try again.</p>'}};
   m.querySelector('#ckTG').addEventListener('click',go);if(id&&ph)go()}
 window.bbTrack=openTrack;
 /* ---------- your orders on this device ---------- */
@@ -6779,6 +6790,40 @@ html body:not(.admin) .ckTrackBtn{margin:0 0 16px!important;min-height:46px}
   txt('.nxBox h2','Your box','Your order');
   txt('.nxHero .proGhost','Meet the bear','Visit Bear World');
   const f=()=>{txt('.nxFCta b','Craving something fudgy?','Ready to order?');document.querySelectorAll('.hiCard .say').forEach(el=>{if(/^Still deciding\? Say hi!?$/.test(el.textContent.trim()))el.textContent='Still deciding? Message us.'});document.querySelectorAll('.hiCard .hiBear img').forEach(im=>{if(/mark\.png/.test(im.src)){im.src='single.webp';im.classList.add('hiPh')}})};f();setTimeout(f,400);setTimeout(f,1500);
+})();
+</script>
+<style id="bbTidy">
+/* Dec 29 tidy: one figure in one place, nothing over the content, nothing cut off */
+html body.admin #moneyTiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body.admin #overview #sgDash{grid-area:s;justify-self:end;align-self:center;width:auto!important;margin:0!important;padding:10px 18px!important;white-space:nowrap}
+html body.admin .f5Tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body.admin .f5Tiles>[data-fin=ln]{display:none!important}
+@media(max-width:700px){html body.admin .f5Tiles{grid-template-columns:1fr!important}}
+html body.admin .pbH .oldTog,html body.admin .oldTog{display:none!important}
+html body.admin :is(.ht,.an):has(>.wbTags){display:block!important}
+html body.admin :is(.ht,.an):has(>.wbTags)>b{display:inline!important}
+html body.admin .wbTags{display:inline-flex!important;margin:0 0 0 8px!important;vertical-align:2px}
+html body.admin :is(.ht,.an):has(>.wbTags)>small{display:block!important}
+html body.admin .tab:has(.wbTd) .tbd{display:none!important}
+html body.admin .bcards>.oc{margin-bottom:0!important}
+html body.admin .akHd{padding-right:0!important}
+html body.admin .akHd .akSave{position:static!important;margin-left:auto}
+html body.admin .akHd small{white-space:nowrap}
+@media(min-width:1280px) and (min-height:800px){html body.admin #bb2Layer{left:0!important;right:auto!important;width:250px!important;bottom:200px!important;height:190px!important}}
+@media(min-width:1280px) and (max-height:799px){html body.admin #bb2Layer{display:none!important}}
+.ckTrackHome{display:inline-block;margin-top:14px;background:transparent!important;box-shadow:none!important;border:0;padding:4px 2px;font:700 14px var(--sans);color:#840000;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+</style>
+<script id="bbTidyJs">
+(function(){
+/* Dashboard: this week's orders as one number, last week underneath */
+function wk(){document.querySelectorAll('#moneyTiles .tile').forEach(t=>{const b=t.querySelector('b'),s=t.querySelector('small');if(!b||!s||s.textContent.trim()!=='Orders this week')return;const m=b.textContent.match(/^(\d+)\s*\(last week (\d+)\)$/);if(!m)return;b.textContent=m[1];let i=t.querySelector('i');if(!i){i=document.createElement('i');t.appendChild(i)}i.textContent=m[2]+' last week'})}
+/* Orders: "1 brownie", not "1 brownies" */
+function one(){document.querySelectorAll('body.admin small,body.admin .sub').forEach(el=>{if(el.childElementCount===0&&/(^|\D)1 brownies\b/.test(el.textContent))el.textContent=el.textContent.replace(/(^|\D)1 brownies\b/g,'$11 brownie')})}
+/* Home: Track an order under the hero buttons */
+function trk(){if(document.getElementById('ckTrackHome'))return;const g=document.querySelector('.nxHero .proGhost');if(!g)return;const b=document.createElement('button');b.type='button';b.id='ckTrackHome';b.className='ckTrackHome';b.textContent='Track an order';b.addEventListener('click',()=>{let l={};try{l=JSON.parse(localStorage.getItem('bb-last')||'{}')||{}}catch(e){}if(window.bbTrack)window.bbTrack('',l.phone||'')});const row=g.parentElement;row.after(b)}
+function mm(){const m=document.querySelector('[data-mm=oldbooks]');if(m&&m.hidden)m.hidden=false}
+let q=0;try{mm()}catch(e){}const run=()=>{q=0;try{mm()}catch(e){}try{wk()}catch(e){}try{one()}catch(e){}try{trk()}catch(e){}};
+new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true});run();
 })();
 </script>
 </body>

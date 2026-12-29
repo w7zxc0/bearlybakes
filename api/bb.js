@@ -213,7 +213,7 @@ async function track(id, phone) {
   const db = await DB.runner();
   const bad = await db.one(`SELECT value FROM settings WHERE key = 'track_bad'`); const tb = JSON.parse((bad[0] || {}).value || '{"n":0,"t":0}');
   if (tb.n > 40 && Date.now() - tb.t < 10 * 60e3) fail('rate_limited', 'Please try again in a few minutes');
-  const r = await db.one(`SELECT order_id, phone, status, payment, delivery_date, fulfilment, brownies, amount_due, pay_choice FROM orders WHERE order_id = $1`, [id]);
+  const r = await db.one(`SELECT order_id, phone, status, payment, delivery_date, ordered_on, fulfilment, brownies, amount_due, pay_choice FROM orders WHERE order_id = $1`, [id]);
   const o = r[0];
   if (!o) {
     const t = await db.one(`SELECT data FROM trash WHERE what LIKE $1 ORDER BY rid DESC LIMIT 5`, [`Order ${id} ·%`]);
@@ -221,7 +221,7 @@ async function track(id, phone) {
       if (d && d.cancel && Array.isArray(d.v) && d.v[0] === id && digits(d.v[9]) === digits(phone)) return { ok: true, id, cancelled: true, by: d.cancel.by || 'owner', status: 'Cancelled', reason: d.cancel.by === 'customer' ? '' : String(d.cancel.reason || '').slice(0, 300) }; }
   }
   if (!o || digits(o.phone) !== digits(phone)) { await DB.setting('track_bad', JSON.stringify({ n: (Date.now() - tb.t < 10 * 60e3 ? tb.n : 0) + 1, t: Date.now() })); fail('not_found', 'We could not find that order. Check the number and the WhatsApp number you used.'); }
-  return { ok: true, id: o.order_id, status: o.status, paid: o.payment === 'Paid' || o.payment === 'Free', date: o.delivery_date, ful: o.fulfilment, qty: o.brownies, total: o.amount_due, pay: o.pay_choice, canCancel: o.status === 'Pending' };
+  return { ok: true, id: o.order_id, status: o.status, paid: o.payment === 'Paid' || o.payment === 'Free', date: o.delivery_date, ful: o.fulfilment, qty: o.brownies, total: o.amount_due, pay: o.pay_choice, canCancel: o.status === 'Pending', keepPay: (o.payment === 'Paid' || o.pay_choice === 'Online') && keepsPay(o) };
 }
 
 /* the customer can cancel their own order until it is confirmed; it goes to the trash, so the owner can restore it */
@@ -233,19 +233,22 @@ async function findMine(db, b) {
   const o = (await db.one(`SELECT * FROM orders WHERE order_id = $1`, [id]))[0];
   return o && digits(o.phone) === digits(b.phone) ? o : null;
 }
+/* a paid order cancelled on its delivery day keeps the payment (the brownies are already baked), unless it was placed that same day */
+const dayKey = v => { const t = B.pD(v); if (t == null) return ''; const d = new Date(t); return d.getUTCFullYear() + '-' + d.getUTCMonth() + '-' + d.getUTCDate(); };
+const keepsPay = o => { const today = dayKey(KHI_DAY()); return !!today && dayKey(o.delivery_date) === today && dayKey(o.ordered_on) !== today; };
 async function cancel(b) {
   const db = await DB.runner();
   const o = await findMine(db, typeof b === 'string' ? { ck: b } : b); if (!o) fail('not_found', 'We could not find that order');
   if (o.status !== 'Pending') fail('too_late', 'Your order is confirmed, so please message us on WhatsApp to change it');
-  const refund = o.payment === 'Paid' || o.pay_choice === 'Online';
+  const paid = o.payment === 'Paid' || o.pay_choice === 'Online', kept = paid && keepsPay(o), refund = paid && !kept;
   const d = { k: 'order', stamp: Date.now(), row: o.pos, v: [o.order_id, o.ordered_on, o.recipient, o.brownies, o.amount_due, o.status, o.delivery_date, o.payment, o.notes, o.phone, o.customer_id, o.fulfilment, o.delivery_fee, o.address, o.paid_on, o.paid_via],
-    x: [o.source, o.pin, o.pay_choice, o.proof, '', o.client_key], cancel: { reason: 'Cancelled by the customer', by: 'customer', at: new Date().toISOString() }, refund, seen: false, log: null };
+    x: [o.source, o.pin, o.pay_choice, o.proof, '', o.client_key], cancel: { reason: 'Cancelled by the customer', by: 'customer', at: new Date().toISOString() }, refund, kept, seen: false, log: null };
   const tp = (await db.one(`SELECT COALESCE(MAX(pos), 1) + 1 AS p FROM trash`))[0].p;
   await db.many([[`DELETE FROM orders WHERE rid = $1`, [o.rid]],
     [`INSERT INTO trash (pos, deleted_at, what, amount, data) VALUES ($1, $2, $3, $4, $5)`, [tp, khiNow(), `Order ${o.order_id} · ${o.recipient} · cancelled by the customer`, 'PKR ' + Number(o.amount_due || 0).toLocaleString('en-US'), JSON.stringify(d)]],
     [`UPDATE codes SET status = 'Unused', order_id = '', customer = '', discount_pkr = '', used_on = '', note = $2 WHERE order_id = $1 AND status = 'Used'`, [o.order_id, `Freed when ${o.order_id} was cancelled`]],
     DB.logChange('customer', 'orders', o.order_id, 'removed', '', 'Cancelled by the customer')]);
-  return { ok: true, id: o.order_id, refund };
+  return { ok: true, id: o.order_id, refund, kept };
 }
 /* the orders placed from this device, by the keys it kept */
 async function mine(cks) {
