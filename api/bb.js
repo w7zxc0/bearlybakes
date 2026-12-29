@@ -35,6 +35,10 @@ async function route(b) {
   if (b.action === 'fee') return fee(b.lat, b.lng);
   if (b.action === 'order') return order(b.order || {});
   if (b.action === 'log') return logAct(b.event, b.detail);
+  if (b.action === 'payinfo') return payInfo();
+  if (b.action === 'place') return place(b.order || {});
+  if (b.action === 'cancel') return cancel(b.ck);
+  if (b.action === 'track') return track(b.id, b.phone);
   if (b.action === 'call') { await checkKey(b.key); return { payload: await tool(b.tool, b.input || {}) }; }
   fail('unknown_action');
 }
@@ -89,6 +93,23 @@ async function tool(name, input) {
     await DB.save(DB.diff(before, D));
     return { replies: [] };
   }
+  if (name === 'ping') {
+    const db = await DB.runner(); const r = await db.one(`SELECT count(*)::int AS n, COALESCE(max(rid), 0)::int AS m, count(*) FILTER (WHERE web_new = 'New')::int AS w FROM orders`);
+    return r[0];
+  }
+  if (name === 'proof') {
+    const db = await DB.runner(); const r = await db.one(`SELECT mime, data FROM payment_proofs WHERE rid = $1`, [parseInt(input.id, 10) || 0]);
+    if (!r[0]) fail('not_found', 'No payment screenshot');
+    return { src: `data:${r[0].mime};base64,${r[0].data}` };
+  }
+  if (name === 'get_payinfo') return payInfo();
+  if (name === 'set_payinfo') {
+    const qr = String(input.qr || '');
+    if (qr && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(qr)) fail('bad_image', 'That QR picture could not be read');
+    if (qr.length > 900000) fail('too_big', 'That QR picture is too big');
+    await DB.setting('pay_title', clean(input.title, 120)); await DB.setting('pay_details', clean(input.details, 600)); await DB.setting('pay_qr', qr);
+    return payInfo();
+  }
   if (name === 'settings') {
     const { S } = await DB.loadAll(false);
     return { pickupAddr: S.pickup_addr || '', pickupMap: S.pickup_map || '' };
@@ -97,6 +118,95 @@ async function tool(name, input) {
 }
 
 /* ---------- public ---------- */
+async function payInfo() {
+  const db = await DB.runner(); const r = await db.one(`SELECT key, value FROM settings WHERE key IN ('pay_title', 'pay_details', 'pay_qr')`);
+  const o = {}; r.forEach(x => o[x.key] = x.value);
+  return { title: o.pay_title || '', details: o.pay_details || '', qr: o.pay_qr || '', on: !!(o.pay_details || o.pay_qr) };
+}
+
+const KHI_DAY = () => { const d = new Date(Date.now() + 5 * 3600e3); return `${d.getUTCDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const digits = v => String(v || '').replace(/\D/g, '').replace(/^92/, '0').slice(-10);
+
+/* a customer's order from the website, saved straight into the orders table */
+async function place(o) {
+  const db = await DB.runner();
+  const ck = clean(o.ck, 40); if (!/^[a-z0-9]{12,40}$/i.test(ck)) fail('bad_order', 'Please refresh the page and try again');
+  const dup = await db.one(`SELECT order_id FROM orders WHERE client_key LIKE $1`, [ck + '|%']);
+  if (dup[0]) return { ok: true, id: dup[0].order_id, again: true };
+  const since = new Date(Date.now() - 3600e3).toISOString();
+  const c = await db.one(`SELECT count(*)::int AS n FROM web_orders WHERE received LIKE '____-__-__T%' AND received >= $1`, [since]);
+  if (c[0].n > 40) fail('rate_limited', 'Too many orders right now. Please message us on WhatsApp.');
+  const qty = Math.round(Number(o.qty)), total = Math.round(Number(o.total)), fee = Math.round(Number(o.fee) || 0);
+  if (!(qty >= 1 && qty <= 60)) fail('bad_order', 'Please pick between 1 and 60 brownies');
+  if (!(total >= 0 && total <= 20000)) fail('bad_order', 'Please check your total');
+  const name = clean(o.name, 80), phone = clean(o.phone, 30);
+  if (!name) fail('bad_order', 'Please add your name');
+  if (digits(phone).length < 10) fail('bad_order', 'Please add your WhatsApp number');
+  const ful = o.ful === 'Pick-up' ? 'Pick-up' : 'Delivery';
+  const addr = clean(o.address, 300);
+  if (ful === 'Delivery' && !addr) fail('bad_order', 'Please add your delivery address');
+  let pin = '';
+  if (Array.isArray(o.pin) && o.pin.length === 2) { const la = Number(o.pin[0]), ln = Number(o.pin[1]); if (isFinite(la) && isFinite(ln) && Math.abs(la) <= 90 && Math.abs(ln) <= 180) pin = la.toFixed(5) + ',' + ln.toFixed(5); }
+  const pay = o.pay === 'Online' ? 'Online' : 'Cash';
+  let proof = null;
+  if (o.proof) {
+    const m = String(o.proof).match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+    if (!m) fail('bad_image', 'That payment screenshot could not be read');
+    if (m[2].length > 2400000) fail('too_big', 'That screenshot is too big');
+    proof = { mime: m[1], data: m[2] };
+  }
+  const items = clean(o.items, 300), note = clean(o.note, 300), code = clean(o.code, 30), msg = clean(o.message, 2000), need = clean(o.needBy, 40);
+  /* next order number and row, and the customer by WhatsApp number */
+  const { D } = await DB.loadAll(false);
+  const nums = [...(D.orders || []).map(x => x.order_id), ...(D.trash || []).map(x => x.what)].map(v => { const mm = String(v || '').match(/BOX-(\d+)/); return mm ? +mm[1] : 0; });
+  const id = 'BOX-' + String(Math.max(0, ...nums) + 1).padStart(3, '0');
+  const pos = Math.max(4, ...(D.orders || []).map(x => x.pos)) + 1;
+  let cu = (D.customers || []).find(x => digits(x.phone) && digits(x.phone) === digits(phone)), qs = [];
+  if (!cu) {
+    const cn = (D.customers || []).map(x => { const mm = String(x.customer_id || '').match(/CUB-(\d+)/); return mm ? +mm[1] : 0; });
+    cu = { customer_id: 'CUB-' + String(Math.max(0, ...cn) + 1).padStart(3, '0') };
+    const cpos = Math.max(3, ...(D.customers || []).map(x => x.pos)) + 1;
+    qs.push([`INSERT INTO customers (pos, customer_id, name, phone, notes) VALUES ($1, $2, $3, $4, 'Joined from the website')`, [cpos, cu.customer_id, name, phone]]);
+  }
+  const now = new Date().toISOString();
+  const notes = ['Website order', items, note ? 'Note: ' + note : '', code ? 'Code ' + code : ''].filter(Boolean).join(' · ');
+  if (proof) qs.push([`INSERT INTO payment_proofs (order_id, mime, data) VALUES ($1, $2, $3)`, [id, proof.mime, proof.data]]);
+  qs.push([`INSERT INTO orders (pos, order_id, ordered_on, recipient, brownies, amount_due, status, delivery_date, payment, notes, phone, customer_id, fulfilment, delivery_fee, address, paid_on, paid_via, source, pin, pay_choice, proof, web_new, client_key)
+    VALUES ($1, $2, $3, $4, $5, $6, 'Pending', $7, 'Unpaid', $8, $9, $10, $11, $12, $13, '', '', 'Website', $14, $15, ${proof ? `(SELECT max(rid)::text FROM payment_proofs WHERE order_id = '${id}')` : "''"}, 'New', $16)`,
+    [pos, id, KHI_DAY(), name, String(qty), String(total), need, notes, phone, cu.customer_id, ful, ful === 'Delivery' ? String(fee) : '', addr, pin, pay, ck + '|' + now]]);
+  qs.push([`INSERT INTO web_orders (pos, received, via, name, phone, fulfilment, address, needed_by, total, message, logged) VALUES ((SELECT COALESCE(MAX(pos), 1) + 1 FROM web_orders), $1, 'Website', $2, $3, $4, $5, $6, $7, $8, 'TRUE')`,
+    [now, name, phone, ful, addr, need, 'PKR ' + total.toLocaleString('en-US'), msg || notes]]);
+  await db.many(qs);
+  return { ok: true, id };
+}
+
+/* order tracking: only with the order number and the WhatsApp number it was placed with */
+async function track(id, phone) {
+  id = clean(id, 20).toUpperCase().replace(/\s/g, ''); if (/^\d+$/.test(id)) id = 'BOX-' + id.padStart(3, '0');
+  if (!/^BOX-\d{1,5}$/.test(id) || digits(phone).length < 10) fail('bad_request', 'Please add your order number and WhatsApp number');
+  const db = await DB.runner();
+  const bad = await db.one(`SELECT value FROM settings WHERE key = 'track_bad'`); const tb = JSON.parse((bad[0] || {}).value || '{"n":0,"t":0}');
+  if (tb.n > 40 && Date.now() - tb.t < 10 * 60e3) fail('rate_limited', 'Please try again in a few minutes');
+  const r = await db.one(`SELECT order_id, phone, status, payment, delivery_date, fulfilment, brownies, amount_due, pay_choice FROM orders WHERE order_id = $1`, [id]);
+  const o = r[0];
+  if (!o || digits(o.phone) !== digits(phone)) { await DB.setting('track_bad', JSON.stringify({ n: (Date.now() - tb.t < 10 * 60e3 ? tb.n : 0) + 1, t: Date.now() })); fail('not_found', 'We could not find that order. Check the number and the WhatsApp number you used.'); }
+  return { ok: true, id: o.order_id, status: o.status, paid: o.payment === 'Paid' || o.payment === 'Free', date: o.delivery_date, ful: o.fulfilment, qty: o.brownies, total: o.amount_due, pay: o.pay_choice };
+}
+
+/* the customer can take back their own order for 15 minutes, while it is still waiting */
+async function cancel(ck) {
+  ck = clean(ck, 40); if (!/^[a-z0-9]{12,40}$/i.test(ck)) fail('bad_request');
+  const db = await DB.runner();
+  const r = await db.one(`SELECT rid, order_id, customer_id, client_key, status, payment, proof FROM orders WHERE client_key LIKE $1`, [ck + '|%']);
+  const o = r[0]; if (!o) fail('not_found', 'Order not found');
+  const at = Date.parse(o.client_key.split('|')[1] || ''); if (!(Date.now() - at < 15 * 60e3) || o.status !== 'Pending' || o.payment !== 'Unpaid') fail('too_late', 'Please message us on WhatsApp to change this order');
+  const qs = [[`DELETE FROM orders WHERE rid = $1`, [o.rid]], [`DELETE FROM payment_proofs WHERE order_id = $1`, [o.order_id]],
+    [`DELETE FROM customers WHERE customer_id = $1 AND notes = 'Joined from the website' AND NOT EXISTS (SELECT 1 FROM orders WHERE customer_id = $1 AND rid <> $2)`, [o.customer_id, o.rid]],
+    [`DELETE FROM web_orders WHERE received = $1 AND via = 'Website'`, [o.client_key.split('|')[1] || '']]];
+  await db.many(qs);
+  return { ok: true, id: o.order_id };
+}
+
 async function fee(lat, lng) {
   lat = Number(lat); lng = Number(lng);
   const db = await DB.runner(); const r = await db.one(`SELECT value FROM settings WHERE key = 'home'`);

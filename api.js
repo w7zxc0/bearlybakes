@@ -68,17 +68,5 @@
     sel.value = touched && names.indexOf(cur) > -1 ? cur : (main || 'Business cash');
     if (!sel.dataset.watch) { sel.dataset.watch = '1'; sel.addEventListener('change', function () { sel.dataset.touched = '1'; }); }
   };
-  /* every order a customer sends on WhatsApp or Instagram is also written to the sheet's Website Orders tab */
-  var sent = {};
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('#waBtn,#igBtn');
-    if (!b || !URL_ || b.getAttribute('aria-disabled') === 'true') return;
-    var wa = document.getElementById('waBtn'), msg = '';
-    try { msg = decodeURIComponent((wa.href.split('?text=')[1] || '')); } catch (x) {}
-    if (!msg || sent[msg] && Date.now() - sent[msg] < 600000) return;
-    sent[msg] = Date.now();
-    var v = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
-    var body = JSON.stringify({ action: 'order', order: { via: b.id === 'waBtn' ? 'WhatsApp' : 'Instagram', name: v('cName'), phone: v('cPhone'), message: msg } });
-    try { fetch(URL_, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body }); } catch (x) {}
-  }, true);
+  /* orders are saved by the checkout on the page (Place order, and the WhatsApp and Instagram buttons) */
 })();
