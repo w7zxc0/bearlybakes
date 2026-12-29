@@ -5850,5 +5850,17 @@ html body:not(.admin) #sCard .bcL .btn{padding:0 22px!important;white-space:nowr
 @media(max-width:600px){html body:not(.admin) #sCard .bcG{padding:20px 14px!important}html body:not(.admin) #sCard .bcL{grid-template-columns:1fr 1fr}html body:not(.admin) #sCard .bcL .fld{grid-column:1/-1}html body:not(.admin) #sCard .bcR canvas{transform:none}}
 
 </style>
+<style id="bbOrderTidy">/* Dec 29: Play line always shows; extras prompt is a small quiet link */
+body:not(.admin) #nxForm .bbPlayP{display:flex!important;margin:10px 0 0!important}
+body:not(.admin) #nxForm .nxXT{font:600 13px var(--sans)!important;color:var(--mute)!important;text-decoration:none!important;opacity:.9}
+body:not(.admin) #nxForm .nxXT:hover,body:not(.admin) #nxForm .nxXT:focus-visible{color:var(--nx-berry)!important;text-decoration:underline!important}
+body:not(.admin) #nxForm .nxPrompt{margin:2px 0 0!important}</style>
+<script id="bbOrderTidyJs">(()=>{const F=document.getElementById('nxForm');if(!F)return;const $=i=>document.getElementById(i);
+const goPlay=()=>{const g=$('sPlay');const vis=g&&g.offsetParent!==null;if(!vis){const t=document.querySelector('.pgT[data-pg="club"],.bbPg [data-pg="club"]');if(t)t.click()}setTimeout(()=>{const g2=$('sPlay');if(g2)g2.scrollIntoView({behavior:'smooth',block:'start'})},vis?0:350)};
+const fix=()=>{let p=$('bbPlayP');if(!p){p=document.createElement('div');p.id='bbPlayP';p.className='bbPlayP'}
+ if(!p.dataset.t2){p.dataset.t2='1';p.innerHTML='<span>Want money off?</span><button type="button" class="lnk">Play Bearly Made It to win a code</button>';p.querySelector('button').addEventListener('click',goPlay)}
+ const w=F.querySelector('.nxPrompt');if(w&&(p.parentNode!==F||p.nextSibling!==w))F.insertBefore(p,w);
+ const t=F.querySelector('.nxXT');if(t&&t.textContent!=='+ Add a note or code')t.textContent='+ Add a note or code'};
+fix();let n=0;const iv=setInterval(()=>{fix();if(++n>12)clearInterval(iv)},500);})();</script>
 </body>
 </html>
