@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798551041';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798551041"></script><script src="api.js?v=1798551041"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798551271';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798551271"></script><script src="api.js?v=1798551271"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
@@ -4793,14 +4793,13 @@ function openSheet(o){if(!o)return;const pin=o.pin&&/^-?[\d.]+,-?[\d.]+$/.test(o
   const primary=!done?`<button type="button" class="btn shP" data-act="deliver">${dLab(o)}</button>`:owe?`<button type="button" class="btn shP" data-act="paid">Mark paid</button>`:'';
   const second=!done&&owe?`<button type="button" class="btn alt shP2" data-act="delpaid">${dLab(o)} + paid</button>`:'';
   const m=wbModal(`<div class="shHead">${av(o.name)}<div><h3>${esc(o.name)}</h3><p class="wbSub">${esc(o.id)} · ${o.qty} brownies · ${esc(pkr(o.due))}</p></div><button type="button" class="ib shX" data-wbx aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <p class="shSt">${esc(status)}</p><p class="shWhen" hidden></p>
+  <p class="shSt">${esc(status)}</p>
   <div class="shLs">${addr||mapQ?(mapQ?line(`https://maps.google.com/?q=${encodeURIComponent(mapQ)}`,IC_PIN,esc(addr||'Pinned on the map'),'Open in Google Maps'):`<div class="shL"><span class="shIc">${IC_PIN}</span><span><b>${esc(addr)}</b></span></div>`):''}${n?line(`https://wa.me/${n}${msgT?'?text='+encodeURIComponent(msgT):''}`,IC_WA,esc(o.phone),msgT?(done?'Send a payment reminder':'Send the confirmation'):'Open the chat'):''}${o.proof?`<button type="button" class="shL" data-sh="proof"><span class="shIc">${IC_WA?'':''}<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 14l3-3 5 5"/></svg></span><span><b>Payment screenshot</b><small>${o.pay==='Paid'?'Checked':'Tap to check and verify'}</small></span></button>`:''}</div>
   ${note?`<p class="shNote">${esc(note)}</p>`:''}
   <div class="shActs" data-id="${esc(o.id)}">${primary}${second}</div>
   <div class="shFoot" data-id="${esc(o.id)}"><button type="button" class="shT" data-act="edit">Edit</button>${web&&!done?'<button type="button" class="shT dng" data-sh="cancel">Cancel order</button>':'<button type="button" class="shT dng" data-act="delo">Move to trash</button>'}</div>`);
   m.classList.add('shSheet');
   m.addEventListener('click',e=>{const b=e.target.closest('.shLs button,.shActs button,.shFoot button,.shLs a');if(!b)return;const k=b.dataset.sh;if(k){e.stopPropagation();m.remove();const x=ord(o.id);if(!x)return;if(k==='proof')wbProof(x);else if(k==='cancel')wbCancel(x);return}setTimeout(()=>m.remove(),0)});
-  wbHist(o.id).then(L=>{const el=m.querySelector('.shWhen');if(!el)return;const f=(fl,v)=>L.find(x=>x.field===fl&&x.after===v),pd=f('payment','Paid'),dv=f('status','Delivered'),t=[dv&&o.status==='Delivered'?`${dLab(o)} ${hTime(dv.at)}`:'',pd&&o.pay==='Paid'?`Paid ${hTime(pd.at)}`:''].filter(Boolean).join(' · ');if(t){el.textContent=t;el.hidden=false}}).catch(()=>{});
   if(o.isNew)wbSeen([o])}
 window.bbSheet=openSheet;
 const hTime=iso=>new Date(iso).toLocaleString('en-GB',{timeZone:'Asia/Karachi',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true}).replace(/ am$/,' AM').replace(/ pm$/,' PM');
@@ -5099,12 +5098,12 @@ const b=document.createElement('button');b.type='button';b.className='btn alt sm
 const lbl=document.querySelector('#cFulS [data-cful="Delivery"] small');if(lbl)lbl.textContent='To your door';
 const km=(p,q)=>{const R=6371,t=x=>x*Math.PI/180,dl=t(q[0]-p[0]),dg=t(q[1]-p[1]),h=Math.sin(dl/2)**2+Math.cos(t(p[0]))*Math.cos(t(q[0]))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 const setFee=f=>{window.DELIV_FEE=f;try{DELIV_FEE=f}catch(e){}a.dispatchEvent(new Event('input',{bubbles:true}))};
-b.addEventListener('click',()=>{if(!navigator.geolocation){n.textContent='Type your address instead.';a.focus();return}
- b.disabled=true;n.textContent='Finding your location…';let done=false;const giveUp=setTimeout(()=>{if(done)return;done=true;b.disabled=false;n.textContent='Type your address instead.';a.focus()},9000);
- navigator.geolocation.getCurrentPosition(p=>{done=true;clearTimeout(giveUp);b.disabled=false;const me=[p.coords.latitude,p.coords.longitude],link=`https://maps.google.com/?q=${me[0].toFixed(5)},${me[1].toFixed(5)}`,rest=a.value.replace(/\s*·?\s*Pinned location: \S+/,'').trim();
+b.addEventListener('click',()=>{if(!navigator.geolocation){n.textContent='Type your address instead.';if(!b.dataset.auto)a.focus();delete b.dataset.auto;return}
+ b.disabled=true;n.textContent='Finding your location…';let done=false;const giveUp=setTimeout(()=>{if(done)return;done=true;b.disabled=false;n.textContent='Type your address instead.';if(!b.dataset.auto)a.focus();delete b.dataset.auto},9000);
+ navigator.geolocation.getCurrentPosition(p=>{done=true;delete b.dataset.auto;clearTimeout(giveUp);b.disabled=false;const me=[p.coords.latitude,p.coords.longitude],link=`https://maps.google.com/?q=${me[0].toFixed(5)},${me[1].toFixed(5)}`,rest=a.value.replace(/\s*·?\s*Pinned location: \S+/,'').trim();
   a.value=(rest?rest+' · ':'')+'Pinned location: '+link;b.textContent='Update my location';n.textContent='Checking your delivery charge…';
   (window.bbApi?window.bbApi.fee(me[0],me[1]):Promise.resolve(null)).then(free=>{if(free===null){setFee(FEE);n.textContent='Delivery to you is PKR 200. We confirm on WhatsApp.';return}setFee(free?0:FEE);n.textContent=free?'Delivery to you is free.':'Delivery to you is PKR 200.'})},
- e=>{if(done)return;done=true;clearTimeout(giveUp);b.disabled=false;n.textContent='Type your address instead.';a.focus()},{enableHighAccuracy:true,timeout:8000,maximumAge:60000})});
+ e=>{if(done)return;done=true;clearTimeout(giveUp);b.disabled=false;n.textContent='Type your address instead.';if(!b.dataset.auto)a.focus();delete b.dataset.auto},{enableHighAccuracy:true,timeout:8000,maximumAge:60000})});
 /* Dec 28: a typed address is checked by area. Only DHA Phase 7 (his own phase) counts as inside 2 km; everything else typed is PKR 200. A pinned location is measured exactly. */
 const near=v=>/\b(phase|ph)[\s.\-]*(7|vii|seven)\b/i.test(v);let tq;
 a.addEventListener('input',e=>{if(!e.isTrusted||/Pinned location:/.test(a.value)||window.bbPin)return;clearTimeout(tq);tq=setTimeout(()=>{const v=a.value.trim();if(!v){n.textContent='';if(window.DELIV_FEE!==FEE)setFee(FEE);return}const f=near(v)?0:FEE;if(window.DELIV_FEE!==f)setFee(f);n.textContent=f?'Delivery to you is PKR 200.':'Delivery to you is free.'},450);b.textContent='Use my current location'});
@@ -5775,7 +5774,7 @@ const fix=()=>{if(loc&&/Pin my location|current location/.test(loc.textContent))
 const t=F.querySelector('.nxXT');if(t)t.textContent='Add a note or discount code';
 const mv=()=>{const p=$('bbPlayP'),x=F.querySelector('.nxX');if(p&&x&&p.parentNode!==x)x.appendChild(p)};mv();[500,1600,3600].forEach(ms=>setTimeout(mv,ms));
 /* ask for location once, at the moment ordering starts: first brownies added, Delivery tapped, or the address box tapped */
-let asked=false;const ask=()=>{if(asked||!loc||!navigator.geolocation)return;const del=document.querySelector('#cFulS [data-cful="Delivery"]');if(del&&del.getAttribute('aria-pressed')!=='true')return;if(ad&&/Pinned location:/.test(ad.value))return;asked=true;loc.click()};
+let asked=false;const ask=()=>{if(asked||!loc||!navigator.geolocation)return;const del=document.querySelector('#cFulS [data-cful="Delivery"]');if(del&&del.getAttribute('aria-pressed')!=='true')return;if(ad&&/Pinned location:/.test(ad.value))return;asked=true;loc.dataset.auto='1';loc.click()};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.nxPick button,#cFulS [data-cful="Delivery"]');if(t)setTimeout(ask,250)});
 const qs=$('nxQS');if(qs)qs.addEventListener('change',()=>setTimeout(ask,250));if(ad)ad.addEventListener('focus',ask);
 /* Dec 28 (bbNx5): no descriptive lines on the customer side, home address off the page; colours from the logo (maroon #840000, cocoa #4a2a32, rose #d87070, blush #f8e2de) on a rough brownie-crust texture */
@@ -6375,6 +6374,9 @@ html body:not(.admin) .nxFBot span:last-child{display:none}
 })();
 </script>
 <style id="bbCheckoutCss">
+@keyframes bbNudge{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.bbNudge{animation:bbNudge .35s ease 2}
+html body:not(.admin) #nxForm #cFulS,html body:not(.admin) #cFulS{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;flex-wrap:nowrap!important}html body:not(.admin) #cFulS [data-cful]{min-width:0!important;width:auto!important;padding-left:6px!important;padding-right:6px!important}html body:not(.admin) #cFulS [data-cful] b{white-space:nowrap}
+
 html body:not(.admin) .nxForm #cPhone{display:block!important}
 html body:not(.admin) .nxF2.ckRow{margin-top:10px}
 html body:not(.admin) .nxF2.ckDate{display:block}
@@ -6486,7 +6488,7 @@ function read(){const wa=$('waBtn');let msg='';try{msg=decodeURIComponent((wa.hr
   return {ck:CK,qty,total:num(tl),fee:f==='Delivery'?(+window.DELIV_FEE||0):0,name:name.value.trim(),phone:phone.value.trim(),ful:f,address:f==='Delivery'?addr.value.trim():'',pin:f==='Delivery'?pin:null,pay:PAY,proof:PAY==='Online'?PROOF:'',items,needBy:dTxt(($('cDay')||{}).value),note:(($('cNote')||{}).value||'').trim(),code,message:msg}}
 function check(o){if(!o.qty)return 'Add at least one brownie first.';if(!o.name)return 'Add your name.';if(o.phone.replace(/\D/g,'').length<10)return 'Add your WhatsApp number so we can confirm your order.';if(!o.needBy)return 'Pick the day you need your brownies.';if(o.ful==='Delivery'&&!o.address&&!o.pin)return 'Add your address or drop a pin on the map.';if(o.pay==='Online'&&!o.proof)return 'Upload your payment screenshot, or choose cash.';return ''}
 const remember=o=>{try{const l=JSON.parse(localStorage.getItem('bb-last')||'{}')||{};Object.assign(l,{name:o.name,phone:o.phone,addr:o.ful==='Delivery'?addr.value:l.addr});localStorage.setItem('bb-last',JSON.stringify(l))}catch(e){}};
-pb.addEventListener('click',async()=>{const o=read(),bad=check(o);msgEl.textContent=bad;if(bad){const f=bad.includes('name')?name:bad.includes('WhatsApp')?phone:bad.includes('address')?addr:null;if(f)f.focus();return}
+pb.addEventListener('click',async()=>{const o=read(),bad=check(o);msgEl.textContent=bad;if(bad){const f=bad.includes('name')?name:bad.includes('WhatsApp')?phone:bad.includes('address')?addr:bad.includes('day')?document.querySelector('[data-dq],#ckDate button,#cDay'):null;if(f){f.scrollIntoView({block:'center',behavior:'smooth'});if(f.tagName==='INPUT')setTimeout(()=>f.focus({preventScroll:true}),350);else{f.parentElement.classList.remove('bbNudge');void f.offsetWidth;f.parentElement.classList.add('bbNudge')}}return}
   pb.setAttribute('aria-busy','true');pb.textContent='Placing your order…';
   try{const j=await post({action:'place',order:o});if(j.error){const er=new Error(j.message||'Your order didn\u2019t go through. Please try again.');er.bb=1;throw er}remember(o);try{(document.querySelector('[data-cpay]')&&0)}catch(e){}
     if(window.bbLog)try{window.bbLog('Order sent','Website|s='+(sessionStorage.getItem('bb-sid')||''))}catch(e){}
@@ -6498,7 +6500,7 @@ pb.addEventListener('click',async()=>{const o=read(),bad=check(o);msgEl.textCont
 /* ---------- confirmation ---------- */
 function modal(html){const m=document.createElement('div');m.className='ckModal';m.innerHTML=`<div class="ckCard" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-ckx]'))m.remove()});return m}
 function done(id,o,ck){const wa=`https://wa.me/923218230000?text=${encodeURIComponent(`Hi Bearly Bakes! I just placed order ${id} on the website.`)}`;
-  const m=modal(`<div class="ckTick"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><h3>Thank you, ${esc(o.name.split(' ')[0])}</h3><p>Your order is in.</p><span class="ckId">${esc(id)}</span><p>${o.pay==='Online'?'We\u2019ll check your payment and confirm your order on WhatsApp.':'We\u2019ll confirm your order and total on WhatsApp. '+(o.ful==='Pick-up'?'Pay in cash when you pick it up.':'Pay in cash when it arrives.')}</p><div class="ckBtns"><a class="ckP" href="${wa}" target="_blank" rel="noopener">Message us on WhatsApp</a><button type="button" class="ckS" data-cktrack="${esc(id)}">Track this order</button><button type="button" class="ckL" data-ckx>Done</button><button type="button" class="ckL" data-ckcancel>Cancel this order</button></div>`);
+  const m=modal(`<div class="ckTick"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><h3>Thank you, ${esc(o.name.split(' ')[0])}</h3><p>Your order is in.</p><span class="ckId">${esc(id)}</span><p>${o.pay==='Online'?'We\u2019ll check your payment and confirm your order on WhatsApp.':'We\u2019ll confirm your order and total on WhatsApp. '+(o.ful==='Pick-up'?'Pay in cash when you pick it up.':o.ful==='Hand-over'?'Pay in cash when we hand it over.':'Pay in cash when it arrives.')}</p><div class="ckBtns"><a class="ckP" href="${wa}" target="_blank" rel="noopener">Message us on WhatsApp</a><button type="button" class="ckS" data-cktrack="${esc(id)}">Track this order</button><button type="button" class="ckL" data-ckx>Done</button><button type="button" class="ckL" data-ckcancel>Cancel this order</button></div>`);
   m.querySelector('[data-ckcancel]').addEventListener('click',async ev=>{const b=ev.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to cancel '+id;return}b.textContent='Cancelling…';try{const j=await post({action:'cancel',ck});m.querySelector('.ckCard').innerHTML=j.error?`<h3>Couldn\u2019t cancel</h3><p>${esc(j.message||'Please message us on WhatsApp.')}</p><div class="ckBtns"><button type="button" class="ckP" data-ckx>Close</button></div>`:`<h3>Order cancelled</h3><p>${esc(id)} has been cancelled.</p><div class="ckBtns"><button type="button" class="ckP" data-ckx>Close</button></div>`}catch(e){b.textContent='Couldn\u2019t cancel. Try again'}});
   m.querySelector('[data-cktrack]').addEventListener('click',()=>{m.remove();openTrack(id,o.phone)})}
 /* ---------- order tracking ---------- */
@@ -6520,6 +6522,7 @@ window.bbTrack=openTrack;
 .wbRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(132,0,0,.14)}
 .wbRow a.btn{text-decoration:none}
 /* simpler dashboard and finances */
+
 .shWhen{margin:-6px 0 12px;font:600 13px var(--sans);color:#1f7a4d}
 .oHist{margin-top:6px;border-top:1px solid var(--line);padding-top:8px}.oHist summary{cursor:pointer;font:700 14px var(--sans);color:#840000}.oHist ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;max-height:220px;overflow:auto}.oHist li{display:flex;gap:10px;font:500 13px/1.35 var(--sans);color:#4a2228}.oHist time{flex:none;width:118px;color:#8a5e66;font-weight:600}.oHist i{color:#8a5e66}
 
@@ -6547,7 +6550,7 @@ window.bbTrack=openTrack;
 .oSum{display:none;font:600 13px var(--sans);color:#8a5e66;margin-top:2px}
 }
 
-body:not(.admin) #nxForm #cFulS,html body:not(.admin) #cFulS{grid-template-columns:repeat(3,minmax(0,1fr))!important}#oFulS{grid-template-columns:repeat(3,minmax(0,1fr))}
+#oFulS{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fulT.ho{background:#fdf0d6!important;color:#8a5a00!important}
 @media(max-width:700px){
  .fpT thead{display:none}
