@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798550642';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798550642"></script><script src="api.js?v=1798550642"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798550941';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798550941"></script><script src="api.js?v=1798550941"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
@@ -3386,14 +3386,14 @@ function render(){
   const key=UI.oSort,dir=UI.oDir;
   V=[...V].sort((a,b)=>{let x=a[key],y=b[key];if(key==='date'||key==='del'){x=parseD(x)||0;y=parseD(y)||0}if(typeof x==='string')return x.localeCompare(y,undefined,{numeric:true})*dir;return (x-y)*dir});
   document.querySelectorAll('th[data-sort]').forEach(th=>{const s=th.dataset.sort;th.textContent=th.textContent.replace(/ [▲▼]$/,'')+(s===key?(dir>0?' ▲':' ▼'):'')});
-  $('oBody').innerHTML=V.map(o=>`<tr data-id="${esc(o.id)}"${SEL.has(o.id)?' class="picked"':''}><td><label class="pick" title="Select ${esc(o.id)}"><input type="checkbox" data-sel="${esc(o.id)}"${SEL.has(o.id)?' checked':''} aria-label="Select ${esc(o.id)}"></label><span class="id">${esc(o.id)}</span></td><td style="font-weight:700"><span class="tnm">${av(o.name)}<span><button type="button" class="cuLink" data-cust="${esc(o.name)}" title="See all of ${esc(o.name)}'s orders">${esc(o.name)}</button>${o.phone||o.ful?`<small class="oph">${o.ful?`<span class="fulT${o.ful==='Pick-up'?' pu':o.ful==='Hand-over'?' ho':''}">${o.ful}</span>`:''}${esc(o.phone||'')}</small>`:''}</span></span></td><td class="nw mut">${esc(short(o.date))}</td><td class="nw mut">${esc(short(o.del))||'–'} ${dueTag(o)}</td><td class="num q">${o.qty}</td><td class="num">${esc(k(o.due))}</td><td class="num" style="${o.bal>0?'color:var(--red);font-weight:800':''}">${esc(k(o.bal))}</td><td>${stSel(o)}</td><td>${paySel(o)}</td><td class="wide${shNote(o.note)?'':' shNoNote'}"><input class="noteIn" data-act="note" value="${esc(o.note)}" placeholder="Add note" aria-label="Note for ${esc(o.id)}"><span class="shNt">${esc(shNote(o.note))}</span></td><td><div class="ia"><button class="ib shEd" data-act="edit" aria-label="Edit ${esc(o.id)}" title="Edit">${I.edit}</button><button class="ib shMore" data-act="sheet" aria-label="More for ${esc(o.id)}" title="Details and more">${SH_DOTS}</button></div></td></tr>`).join('')||'<tr><td colspan="11" class="empty">No orders match.</td></tr>';
+  $('oBody').innerHTML=V.map(o=>`<tr data-id="${esc(o.id)}"${SEL.has(o.id)?' class="picked"':''}><td><label class="pick" title="Select ${esc(o.id)}"><input type="checkbox" data-sel="${esc(o.id)}"${SEL.has(o.id)?' checked':''} aria-label="Select ${esc(o.id)}"></label><span class="id">${esc(o.id)}</span></td><td style="font-weight:700"><span class="tnm">${av(o.name)}<span><button type="button" class="cuLink" data-cust="${esc(o.name)}" title="See all of ${esc(o.name)}'s orders">${esc(o.name)}</button><small class="oSum">${esc([o.status==='Delivered'?'Delivered '+short(o.del):(short(o.del)||'No day set'),o.qty+' brownies',o.bal>0&&o.pay==='Unpaid'?pkr(o.bal)+' to collect':''].filter(Boolean).join(' · '))}</small>${o.phone||o.ful?`<small class="oph">${o.ful?`<span class="fulT${o.ful==='Pick-up'?' pu':o.ful==='Hand-over'?' ho':''}">${o.ful}</span>`:''}${esc(o.phone||'')}</small>`:''}</span></span></td><td class="nw mut">${esc(short(o.date))}</td><td class="nw mut">${esc(short(o.del))||'–'} ${dueTag(o)}</td><td class="num q">${o.qty}</td><td class="num">${esc(k(o.due))}</td><td class="num${o.bal>0?'':' z'}" style="${o.bal>0?'color:var(--red);font-weight:800':''}">${esc(k(o.bal))}</td><td>${stSel(o)}</td><td>${paySel(o)}</td><td class="wide${shNote(o.note)?'':' shNoNote'}"><input class="noteIn" data-act="note" value="${esc(o.note)}" placeholder="Add note" aria-label="Note for ${esc(o.id)}"><span class="shNt">${esc(shNote(o.note))}</span></td><td><div class="ia"><button class="ib shEd" data-act="edit" aria-label="Edit ${esc(o.id)}" title="Edit">${I.edit}</button><button class="ib shMore" data-act="sheet" aria-label="More for ${esc(o.id)}" title="Details and more">${SH_DOTS}</button></div></td></tr>`).join('')||'<tr><td colspan="11" class="empty">No orders match.</td></tr>';
   const sm=f=>V.reduce((a,o)=>a+o[f],0);
   $('oFoot').innerHTML=V.length?`<tr><td colspan="4">${V.length} order${V.length>1?'s':''}</td><td class="num q">${sm('qty')}</td><td colspan="6"></td></tr>`:'';
   const tick='<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;vertical-align:-2px;margin-right:3px"><path d="M5 12l5 5L20 7"/></svg>';
   const whenP=o=>`<span class="wh ${dueK(o)||(o.status==='Delivered'?'dv':'')}">${o.status==='Delivered'?tick+esc(short(o.del)):esc(whenTxt(o.del))||'No day set'}</span>`;
   const bxTxt=q=>{const b=Math.floor(q/6),s=q%6;return [b?`${b} box${b>1?'es':''} of 6`:'',s?`${s} single${s>1?'s':''}`:''].filter(Boolean).join(' + ')};
-  const cardBake=o=>`<div class="oc st1 ${dueK(o)}" draggable="true" data-id="${esc(o.id)}"><div class="a"><span class="qB" aria-label="${o.qty} brownies"><b>${o.qty}</b><small>brownies</small></span><div class="an"><b>${esc(o.name)}</b><small>${esc(bxTxt(o.qty)||o.id)}${o.ful==='Pick-up'?' · pick-up':o.ful==='Hand-over'?' · hand-over':''}${o.status==='Pending'?' · <span class="pdT">not confirmed</span>':''}</small></div>${whenP(o)}</div>${shNote(o.note)?`<div class="m">${esc(shNote(o.note))}</div>`:''}<div class="c"><button class="btn sm stGo" data-act="deliver">${dLab(o)}</button>${o.pay==='Unpaid'&&o.due>0?`<button class="btn sm alt" data-act="delpaid" title="${dLab(o)} and paid">${dLab(o)} + paid</button>`:''}<button class="ib shMore" data-act="sheet" aria-label="More for ${esc(o.id)}" title="Details and more">${SH_DOTS}</button></div></div>`;
-  const cardDone=o=>{const owe=o.pay==='Unpaid'&&o.bal>0;return `<div class="oc st3 ${owe?'owe':'done'}" draggable="true" data-id="${esc(o.id)}"><div class="a">${av(o.name)}<div class="an"><b>${esc(o.name)}</b><small>${o.qty} brownies · ${esc(o.id)}${owe?' · <span class="npT">not paid yet</span>':''}</small></div>${whenP(o)}${owe?'<button class="btn sm" data-act="paid" style="margin-left:8px;flex:none">Paid</button>':''}</div></div>`};
+  const cardBake=o=>{const owe=o.pay==='Unpaid'&&o.bal>0,sub=[owe?pkr(o.bal)+' to collect':o.pay==='Paid'?'Paid':o.pay==='Free'?'Free':'',o.ful==='Pick-up'?'pick-up':o.ful==='Hand-over'?'hand-over':''].filter(Boolean).join(' · ');return `<div class="oc st1 ok1 ${dueK(o)}" draggable="true" data-id="${esc(o.id)}"><div class="a"><span class="qB" aria-label="${o.qty} brownies"><b>${o.qty}</b><small>brownies</small></span><div class="an"><b>${esc(o.name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div><button class="btn sm stGo" data-act="deliver">${dLab(o)}</button></div>${shNote(o.note)?`<div class="m">${esc(shNote(o.note))}</div>`:''}</div>`};
+  const cardDone=o=>{const owe=o.pay==='Unpaid'&&o.bal>0;return `<div class="oc st3 ok1 ${owe?'owe':'done'}" draggable="true" data-id="${esc(o.id)}"><div class="a">${av(o.name)}<div class="an"><b>${esc(o.name)}</b><small>${o.qty} brownies${owe?' · '+esc(pkr(o.bal))+' to collect':''}</small></div>${owe?'<button class="btn sm" data-act="paid" style="flex:none">Mark paid</button>':whenP(o)}</div></div>`};
   const byDel=(a,b)=>(parseD(a.del)||9e15)-(parseD(b.del)||9e15);
   const bk=V.filter(o=>o.status!=='Delivered').sort(byDel),pr=bk,dn=V.filter(o=>o.status==='Delivered');
   {let last=null,h='';const grp=o=>{const k=dueK(o);if(k==='late')return ['late','Late'];const d=parseD(o.del);if(!d)return ['nd','No day set'];const t=daysTo(o.del);return ['d'+d.getTime(),t===0?'Today':t===1?'Tomorrow':d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})]};
@@ -4783,21 +4783,23 @@ function webDecor(){const W=S.o.filter(o=>o.src==='Website');
   if(nw.length>WB.seen&&WB.seen>=0&&ready){try{if(WB.seen)toast(`New order from the website: ${nw[nw.length-1].id}`)}catch(e){}}WB.seen=nw.length}
 /* one sheet per order: everything about it, and every action, in one place */
 function shNoteF(n){return String(n||'').split(' · ').filter(p=>p&&p!=='Website order'&&p!=='Boxes'&&!/^\d+ x (Batch|Single)/.test(p)).join(' · ')}
-function openSheet(o){if(!o)return;const pin=o.pin&&/^-?[\d.]+,-?[\d.]+$/.test(o.pin)?o.pin:'',n=waNum(o.phone),pu=o.ful==='Pick-up',ho=o.ful==='Hand-over',done=o.status==='Delivered',web=o.src==='Website',note=shNoteF(o.note),pack=/· Packets/.test(o.note)?'Packets':'';
-  const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${v}</dd></div>`:'';
-  const it=(attr,label,cls)=>`<button type="button" class="shI ${cls||''}" ${attr}>${label}</button>`;
-  const msgT=done?remMsg(o):confMsg(o),msgL=done?(o.pay==='Unpaid'&&o.bal>0?'Send a payment reminder':''):'Send the confirmation';
-  const m=wbModal(`<div class="shHead">${av(o.name)}<div><h3>${esc(o.name)}</h3><p class="wbSub">${esc(o.id)} · ${o.qty} brownies${pack?' in packets':''} · ${esc(pkr(o.due))}</p></div></div>
-  <dl class="shInfo">${row('When',esc(done?'Delivered '+short(o.del):(whenTxt(o.del)||'No day set')))}${row(pu?'Pick-up':ho?'Hand-over':'Delivery',pu?'From your home':ho?'In person'+(o.addr?' · '+esc(o.addr):''):esc(o.addr||'')+(o.fee?` · fee ${esc(pkr(o.fee))}`:''))}${row('WhatsApp',esc(o.phone||''))}${row('Payment',esc(o.pay==='Paid'?`Paid${o.via?' · '+o.via:''}`:o.bal>0?`${pkr(o.bal)} still owed${o.payc==='Online'?' · paying online':''}`:o.pay))}${row('Status',esc(o.status))}${row('Note',esc(note))}</dl>
-  <div class="shList" data-id="${esc(o.id)}">
-   ${!done?it('data-act="deliver"',pu?'Mark picked up':ho?'Mark handed over':'Mark delivered','pri'):''}${o.pay==='Unpaid'&&o.bal>0?it('data-act="paid"','Mark paid'):''}
-   ${o.proof?it('data-sh="proof"','See payment screenshot'):''}${o.payc==='Online'&&o.pay!=='Paid'?it('data-sh="verify"','Verify online payment'):''}
-   ${n&&msgL?`<a class="shI" href="https://wa.me/${n}?text=${encodeURIComponent(msgT)}" target="_blank" rel="noopener">${msgL} on WhatsApp</a>`:''}${pin?`<a class="shI" href="https://maps.google.com/?q=${esc(pin)}" target="_blank" rel="noopener">Open in Google Maps</a>`:''}
-   ${it('data-act="edit"','Edit order')}${it('data-act="rcpt"','Receipt')}${it('data-act="again"','Order again')}
-   ${web&&!done?it('data-sh="cancel"','Cancel order','dng'):it('data-act="delo"','Move to trash','dng')}
-  </div><div class="wbBtns"><button type="button" class="btn alt" data-wbx>Close</button></div>`);
+function openSheet(o){if(!o)return;const pin=o.pin&&/^-?[\d.]+,-?[\d.]+$/.test(o.pin)?o.pin:'',n=waNum(o.phone),pu=o.ful==='Pick-up',ho=o.ful==='Hand-over',done=o.status==='Delivered',web=o.src==='Website',note=shNoteF(o.note),owe=o.pay==='Unpaid'&&o.bal>0;
+  const when=done?'Delivered '+short(o.del):(whenTxt(o.del)||'No day set'),payT=o.pay==='Paid'?'Paid':o.pay==='Free'?'Free':owe?pkr(o.bal)+' to collect':o.pay;
+  const status=[when,payT,pu?'Pick-up':ho?'Hand-over':o.ful?'Delivery':''].filter(Boolean).join(' · ');
+  const addr=pu?'':ho?(o.addr||''):(o.addr||'').replace(/^Pinned location:.*$/,'Pinned on the map'),mapQ=pin||(!pu&&!ho&&o.addr&&!/^Pinned/.test(o.addr)?o.addr+', Karachi':'');
+  const msgT=done?(owe?remMsg(o):''):confMsg(o);
+  const line=(href,ic,txt,sub)=>`<a class="shL" href="${href}" target="_blank" rel="noopener"><span class="shIc">${ic}</span><span><b>${txt}</b>${sub?`<small>${sub}</small>`:''}</span></a>`;
+  const IC_PIN='<svg class="i" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',IC_WA=I.chat||'';
+  const primary=!done?`<button type="button" class="btn shP" data-act="deliver">${dLab(o)}</button>`:owe?`<button type="button" class="btn shP" data-act="paid">Mark paid</button>`:'';
+  const second=!done&&owe?`<button type="button" class="btn alt shP2" data-act="delpaid">${dLab(o)} + paid</button>`:'';
+  const m=wbModal(`<div class="shHead">${av(o.name)}<div><h3>${esc(o.name)}</h3><p class="wbSub">${esc(o.id)} · ${o.qty} brownies · ${esc(pkr(o.due))}</p></div><button type="button" class="ib shX" data-wbx aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <p class="shSt">${esc(status)}</p>
+  <div class="shLs">${addr||mapQ?(mapQ?line(`https://maps.google.com/?q=${encodeURIComponent(mapQ)}`,IC_PIN,esc(addr||'Pinned on the map'),'Open in Google Maps'):`<div class="shL"><span class="shIc">${IC_PIN}</span><span><b>${esc(addr)}</b></span></div>`):''}${n?line(`https://wa.me/${n}${msgT?'?text='+encodeURIComponent(msgT):''}`,IC_WA,esc(o.phone),msgT?(done?'Send a payment reminder':'Send the confirmation'):'Open the chat'):''}${o.proof?`<button type="button" class="shL" data-sh="proof"><span class="shIc">${IC_WA?'':''}<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 14l3-3 5 5"/></svg></span><span><b>Payment screenshot</b><small>${o.pay==='Paid'?'Checked':'Tap to check and verify'}</small></span></button>`:''}</div>
+  ${note?`<p class="shNote">${esc(note)}</p>`:''}
+  <div class="shActs" data-id="${esc(o.id)}">${primary}${second}</div>
+  <div class="shFoot" data-id="${esc(o.id)}"><button type="button" class="shT" data-act="edit">Edit</button>${web&&!done?'<button type="button" class="shT dng" data-sh="cancel">Cancel order</button>':'<button type="button" class="shT dng" data-act="delo">Move to trash</button>'}</div>`);
   m.classList.add('shSheet');
-  m.querySelector('.shList').addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const k=b.dataset.sh;if(k){e.stopPropagation();m.remove();const x=ord(o.id);if(!x)return;if(k==='proof')wbProof(x);else if(k==='verify')wbVerify(x);else if(k==='cancel')wbCancel(x);return}setTimeout(()=>m.remove(),0)});
+  m.addEventListener('click',e=>{const b=e.target.closest('.shLs button,.shActs button,.shFoot button,.shLs a');if(!b)return;const k=b.dataset.sh;if(k){e.stopPropagation();m.remove();const x=ord(o.id);if(!x)return;if(k==='proof')wbProof(x);else if(k==='cancel')wbCancel(x);return}setTimeout(()=>m.remove(),0)});
   if(o.isNew)wbSeen([o])}
 window.bbSheet=openSheet;
 /* new orders show up within seconds while the owner side is open */
@@ -6510,6 +6512,30 @@ window.bbTrack=openTrack;
 .wbRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(132,0,0,.14)}
 .wbRow a.btn{text-decoration:none}
 /* simpler dashboard and finances */
+.shSt{margin:10px 0 12px;font:700 14px var(--sans);color:#840000}
+.shLs{display:grid;border-radius:14px;overflow:hidden;border:1px solid rgba(132,0,0,.12);background:#fff}
+.shL{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-bottom:1px solid rgba(132,0,0,.08);cursor:pointer;color:#3d1a1f}.shL:last-child{border:0}.shL:hover{background:#fbeef0}
+.shL b{display:block;font:600 15px/1.3 var(--sans);word-break:break-word}.shL small{display:block;font:600 12.5px var(--sans);color:#a3192b;margin-top:2px}
+.shIc{flex:none;width:34px;height:34px;border-radius:50%;background:#fbe9ec;display:grid;place-items:center;color:#840000}.shIc .i{width:18px;height:18px}
+.shNote{margin:12px 2px 0;font:500 14px/1.45 var(--sans);color:#5a2a30;background:#fff7e8;border-radius:12px;padding:10px 12px}
+.shActs{display:grid;gap:8px;margin-top:14px}.shActs:empty{display:none}.shP,.shP2{width:100%;justify-content:center;min-height:48px;font-size:16px!important}
+.shFoot{display:flex;justify-content:space-between;margin-top:14px;padding:0 4px}.shT{all:unset;cursor:pointer;font:700 14px var(--sans);color:#840000;padding:6px 2px}.shT.dng{color:#a3192b}
+.shHead{position:relative}.shHead .shX{margin-left:auto;flex:none}.shSheet .wbBtns{display:none}
+.oc.ok1 .a{align-items:center}.oc.ok1 .a .stGo,.oc.ok1 .a>.btn{margin-left:auto;flex:none}.oc.ok1 .c{display:none}
+@media(max-width:700px){
+ .ot tbody tr:not(:has(td.empty)){grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;grid-template-areas:none!important;align-items:center}
+ .ot tbody tr td::before{display:none!important}
+ .ot tbody tr td:nth-child(1),.ot tbody tr td:nth-child(3),.ot tbody tr td:nth-child(4),.ot tbody tr td:nth-child(5),.ot tbody tr td:nth-child(6),.ot tbody tr td:nth-child(7){display:none!important}
+ .ot tbody tr td:nth-child(2){grid-column:1/3!important;grid-row:1!important}
+ .ot tbody tr td:last-child:not(.empty){grid-column:3!important;grid-row:1!important}
+ .ot tbody tr td:nth-child(8){grid-column:1!important;grid-row:2!important}.ot tbody tr td:nth-child(9){grid-column:2!important;grid-row:2!important}
+ .ot tbody tr td.wide{grid-column:1/-1!important;grid-row:3!important}
+ .ot tbody td .oph,.ot tbody td .tnm>.av{display:none!important}
+ .oSum{display:block!important}
+}
+.oSum{display:none;font:600 13px var(--sans);color:#8a5e66;margin-top:2px}
+}
+
 body:not(.admin) #nxForm #cFulS,html body:not(.admin) #cFulS{grid-template-columns:repeat(3,minmax(0,1fr))!important}#oFulS{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fulT.ho{background:#fdf0d6!important;color:#8a5a00!important}
 @media(max-width:700px){
