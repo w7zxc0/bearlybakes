@@ -30,6 +30,10 @@ Edit any file here (on github.com or by pushing) and the live site updates withi
 - **Changing the password:** change `OWNER_KEY` in Script properties. Every device is signed out.
 - **Code changes:** after editing `Website.gs`, use Deploy > Manage deployments > edit > New version, so the same link keeps working.
 
+## Publishing a change
+
+After editing, run `python3 tools/stamp.py .` or bump `version.json` and the `?v=` numbers in `index.html`, so open browsers load the new files on a normal refresh instead of a 10-minute cached copy.
+
 ## What only works in the Claude copy
 
 - The AI suggestion box on the dashboard.
