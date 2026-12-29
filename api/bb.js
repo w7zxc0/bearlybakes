@@ -103,6 +103,18 @@ async function tool(name, input) {
     return { src: `data:${r[0].mime};base64,${r[0].data}` };
   }
   if (name === 'get_payinfo') return payInfo();
+  if (name === 'transfer') {
+    const a = Math.round(Number(input.amount)); if (!(a > 0 && a <= 1e7)) fail('bad_request', 'Enter an amount');
+    const dir = input.dir === 'to_online' ? 'Cash → Online' : 'Online → Cash', date = clean(input.date, 20) || KHI_DAY(), id = 'TRF-' + Date.now().toString(36).toUpperCase();
+    const db = await DB.runner();
+    await db.many([[`INSERT INTO transfers (pos, on_date, amount, direction, note, transfer_id) VALUES ((SELECT COALESCE(MAX(pos), 1) + 1 FROM transfers), $1, $2, $3, $4, $5)`, [date, String(a), dir, clean(input.note, 120), id]], DB.logChange('owner', 'transfers', id, 'created', '', `${dir} PKR ${a}`)]);
+    return { ok: true, id };
+  }
+  if (name === 'transfer_del') {
+    const id = clean(input.id, 30); const db = await DB.runner();
+    await db.many([[`DELETE FROM transfers WHERE transfer_id = $1`, [id]], DB.logChange('owner', 'transfers', id, 'removed', '', '')]);
+    return { ok: true };
+  }
   if (name === 'history') {
     const db = await DB.runner(); const id = clean(input.record, 40);
     const r = await db.one(`SELECT at, who, field, before, after FROM change_log WHERE record = $1 ORDER BY at DESC, rid DESC LIMIT 60`, [id]);
