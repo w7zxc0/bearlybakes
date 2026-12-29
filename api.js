@@ -17,10 +17,10 @@
     key: getKey,
     setKey: setKey,
     post: post,
-    /* true = free delivery, false = PKR 200, null = couldn't check */
+    /* the delivery charge in PKR for a spot; PKR 200 when it can't be checked */
     fee: function (lat, lng) {
       if (!URL_) return Promise.resolve(null);
-      return post({ action: 'fee', lat: lat, lng: lng }).then(function (j) { return !!j.free; }).catch(function () { return null; });
+      return post({ action: 'fee', lat: lat, lng: lng }).then(function (j) { return j && j.checked ? Number(j.fee) || 0 : 200; }).catch(function () { return 200; });
     },
     /* after the owner signs in: pick-up address and map link for customer messages */
     settings: function () {

@@ -103,6 +103,8 @@ async function tool(name, input) {
     return { src: `data:${r[0].mime};base64,${r[0].data}` };
   }
   if (name === 'get_payinfo') return payInfo();
+  if (name === 'get_home') { const db = await DB.runner(); const r = await db.one(`SELECT value FROM settings WHERE key = 'home'`); const v = r[0] ? r[0].value.split(',').map(Number) : null; return { home: v && isFinite(v[0]) ? v : null }; }
+  if (name === 'set_home') { const la = Number(input.lat), ln = Number(input.lng); if (!(Math.abs(la) <= 90 && Math.abs(ln) <= 180)) fail('bad_request', 'Pick a spot on the map'); await DB.setting('home', la.toFixed(5) + ',' + ln.toFixed(5)); return { home: [+la.toFixed(5), +ln.toFixed(5)] }; }
   if (name === 'transfer') {
     const a = Math.round(Number(input.amount)); if (!(a > 0 && a <= 1e7)) fail('bad_request', 'Enter an amount');
     const dir = input.dir === 'to_online' ? 'Cash → Online' : 'Online → Cash', date = clean(input.date, 20) || KHI_DAY(), id = 'TRF-' + Date.now().toString(36).toUpperCase();
@@ -155,7 +157,7 @@ async function place(o) {
   if (c[0].n > 40) fail('rate_limited', 'Too many orders right now. Please message us on WhatsApp.');
   const qty = Math.round(Number(o.qty)), total = Math.round(Number(o.total)), feeIn = Math.round(Number(o.fee) || 0);
   if (!(qty >= 1 && qty <= 60)) fail('bad_order', 'Please pick between 1 and 60 brownies');
-  if (!(total >= 0 && total <= 20000)) fail('bad_order', 'Please check your total');
+  if (!(total >= 0 && total <= 100000)) fail('bad_order', 'Please check your total');
   const name = clean(o.name, 80), phone = clean(o.phone, 30);
   if (!name) fail('bad_order', 'Please add your name');
   if (digits(phone).length < 10) fail('bad_order', 'Please add your WhatsApp number');
@@ -175,7 +177,7 @@ async function place(o) {
   }
   /* the delivery charge comes from the pin, worked out here too, so the total always matches */
   let feeNow = ful === 'Delivery' ? (pin ? feeIn : 200) : 0;
-  if (ful === 'Delivery' && pin) { const f = await fee(+pin.split(',')[0], +pin.split(',')[1]).catch(() => null); if (f && f.checked) feeNow = f.free ? 0 : 200; }
+  if (ful === 'Delivery' && pin) { const f = await fee(+pin.split(',')[0], +pin.split(',')[1]).catch(() => null); if (f && f.checked) feeNow = f.fee; else feeNow = Math.max(200, feeIn); }
   const totalNow = ful === 'Delivery' ? Math.max(0, total - feeIn + feeNow) : total;
   const items = clean(o.items, 300), note = clean(o.note, 300), code = clean(o.code, 30), msg = clean(o.message, 2000), need = clean(o.needBy, 40);
   /* next order number and row, and the customer by WhatsApp number */
@@ -235,17 +237,18 @@ async function cancel(ck) {
   return { ok: true, id: o.order_id };
 }
 
+/* delivery charge by straight-line distance from the owner's home (the pick-up point) */
+const TIERS = [[1.3, 0], [2, 100], [5, 200], [10, 300], [20, 500], [100, 1000], [1000, 10000]];
+const feeFor = km => { for (const [d, f] of TIERS) if (km <= d) return f; return 20000; };
 async function fee(lat, lng) {
   lat = Number(lat); lng = Number(lng);
   const db = await DB.runner(); const r = await db.one(`SELECT value FROM settings WHERE key = 'home'`);
   const home = r[0] ? r[0].value.split(',').map(Number) : null;
-  if (!home) { /* until the owner has signed in once on the new system */
-    try { const x = await fetch(OLD_SCRIPT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'fee', lat, lng }), redirect: 'follow' }); return await x.json(); } catch (e) { return { free: false, checked: false }; }
-  }
-  if (!isFinite(lat) || !isFinite(lng) || home.length !== 2 || !isFinite(home[0])) return { free: false, checked: false };
+  if (!home || home.length !== 2 || !isFinite(home[0]) || !isFinite(home[1]) || !isFinite(lat) || !isFinite(lng)) return { free: false, fee: 200, checked: false };
   const R = 6371, t = x => x * Math.PI / 180, dl = t(lat - home[0]), dg = t(lng - home[1]);
   const h = Math.sin(dl / 2) ** 2 + Math.cos(t(home[0])) * Math.cos(t(lat)) * Math.sin(dg / 2) ** 2;
-  return { free: 2 * R * Math.asin(Math.sqrt(h)) <= FREE_KM, checked: true };
+  const f = feeFor(2 * R * Math.asin(Math.sqrt(h)));
+  return { free: f === 0, fee: f, checked: true };
 }
 
 async function order(o) {
