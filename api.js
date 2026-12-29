@@ -43,19 +43,30 @@
   window.bbMcp = URL_ ? {
     callTool: function (srv, tool, input) {
       input = Object.assign({}, input); delete input.spreadsheetId;
-      return post({ action: 'call', key: getKey(), tool: tool, input: input }).then(function (j) { return { payload: j.payload }; });
+      var pr = post({ action: 'call', key: getKey(), tool: tool, input: input }).then(function (j) { return { payload: j.payload }; });
+      if (tool === 'get_values' && /^'?Spending'?!A/i.test(String(input.range || ''))) pr.then(loadFunders).catch(function () {});
+      return pr;
     }
   } : null;
-  /* funders for receipts come from the sheet's own Spending tab */
-  window.bbFunders = function (sel, S) {
-    var count = {};
-    ((S && S.sp) || []).forEach(function (x) { var n = String((x.v || [])[9] || '').trim(); if (n) count[n] = (count[n] || 0) + 1; });
+  /* funders for receipts come from the sheet's own Spending tab (column J, Funded by) */
+  var funderCount = {};
+  function loadFunders() {
+    return post({ action: 'call', key: getKey(), tool: 'get_values', input: { range: 'Spending!J4:J1000' } }).then(function (j) {
+      var c = {};
+      (((j.payload || {}).values) || []).forEach(function (r) { var n = String(r[0] || '').trim(); if (n) c[n] = (c[n] || 0) + 1; });
+      funderCount = c;
+      var sel = document.getElementById('rcFd'); if (sel) window.bbFunders(sel);
+    });
+  }
+  window.bbFunders = function (sel) {
+    var count = Object.assign({}, funderCount);
     count['Business cash'] = count['Business cash'] || 0;
     var names = Object.keys(count).sort(function (a, b) { return count[b] - count[a]; });
-    var cur = sel.value;
+    var cur = sel.value, touched = sel.dataset.touched === '1';
     sel.innerHTML = names.map(function (n) { var o = document.createElement('option'); o.textContent = n; return o.outerHTML; }).join('');
     var main = names.filter(function (n) { return n !== 'Business cash'; })[0];
-    sel.value = names.indexOf(cur) > -1 && cur !== 'Business cash' ? cur : (main || 'Business cash');
+    sel.value = touched && names.indexOf(cur) > -1 ? cur : (main || 'Business cash');
+    if (!sel.dataset.watch) { sel.dataset.watch = '1'; sel.addEventListener('change', function () { sel.dataset.touched = '1'; }); }
   };
   /* every order a customer sends on WhatsApp or Instagram is also written to the sheet's Website Orders tab */
   var sent = {};

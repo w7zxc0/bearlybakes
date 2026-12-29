@@ -4504,7 +4504,7 @@ function rcLine(){return `<div class="rcL"><input class="fld rcI" list="rcItems"
   <div class="rcF"><button type="button" class="btn sm alt" id="rcAdd">Add another item</button><span id="rcSum"></span><button type="button" class="btn" id="rcSave">Save receipt</button><small class="rcK">Press Enter to move to the next box, and Ctrl + Enter to save.</small></div>
   <datalist id="rcItems"></datalist><datalist id="rcUnits">${RC_UNITS.map(u=>`<option value="${u}">`).join('')}</datalist></div>`);
   rcReset()})();
-function rcReset(){const L=$('rcLines');if(!L)return;L.innerHTML=rcLine();$('rcD').value=todayISO();$('rcV').value=rcVia();if($('rcFd'))window.bbFunders&&window.bbFunders($('rcFd'),S);rcSum()}
+function rcReset(){const L=$('rcLines');if(!L)return;L.innerHTML=rcLine();$('rcD').value=todayISO();$('rcV').value=rcVia();if($('rcFd')){delete $('rcFd').dataset.touched;window.bbFunders&&window.bbFunders($('rcFd'),S)}rcSum()}
 function rcItems(){const dl=$('rcItems');if(!dl)return;const names=[...new Set((S.sp||[]).map(x=>String(x.v[1]||'').trim()).filter(Boolean))].sort();const h=names.map(n=>`<option value="${esc(n)}">`).join('');if(dl.dataset.h!==h){dl.innerHTML=h;dl.dataset.h=h}}
 function rcRows(){return [...document.querySelectorAll('#rcLines .rcL')].map(l=>({l,item:l.querySelector('.rcI').value.trim(),q:+l.querySelector('.rcQ').value||0,u:l.querySelector('.rcU').value.trim(),t:+l.querySelector('.rcT').value||0,c:l.querySelector('.rcC').value}))}
 function rcSum(){const R=rcRows().filter(r=>r.item&&r.t>0),s=$('rcSum');if(s)s.textContent=R.length?`${R.length} ${R.length===1?'item':'items'} · ${pkr(R.reduce((a,r)=>a+r.t,0))}`:''}
