@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798522419';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798522419"></script><script src="api.js?v=1798522419"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798523436';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798523436"></script><script src="api.js?v=1798523436"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bearly Bakes</title>
@@ -2663,20 +2663,45 @@ async function undo(){
 }
 const setSync=(s,t)=>{$('dot').className='dot '+s;$('sync').textContent=t;const d2=$('dot2'),d3=$('dot3'),s2=$('sync2');if(d2)d2.className='dot '+s;if(d3)d3.className='dot '+s;if(s2)s2.textContent=t};
 const call=(tool,input)=>mcp.callTool(SRV,tool,{spreadsheetId:SID,...input},{cache:false}).then(r=>r.payload);
-const get=range=>call('get_values',{range}).then(p=>(p&&p.values)||[]);
-const put=(range,values)=>call('update_values',{range,values});
-const batch=requests=>call('update_spreadsheet',{requests});
+/* reads asked for together go to the sheet as one request */
+let GQ=null;
+const get1=range=>call('get_values',{range}).then(p=>(p&&p.values)||[]);
+const get=range=>new Promise((res,rej)=>{if(!GQ){const q=GQ={r:[],cb:[]};setTimeout(()=>{GQ=null;flushGets(q)},0)}GQ.r.push(range);GQ.cb.push([res,rej])});
+async function flushGets(q){
+  if(q.r.length===1){get1(q.r[0]).then(q.cb[0][0],q.cb[0][1]);return}
+  try{const p=await call('batch_get',{ranges:q.r});const vr=(p&&p.valueRanges)||[];q.cb.forEach(([res],i)=>res((vr[i]&&vr[i].values)||[]))}
+  catch(e){if(e&&(e.code==='bad_key'||e.code==='locked'||e.code==='not_set_up')){q.cb.forEach(([,rej])=>rej(e));return}q.r.forEach((r,i)=>get1(r).then(q.cb[i][0],q.cb[i][1]))}
+}
+/* saves: the screen changes at once from the local copy, the sheet is written in the background in order */
+const SH_IDX={"Order Tracker":[[1,5,997],[0,3,3]],"Summary":[[2,4,21]],"Cash Book":[[3,4,2000]],"Costing":[[4,3,40]],"Trash":[[5,2,500]],"Game Codes":[[6,2,1000]],"Customers":[[7,4,500]],"Spending":[[8,4,1000]],"Loans":[[9,13,500],[11,4,9]],"Other income":[[10,4,500]]};
+const colN=c=>c.split('').reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0);
+function localPut(range,values){if(!RAW)return false;const m=String(range).match(/^'?(.+?)'?!\$?([A-Z]+)\$?(\d+)/);if(!m)return false;const defs=SH_IDX[m[1]];if(!defs)return false;
+  const c0=colN(m[2])-1,r0=+m[3];let hit=false;
+  values.forEach((row,dr)=>{const R=r0+dr;const d=defs.find(([,a,b])=>R>=a&&R<=b);if(!d)return;let blk=RAW[d[0]];if(!blk){blk=RAW[d[0]]=[]}while(blk.length<=R-d[1])blk.push([]);const tr=blk[R-d[1]]=blk[R-d[1]].slice();(row||[]).forEach((v,dc)=>{if(v===null||v===undefined)return;while(tr.length<c0+dc)tr.push('');tr[c0+dc]=v});hit=true});
+  return hit}
+const SID_IDX=()=>({[OT]:[1,5],[CU]:[7,4],[GC]:[6,2],[TR]:[5,2]});
+function localBatch(reqs){if(!RAW)return false;let hit=false;const mp=SID_IDX();
+  (reqs||[]).forEach(q=>{const x=q.insertRange||q.deleteRange;if(!x||x.shiftDimension!=='ROWS')return;const g=x.range,d=mp[g.sheetId];if(!d||!RAW[d[0]])return;const at=g.startRowIndex+1-d[1],n=g.endRowIndex-g.startRowIndex;if(at<0)return;const blk=RAW[d[0]]=RAW[d[0]].slice();
+    if(q.insertRange){while(blk.length<at)blk.push([]);blk.splice(at,0,...Array.from({length:n},()=>[]))}else blk.splice(at,n);hit=true});
+  return hit}
+let WQ=Promise.resolve(),WN=0,WFAIL=0,reT=0;
+function reRender(){if(reT)return;reT=setTimeout(()=>{reT=0;try{parseRaw(RAW);render()}catch(e){console.warn(e)}},0)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function send(tool,input){WN++;WSEQ++;setSync('busy','Saving…');
+  WQ=WQ.then(async()=>{for(let i=0;i<4;i++){try{await call(tool,input);return}catch(e){if(e&&(e.code==='bad_key'||e.code==='locked'))break;await wait(600*(i+1))}}WFAIL++})
+   .finally(()=>{WN--;if(!WN){if(WFAIL){WFAIL=0;toast('A change didn\'t reach your sheet, so I reloaded it. Please try that again.');}else setSync('ok','Saved · '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));setTimeout(()=>{if(!WN)load()},250)}});
+  return Promise.resolve()}
+const put=(range,values)=>{if(localPut(range,values))reRender();return send('update_values',{range,values})};
+const batch=requests=>{if(localBatch(requests))reRender();return send('update_spreadsheet',{requests})};
+window.addEventListener('beforeunload',e=>{if(WN>0){e.preventDefault();e.returnValue=''}});
 const delRange=(sheetId,row,cols)=>({deleteRange:{range:{sheetId,startRowIndex:row-1,endRowIndex:row,startColumnIndex:0,endColumnIndex:cols},shiftDimension:'ROWS'}});
 const insRange=(sheetId,row,cols)=>({insertRange:{range:{sheetId,startRowIndex:row-1,endRowIndex:row,startColumnIndex:0,endColumnIndex:cols},shiftDimension:'ROWS'}});
 
 /* one sheet read at a time; a call made while one is running waits and then reads fresh */
 let loadP=null,loadNext=null;
 function load(){if(!loadP){loadP=load0().finally(()=>{loadP=null});return loadP}if(!loadNext)loadNext=loadP.catch(()=>{}).then(()=>{loadNext=null;return load()});return loadNext}
-async function load0(){
-  if(!mcp)return;
-  setSync('busy','Reading sheet…');if(!ready)document.body.classList.add('loading');
-  try{
-    const [os,o,ls,l,c,t,gcv,cuv,spv,lnv,inv,lsv]=await Promise.all([get("'Order Tracker'!A3:K3"),get("'Order Tracker'!A5:S997"),get("Summary!A4:B21"),get("'Cash Book'!A4:H2000"),get('Costing!A3:H40'),get('Trash!A2:D500').catch(()=>[]),get("'Game Codes'!A2:J1000").catch(()=>[]),get('Customers!A4:D500').catch(()=>null),get('Spending!A4:I1000').catch(()=>[]),get('Loans!A13:G500').catch(()=>[]),get("'Other income'!A4:E500").catch(()=>[]),get('Loans!A4:D9').catch(()=>[])]);
+function parseRaw(arr){
+    const [os,o,ls,l,c,t,gcv,cuv,spv,lnv,inv,lsv,sav,wov]=arr;
     S.oSum=os[0]||[];S.lSum=finSum(ls);finSrc(spv,lnv,inv,lsv);
     S.o=o.map((r,i)=>({row:OT_FIRST+i,id:(r[0]||'').trim(),date:r[1]||'',name:r[2]||'',qty:num(r[3]),due:num(r[4]),paid:num(r[5]),bal:num(r[6]),status:r[7]||'In process',del:r[8]||'',pay:r[9]||'Unpaid',profit:num(r[10]),note:r[11]||'',phone:String(r[12]||'').trim(),cid:String(r[13]||'').trim(),ful:/^pick/i.test(String(r[14]||''))?'Pick-up':/^deliv/i.test(String(r[14]||''))?'Delivery':'',fee:num(r[15]),addr:String(r[16]||'').trim(),paidOn:String(r[17]||'').trim(),via:String(r[18]||'').trim()})).filter(x=>x.id);
     S.oEnd=S.o.length?Math.max(...S.o.map(x=>x.row))+1:OT_FIRST;
@@ -2696,6 +2721,22 @@ async function load0(){
       if(mode==='menu')S.menu.push({item:a,qty:num(r[1]),cost:num(r[2]),price:num(r[3]),profit:num(r[4])});
       else if(mode==='rec')S.rec.push({mat:r[1]||'',measure:r[2]||'',qpb:num(r[3]),unit:(r[4]||'').trim(),cost:num(r[6]),used:(r[7]||'').trim()});
       else S.mats.push({row:3+i,name:a,type:r[1]||'',pack:r[2]||'',unit:r[3]||'',price:num(r[4]),unitCost:num(r[5]),batches:r[6]||''});});
+
+    S.o.forEach(o=>{o.paid=o.pay==='Paid'?o.due:0;o.bal=o.due-o.paid});
+    S.act=(sav||[]).map(r=>({at:r[0]||'',ev:String(r[1]||''),d:String(r[2]||'')})).filter(x=>x.ev);S.wo=(wov||[]).filter(r=>r[0]).map(r=>({at:r[0]||'',via:r[1]||''}));
+}
+/* every range the owner side reads, fetched in one request; RAW is the local copy that saves patch straight away */
+const RANGES=[["'Order Tracker'!A3:K3",0],["'Order Tracker'!A5:S997",0],["Summary!A4:B21",0],["'Cash Book'!A4:H2000",0],["Costing!A3:H40",0],["Trash!A2:D500",[]],["'Game Codes'!A2:J1000",[]],["Customers!A4:D500",null],["Spending!A4:I1000",[]],["Loans!A13:G500",[]],["'Other income'!A4:E500",[]],["Loans!A4:D9",[]],["'Site Activity'!A2:C20000",[]],["'Website Orders'!A2:B5000",[]]];
+let RAW=null,WSEQ=0;
+async function load0(){
+  if(!mcp)return;
+  if(WN>0)return;
+  setSync('busy',ready?'Checking your sheet…':'Reading sheet…');if(!ready)document.body.classList.add('loading');
+  try{
+    const seq=WSEQ;
+    const arr=await Promise.all(RANGES.map(([r,d])=>d===0?get(r):get(r).catch(()=>d)));
+    if(seq!==WSEQ||WN>0){return}
+    RAW=arr;parseRaw(arr);
     ready=true;S.loadedAt=Date.now();S.cached=false;saveCache();render();setTimeout(cuSync,40);setTimeout(idSync,2500);
     setSync('ok','Live · '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));
     $('notice').classList.remove('on');
@@ -2718,15 +2759,16 @@ async function sheetMoved(){const [o,l,c]=await Promise.all([get("'Order Tracker
   const ls=l.map((r,i)=>[r[0]||'',r[1]||'',4+i]).filter(x=>x[0]||x[1]).map(x=>x.join('~')).join('|'),lm=S.l.filter(x=>x.date||x.part).map(x=>[x.date,x.part,x.row].join('~')).join('|');
   const cs=c?c.map((r,i)=>[String(r[0]||'').trim().toUpperCase(),GC_FIRST+i]).filter(x=>x[0]).map(x=>x.join('@')).join('|'):null,cm=S.codes.map(x=>x.code+'@'+x.row).join('|');
   return os!==om||ls!==lm||(cs!==null&&cs!==cm)}
+let busyP=Promise.resolve();
 async function act(label,fn,undoLabel,doneMsg,action){
   if(!mcp||!ready)return toast('The sheet is not connected yet');
   if(S.cached)return toast('Still getting the latest from your sheet. Try again in a second.');
   if(navigator.onLine===false)return toast('You\'re offline. Try again once the internet is back.');
-  if(busy)return toast('Still saving the last change…');
-  busy=1;setSync('busy',label);let ok=false,moved=false;const g=noGuard;noGuard=false;
-  try{if(!g&&Date.now()-(S.loadedAt||0)>20000&&await sheetMoved()){moved=true;throw new Error('moved')}const u=await fn();ok=true;if(u&&undoLabel){undoStack.push({label:undoLabel,run:u});if(undoStack.length>50)undoStack.shift()}refreshUndo();toast(doneMsg||(undoLabel?undoLabel:'Saved to your sheet'),!!(u&&undoLabel),action);}
+  if(busy)await busyP;
+  let doneB;const busyP0=new Promise(r=>doneB=r);busyP=busyP0;busy=1;let ok=false,moved=false;noGuard=false;
+  try{const u=await fn();ok=true;if(u&&undoLabel){undoStack.push({label:undoLabel,run:u});if(undoStack.length>50)undoStack.shift()}refreshUndo();toast(doneMsg||(undoLabel?undoLabel:'Saved to your sheet'),!!(u&&undoLabel),action);}
   catch(e){if(moved)toast('Your sheet changed somewhere else, so I reloaded it first. Please do that again.');else{fail(e);toast('That change did not save');}}
-  finally{busy=0;await load();}
+  finally{busy=0;doneB();if(!ok)load();else reRender();}
   return ok;
 }
 
@@ -3225,7 +3267,7 @@ const paySel=o=>`<select class="pill ${esc(o.pay)}" data-act="pay" aria-label="P
 const dueK=o=>{if(o.status==='Delivered')return '';const d=daysTo(o.del);return d===null?'':d<0?'late':d===0?'today':d===1?'soon':''};
 const dueTag=o=>{const k=dueK(o);return k?`<span class="due ${k}">${k==='late'?'Late':k==='today'?'Today':'Tomorrow'}</span>`:''};
 const whenTxt=s=>{const d=daysTo(s);if(d===null)return 'No date set';if(d===0)return 'Due today';if(d===1)return 'Due tomorrow';if(d<0)return `Was due ${short(s)}`;return `Due ${short(s)}`};
-const IC={up:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',down:'<path d="M3 7l6 6 4-4 8 8M15 17h6v-6"/>',coin:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>',bag:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',box:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 12h16M12 4v16"/>',avg:'<path d="M4 19h16M7 15l3-4 3 2 4-6"/>',check:'<path d="M5 12l4 4 10-10"/>',truck:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',bake:'<path d="M6 11h12l-1.5 8h-9z"/><path d="M7 11a5 5 0 0 1 10 0"/><path d="M10 14.5v2M14 14.5v2"/>',cash:'<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>'};
+const IC={card:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h3"/>',game:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="14" r="1"/>',send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',up:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',down:'<path d="M3 7l6 6 4-4 8 8M15 17h6v-6"/>',coin:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>',bag:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',box:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 12h16M12 4v16"/>',avg:'<path d="M4 19h16M7 15l3-4 3 2 4-6"/>',check:'<path d="M5 12l4 4 10-10"/>',truck:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',bake:'<path d="M6 11h12l-1.5 8h-9z"/><path d="M7 11a5 5 0 0 1 10 0"/><path d="M10 14.5v2M14 14.5v2"/>',cash:'<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>'};
 const mini=(a,v,ic)=>`<div class="mini"><span class="ic"><svg class="i" viewBox="0 0 24 24">${IC[ic]||''}</svg></span><div><small>${a}</small><b>${esc(v)}</b></div></div>`;
 const stat=(a,v,c)=>`<div class="stat"><small>${a}</small><b class="${c||''}">${esc(v)}</b></div>`;
 
@@ -3264,6 +3306,9 @@ function render(){
   const nd=num(os[8]),up=num(os[9]);
   const nO=O.length,paidO=O.filter(o=>o.due>0),dueAll=paidO.reduce((a,o)=>a+o.due,0);
   $('ovOrders').innerHTML=[mini('Orders',k(nO),'bag'),mini('Brownies sold',k(num(os[3])),'box'),mini('Average order',pkr(paidO.length?dueAll/paidO.length:0),'avg')].join('');
+  {const td=new Date();td.setHours(0,0,0,0);const isT=v=>{const d=v instanceof Date?v:new Date(String(v).replace(/(\d+) (\w+) (\d{4}),/,'$1 $2 $3'));return !isNaN(d)&&d>=td};const A=S.act||[],cnt=ev=>A.filter(x=>x.ev===ev),fmt=(L)=>`${k(L.filter(x=>isT(x.at)).length)} today · ${k(L.length)} total`;
+   const g=cnt('Game played'),best=g.reduce((m,x)=>Math.max(m,num(x.d)),0),ws=S.wo||[];let el=$('ovFun');if(!el){el=document.createElement('div');el.className='minis';el.id='ovFun';el.setAttribute('aria-label','What customers did on the site');$('ovOrders').after(el)}
+   el.innerHTML=[mini('Cards made',fmt(cnt('Card saved')),'card'),mini('Games played',fmt(g)+(best?` · best ${k(best)} m`:''),'game'),mini('Orders sent from the site',`${k(ws.filter(x=>isT(x.at)).length)} today · ${k(ws.length)} total`,'send')].join('')}
   {const op=S.o.filter(o=>o.status!=='Delivered'),lt=op.filter(o=>dueK(o)==='late').length,td=op.filter(o=>dueK(o)==='today').length;$('orderTiles').innerHTML=[mini('Open orders',k(op.length),'bag').replace('<div class="mini"','<div class="mini ot" role="button" tabindex="0" data-of="In process" title="Show orders in process"'),mini('Brownies due',k(op.reduce((a,o)=>a+o.qty,0)),'box').replace('<div class="mini"','<div class="mini ot" role="button" tabindex="0" data-ot="bake" title="Open the bake plan"'),mini(lt?'Late':'Due today',k(lt||td),'check').replace('<div class="mini"',`<div class="mini ot${lt?' bad':td?' warn':''}"`)].join('')}
   $('copyRun').hidden=!td.length;{const cn=S.o.filter(o=>o.status!=='Delivered'&&daysTo(o.del)===1).length;$('copyConf').hidden=!cn;$('copyConf').innerHTML=`<span class="lgL">Confirm tomorrow (${cn})</span><span class="shL">Confirm (${cn})</span>`}$('tdN').textContent=td.length?`${td.length} order${td.length>1?'s':''}`:'';
   $('toDeliver').innerHTML=td.map(o=>`<div class="li ${dueK(o)}" data-id="${esc(o.id)}">${av(o.name)}<div><div class="who">${esc(o.name)} ${dueTag(o)}</div><div class="meta">${o.qty} brownies · ${esc(whenTxt(o.del))}${o.pay!=='Paid'?' · '+esc(o.pay):''}</div></div><div class="r"><span class="amt">${esc(pkr(o.due))}</span>${msgBtn(o,'conf')}<button class="btn sm" data-act="deliver">Delivered</button>${o.pay==='Unpaid'&&o.due>0?'<button class="btn sm alt" data-act="delpaid" aria-label="Delivered and paid"><span class="lgL">Delivered + paid</span><span class="shL">+ Paid</span></button>':''}</div></div>`).join('')||'<div class="empty">Everything is delivered.</div>';
@@ -3803,7 +3848,7 @@ function fair(){return G.simT<=G.real*1.06+.6}
 function winTier(t){if(!fair())return;sfx('gate');G.shake=.2;for(let i=0;i<60;i++)G.parts.push({x:BX+40+Math.random()*200,y:40+Math.random()*80,vx:(Math.random()-.5)*300,vy:-Math.random()*250,t:0,life:1.4,c:['#ff8fab','#ffd34d','#fff','#a3121d','#7ad3b0'][i%5],s:3+Math.random()*3});
   G.banner=2.6;G.bannerTxt=`${t.label.toUpperCase()} WON!`;G.bannerSub=t.pct<15?`Keep going for ${TIERS[t.rank].label}`:'You beat the Legendary Oven. Legend.';
   G.won=t;const name=$('gName').value.trim();if(fnorm(name))grantReward(t,name);else G.pendTier=t.pct}
-function endRun(){const R=G.R;G.over=true;G.run=false;$('gPlay').textContent='Play again';
+function endRun(){const R=G.R;G.over=true;G.run=false;try{window.bbLog&&bbLog('Game played',String(Math.round(R.m||0)))}catch(e){}$('gPlay').textContent='Play again';
   const m=Math.floor(R.m);G.newBest=m>G.best;if(G.newBest){G.best=m;try{localStorage.setItem('bb-bmi-best-r29',m)}catch(e){}}
   $('gScore').textContent=`${k(m)} m`;$('gBest').textContent=`${k(G.best)} m`;sideUpd();gDraw()}
 /* ---- drawing ---- */
@@ -4289,7 +4334,7 @@ setSkin(UI.skin);setIO('CR');$('aDate').value=todayISO();refreshUndo();
 $('gateTry').addEventListener('click',()=>verify());$('gateKey')&&$('gateKey').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();verify()}});
 /* keep the admin side live: re-read the sheet every minute while it's open and idle, and when you come back to the tab */
 setInterval(()=>{const ae=document.activeElement;if(mcp&&verified&&ready&&!busy&&!document.hidden&&!document.querySelector('dialog[open]')&&!(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)))load()},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mcp&&verified&&!busy)load()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mcp&&verified&&!busy&&!WN)load()});setInterval(()=>{if(!document.hidden&&mcp&&verified&&!busy&&!WN&&ready)load()},60000);
 addEventListener('online',()=>{if(verified&&!busy)load()});addEventListener('offline',()=>{if(verified){setSync('bad','Offline');const n=$('notice');n.classList.add('on');n.textContent='You\'re offline, so nothing can save right now. I\'ll reload your sheet as soon as the internet is back.'}});
 let mcpTried=false;
 const afterUse=m=>{mcp=m;mcpTried=true;if(location.hash&&$('gate').classList.contains('on'))verify()};
@@ -5936,6 +5981,8 @@ var vs=document.createElement('script');vs.defer=true;vs.src='/_vercel/insights/
 function adm(){return document.body.classList.contains('admin')||document.querySelector('#gate.on')}
 function send(o){try{if(window.va){if(o.event)va('event',{name:o.path});else va('pageview',{route:o.path,path:BASE+o.path.slice(1)})}}catch(x){}}
 function pv(path,title){if(adm())return;if(seen[path]&&Date.now()-seen[path]<1500)return;seen[path]=Date.now();send({path:path,title:title||path})}
+window.bbLog=function(ev,d){try{if(adm()||!window.BB_API_URL||/^(localhost|127\.)/.test(location.hostname)||navigator.webdriver)return;fetch(window.BB_API_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'log',event:ev,detail:d||''})})}catch(x){}};
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#bcSave'))bbLog('Card saved','')},true);
 window.bbStat={pv:pv,ev:function(n,t){if(!adm())send({path:n,title:t||n,event:true})}};
 var NM={home:'Home',club:'Bear World',help:'Help'};
 setTimeout(function(){var h=location.hash.slice(1);if(!h||h==='shop')pv('/','Home')},900);

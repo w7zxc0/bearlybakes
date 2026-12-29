@@ -14,6 +14,8 @@
 
 var FREE_KM = 2;
 var ORDERS_TAB = 'Website Orders';
+var ACT_TAB = 'Site Activity';
+var ACT_EVENTS = { 'Card saved': 1, 'Game played': 1, 'Order sent': 1 };
 var ORDER_HEAD = ['Received', 'Via', 'Name', 'Phone', 'Fulfilment', 'Address', 'Needed by', 'Total', 'Order message', 'Logged in tracker'];
 
 function doGet() {
@@ -26,6 +28,7 @@ function doPost(e) {
   try {
     if (req.action === 'order') return out(addOrder_(req.order || {}));
     if (req.action === 'fee') return out(fee_(req.lat, req.lng));
+    if (req.action === 'log') return out(logActivity_(req.event, req.detail));
     if (req.action === 'call') { checkKey_(req.key); return out({ payload: callTool_(req.tool, req.input || {}) }); }
     return out({ error: 'unknown_action' });
   } catch (err) {
@@ -61,6 +64,9 @@ function callTool_(tool, input) {
   if (tool === 'update_values') {
     return sheetsApi_('update', id, input.range, input.values);
   }
+  if (tool === 'batch_get') {
+    return sheetsApi_('batchGet', id, input.ranges || []);
+  }
   if (tool === 'update_spreadsheet') {
     return sheetsApi_('batch', id, null, input.requests || []);
   }
@@ -75,6 +81,7 @@ function callTool_(tool, input) {
 function sheetsApi_(op, id, range, data) {
   if (typeof Sheets !== 'undefined') {
     if (op === 'get') return Sheets.Spreadsheets.Values.get(id, range);
+    if (op === 'batchGet') return Sheets.Spreadsheets.Values.batchGet(id, { ranges: range });
     if (op === 'update') return Sheets.Spreadsheets.Values.update({ range: range, values: data }, id, range, { valueInputOption: 'USER_ENTERED' });
     return Sheets.Spreadsheets.batchUpdate({ requests: data }, id);
   }
@@ -82,6 +89,7 @@ function sheetsApi_(op, id, range, data) {
   var opt = { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true, contentType: 'application/json' };
   var url;
   if (op === 'get') { url = base + '/values/' + encodeURIComponent(range); opt.method = 'get'; }
+  else if (op === 'batchGet') { url = base + '/values:batchGet?' + range.map(function (r) { return 'ranges=' + encodeURIComponent(r); }).join('&'); opt.method = 'get'; }
   else if (op === 'update') { url = base + '/values/' + encodeURIComponent(range) + '?valueInputOption=USER_ENTERED'; opt.method = 'put'; opt.payload = JSON.stringify({ range: range, values: data }); }
   else { url = base + ':batchUpdate'; opt.method = 'post'; opt.payload = JSON.stringify({ requests: data }); }
   var r = UrlFetchApp.fetch(url, opt), j = JSON.parse(r.getContentText() || '{}');
@@ -111,6 +119,27 @@ function addOrder_(o) {
     }
     sh.appendRow(row.map(safe_));
     sh.getRange(sh.getLastRow(), 10).insertCheckboxes();
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+
+/* public: one customer action (card saved, game played, order sent) for the Dashboard's fun stats */
+function logActivity_(ev, detail) {
+  ev = clean_(ev, 30);
+  if (!ACT_EVENTS[ev]) fail_('bad_event', 'Unknown event');
+  var cache = CacheService.getScriptCache(), n = Number(cache.get('acts10m') || 0);
+  if (n > 300) return { ok: false };
+  cache.put('acts10m', String(n + 1), 600);
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(ACT_TAB);
+    if (!sh) {
+      sh = ss.insertSheet(ACT_TAB);
+      sh.getRange(1, 1, 1, 3).setValues([['Time', 'Event', 'Details']]).setFontWeight('bold').setBackground('#7a1f3d').setFontColor('#ffffff');
+      sh.setFrozenRows(1); sh.setColumnWidth(1, 170); sh.setColumnWidth(2, 130); sh.setColumnWidth(3, 260);
+      sh.getRange('A:A').setNumberFormat('d mmm yyyy, h:mm am/pm');
+    }
+    sh.appendRow([new Date(), ev, safe_(clean_(detail, 120))]);
   } finally { lock.releaseLock(); }
   return { ok: true };
 }
