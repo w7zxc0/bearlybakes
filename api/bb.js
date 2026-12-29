@@ -37,7 +37,8 @@ async function route(b) {
   if (b.action === 'log') return logAct(b.event, b.detail);
   if (b.action === 'payinfo') return payInfo();
   if (b.action === 'place') return place(b.order || {});
-  if (b.action === 'cancel') return cancel(b.ck);
+  if (b.action === 'cancel') return cancel(b.ck ? { ck: b.ck } : { id: b.id, phone: b.phone });
+  if (b.action === 'mine') return mine(b.cks);
   if (b.action === 'track') return track(b.id, b.phone);
   if (b.action === 'call') { await checkKey(b.key); return { payload: await tool(b.tool, b.input || {}) }; }
   fail('unknown_action');
@@ -217,24 +218,46 @@ async function track(id, phone) {
   if (!o) {
     const t = await db.one(`SELECT data FROM trash WHERE what LIKE $1 ORDER BY rid DESC LIMIT 5`, [`Order ${id} ·%`]);
     for (const x of t) { let d; try { d = JSON.parse(x.data || '{}'); } catch (e) { continue; }
-      if (d && d.cancel && Array.isArray(d.v) && d.v[0] === id && digits(d.v[9]) === digits(phone)) return { ok: true, id, cancelled: true, status: 'Cancelled', reason: String(d.cancel.reason || '').slice(0, 300) }; }
+      if (d && d.cancel && Array.isArray(d.v) && d.v[0] === id && digits(d.v[9]) === digits(phone)) return { ok: true, id, cancelled: true, by: d.cancel.by || 'owner', status: 'Cancelled', reason: d.cancel.by === 'customer' ? '' : String(d.cancel.reason || '').slice(0, 300) }; }
   }
   if (!o || digits(o.phone) !== digits(phone)) { await DB.setting('track_bad', JSON.stringify({ n: (Date.now() - tb.t < 10 * 60e3 ? tb.n : 0) + 1, t: Date.now() })); fail('not_found', 'We could not find that order. Check the number and the WhatsApp number you used.'); }
-  return { ok: true, id: o.order_id, status: o.status, paid: o.payment === 'Paid' || o.payment === 'Free', date: o.delivery_date, ful: o.fulfilment, qty: o.brownies, total: o.amount_due, pay: o.pay_choice };
+  return { ok: true, id: o.order_id, status: o.status, paid: o.payment === 'Paid' || o.payment === 'Free', date: o.delivery_date, ful: o.fulfilment, qty: o.brownies, total: o.amount_due, pay: o.pay_choice, canCancel: o.status === 'Pending' };
 }
 
-/* the customer can take back their own order for 15 minutes, while it is still waiting */
-async function cancel(ck) {
-  ck = clean(ck, 40); if (!/^[a-z0-9]{12,40}$/i.test(ck)) fail('bad_request');
+/* the customer can cancel their own order until it is confirmed; it goes to the trash, so the owner can restore it */
+const khiNow = () => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Karachi', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()).map(x => [x.type, x.value])); return `${p.day} ${p.month} ${p.year} ${p.hour}:${p.minute}`; };
+async function findMine(db, b) {
+  if (b.ck) { const ck = clean(b.ck, 40); if (!/^[a-z0-9]{12,40}$/i.test(ck)) fail('bad_request'); return (await db.one(`SELECT * FROM orders WHERE client_key LIKE $1`, [ck + '|%']))[0]; }
+  let id = clean(b.id, 20).toUpperCase().replace(/\s/g, ''); if (/^\d+$/.test(id)) id = 'BOX-' + id.padStart(3, '0');
+  if (!/^BOX-\d{1,5}$/.test(id) || digits(b.phone).length < 10) fail('bad_request', 'Please add your order number and WhatsApp number');
+  const o = (await db.one(`SELECT * FROM orders WHERE order_id = $1`, [id]))[0];
+  return o && digits(o.phone) === digits(b.phone) ? o : null;
+}
+async function cancel(b) {
   const db = await DB.runner();
-  const r = await db.one(`SELECT rid, order_id, customer_id, client_key, status, payment, proof FROM orders WHERE client_key LIKE $1`, [ck + '|%']);
-  const o = r[0]; if (!o) fail('not_found', 'Order not found');
-  const at = Date.parse(o.client_key.split('|')[1] || ''); if (!(Date.now() - at < 15 * 60e3) || o.status !== 'Pending' || o.payment !== 'Unpaid') fail('too_late', 'Please message us on WhatsApp to change this order');
-  const qs = [[`DELETE FROM orders WHERE rid = $1`, [o.rid]], [`DELETE FROM payment_proofs WHERE order_id = $1`, [o.order_id]],
-    [`DELETE FROM customers WHERE customer_id = $1 AND notes = 'Joined from the website' AND NOT EXISTS (SELECT 1 FROM orders WHERE customer_id = $1 AND rid <> $2)`, [o.customer_id, o.rid]],
-    [`DELETE FROM web_orders WHERE received = $1 AND via = 'Website'`, [o.client_key.split('|')[1] || '']], DB.logChange('customer', 'orders', o.order_id, 'removed', '', 'Cancelled by the customer')];
-  await db.many(qs);
-  return { ok: true, id: o.order_id };
+  const o = await findMine(db, typeof b === 'string' ? { ck: b } : b); if (!o) fail('not_found', 'We could not find that order');
+  if (o.status !== 'Pending') fail('too_late', 'Your order is confirmed, so please message us on WhatsApp to change it');
+  const refund = o.payment === 'Paid' || o.pay_choice === 'Online';
+  const d = { k: 'order', stamp: Date.now(), row: o.pos, v: [o.order_id, o.ordered_on, o.recipient, o.brownies, o.amount_due, o.status, o.delivery_date, o.payment, o.notes, o.phone, o.customer_id, o.fulfilment, o.delivery_fee, o.address, o.paid_on, o.paid_via],
+    x: [o.source, o.pin, o.pay_choice, o.proof, '', o.client_key], cancel: { reason: 'Cancelled by the customer', by: 'customer', at: new Date().toISOString() }, refund, seen: false, log: null };
+  const tp = (await db.one(`SELECT COALESCE(MAX(pos), 1) + 1 AS p FROM trash`))[0].p;
+  await db.many([[`DELETE FROM orders WHERE rid = $1`, [o.rid]],
+    [`INSERT INTO trash (pos, deleted_at, what, amount, data) VALUES ($1, $2, $3, $4, $5)`, [tp, khiNow(), `Order ${o.order_id} · ${o.recipient} · cancelled by the customer`, 'PKR ' + Number(o.amount_due || 0).toLocaleString('en-US'), JSON.stringify(d)]],
+    [`UPDATE codes SET status = 'Unused', order_id = '', customer = '', discount_pkr = '', used_on = '', note = $2 WHERE order_id = $1 AND status = 'Used'`, [o.order_id, `Freed when ${o.order_id} was cancelled`]],
+    DB.logChange('customer', 'orders', o.order_id, 'removed', '', 'Cancelled by the customer')]);
+  return { ok: true, id: o.order_id, refund };
+}
+/* the orders placed from this device, by the keys it kept */
+async function mine(cks) {
+  const db = await DB.runner(); const out = [];
+  for (const k of (Array.isArray(cks) ? cks : []).slice(0, 8)) {
+    const ck = clean(k, 40); if (!/^[a-z0-9]{12,40}$/i.test(ck)) continue;
+    const o = (await db.one(`SELECT order_id, status, payment, delivery_date, fulfilment, brownies, amount_due, pay_choice FROM orders WHERE client_key LIKE $1`, [ck + '|%']))[0];
+    if (o) { out.push({ ck, id: o.order_id, status: o.status, paid: o.payment === 'Paid' || o.payment === 'Free', date: o.delivery_date, ful: o.fulfilment, qty: o.brownies, total: o.amount_due, pay: o.pay_choice, canCancel: o.status === 'Pending' }); continue; }
+    const t = (await db.one(`SELECT data FROM trash WHERE data LIKE $1 ORDER BY rid DESC LIMIT 1`, ['%"' + ck + '|%']))[0];
+    if (t) { try { const d = JSON.parse(t.data); if (d.cancel) out.push({ ck, id: d.v[0], cancelled: true, by: d.cancel.by || 'owner', reason: d.cancel.by === 'customer' ? '' : String(d.cancel.reason || '').slice(0, 300), qty: d.v[3] }); } catch (e) { } }
+  }
+  return { ok: true, orders: out };
 }
 
 /* delivery charge by straight-line distance from the owner's home (the pick-up point) */
