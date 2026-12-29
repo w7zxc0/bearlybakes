@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798556641';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798556641"></script><script src="api.js?v=1798556641"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798557060';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798557060"></script><script src="api.js?v=1798557060"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
@@ -6540,6 +6540,10 @@ const cashLbl=()=>{const c=pw.querySelector('[data-cpay=Cash]');c.textContent=fu
 $('cFulS').addEventListener('click',()=>setTimeout(cashLbl,0));cashLbl();
 post({action:'payinfo'}).then(j=>{PI=j&&j.on?j:null;if(!PI){pw.hidden=true;return}pw.hidden=false;
   $('ckPT').textContent=PI.title||'Send the total to';$('ckPD').textContent=PI.details||'';if(PI.qr){$('ckQR').src=PI.qr;$('ckQR').hidden=false}}).catch(()=>{pw.hidden=true});
+/* Dec 29: online payment says how much to send and lets the customer copy the number */
+{const pi=pw.querySelector('.ckPI>div');if(pi){const amt=document.createElement('p');amt.className='ckPA';amt.innerHTML='Send <b id="ckPAmt"></b> to';pi.prepend(amt);const cp=document.createElement('button');cp.type='button';cp.className='ckCp';cp.textContent='Copy number';pi.append(cp);
+  const sync=()=>{const t=$('cTot');$('ckPAmt').textContent=t?t.textContent.trim():''};sync();const t=$('cTot');if(t)new MutationObserver(sync).observe(t,{childList:true,characterData:true,subtree:true});
+  cp.addEventListener('click',async()=>{const m=String($('ckPD').textContent||'').match(/\+?\d[\d\s-]{7,}\d/);const v=m?m[0].replace(/[\s-]/g,''):String($('ckPD').textContent||'').trim();try{await navigator.clipboard.writeText(v);cp.textContent='Copied'}catch(e){cp.textContent=v}setTimeout(()=>cp.textContent='Copy number',2000)})}}
 $('cPayS').addEventListener('click',e=>{const b=e.target.closest('[data-cpay]');if(!b)return;PAY=b.dataset.cpay;$('cPayS').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('ckOnline').hidden=PAY!=='Online'});
 const shrink=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(f)});
 $('ckUpL').addEventListener('click',e=>{if(e.target.id!=='ckFile')$('ckFile').click()});$('ckUpL').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('ckFile').click()}});
@@ -6581,6 +6585,24 @@ function openTrack(id,ph){const m=modal(`<h3>Track your order</h3><div class="ck
   const go=async()=>{const r=m.querySelector('#ckTrackR');r.textContent='Checking…';try{const j=await post({action:'track',id:m.querySelector('#ckTI').value,phone:m.querySelector('#ckTP').value});r.innerHTML=j.error?`<p>${esc(j.message||'We could not find that order.')}</p>`:trackHTML(j);const cx=r.querySelector('[data-tcx]');if(cx)cx.addEventListener('click',async()=>{if(cx.dataset.sure!=='1'){cx.dataset.sure='1';cx.textContent=j.keepPay?'Tap again to cancel. Today’s brownies are already baked, so the payment isn’t refunded':'Tap again to cancel '+j.id;return}cx.textContent='Cancelling…';const mk=mineGet().find(x=>x.id===j.id);try{const k=await post(mk&&mk.ck?{action:'cancel',ck:mk.ck}:{action:'cancel',id:j.id,phone:m.querySelector('#ckTP').value});if(k.error){cx.textContent=k.message||'Couldn’t cancel. Message us on WhatsApp';return}r.innerHTML=trackHTML({id:j.id,cancelled:true,by:'customer'})+(k.refund?'<p class="ckSm">We’ll send your payment back and message you on WhatsApp.</p>':k.kept?'<p class="ckSm">Your brownies were already baked for today, so the payment isn’t refunded.</p>':'');mineDraw()}catch(e){cx.textContent='Couldn’t cancel. Try again'}})}catch(e){r.innerHTML='<p>We could not check right now. Please try again.</p>'}};
   m.querySelector('#ckTG').addEventListener('click',go);if(id&&ph)go()}
 window.bbTrack=openTrack;
+
+/* Dec 29: Your orders, from the Track order button in the menu: every order from this device with its full status, plus a lookup for any other order */
+function ordCard(j){const tot=Number(String(j.total||'').replace(/[^0-9.]/g,''))||0,pkr=v=>'PKR '+Math.round(v).toLocaleString('en-US');let h=trackHTML(j);
+  if(!j.cancelled&&tot){const pl=`<p class="ckSm ckOT">${esc(pkr(tot))} · ${j.paid?'paid':j.pay==='Online'?'paid online, we’re checking it':j.ful==='Pick-up'?'cash on pick-up':j.ful==='Hand-over'?'cash on hand-over':'cash on delivery'}</p>`;const k=h.indexOf('</p>');h=k>0?h.slice(0,k+4)+pl+h.slice(k+4):pl+h}
+  return `<div class="ckOC" data-oid="${esc(j.id)}">${h}</div>`}
+const ordPast=o=>o.cancelled||o.status==='Delivered';
+function ordRow(o){return `<div class="ckOP"><b>${esc(o.id)}</b><span>${o.cancelled?(o.by==='customer'?'You cancelled it':'Cancelled'):o.ful==='Pick-up'?'Picked up':o.ful==='Hand-over'?'Handed over':'Delivered'}</span></div>`}
+function ordWire(box,j,how){const cx=box.querySelector('[data-tcx]');if(!cx)return;cx.addEventListener('click',async()=>{if(cx.dataset.sure!=='1'){cx.dataset.sure='1';cx.textContent=j.keepPay?'Tap again to cancel. Today’s brownies are already baked, so the payment isn’t refunded':'Tap again to cancel '+j.id;return}
+  cx.textContent='Cancelling…';try{const k=await post(how());if(k.error){cx.textContent=k.message||'Couldn’t cancel. Message us on WhatsApp';return}
+  box.innerHTML=trackHTML({id:j.id,cancelled:true,by:'customer'})+(k.refund?'<p class="ckSm">We’ll send your payment back and message you on WhatsApp.</p>':k.kept?'<p class="ckSm">Your brownies were already baked for today, so the payment isn’t refunded.</p>':'');mineDraw();ordBadge()}catch(e){cx.textContent='Couldn’t cancel. Try again'}})}
+function ordBadge(){const n=window.bbActiveN||0;document.querySelectorAll('.trkN').forEach(b=>{b.hidden=!n;b.textContent=n})}
+function openOrders(){let l={};try{l=JSON.parse(localStorage.getItem('bb-last')||'{}')||{}}catch(e){}const mine=mineGet().filter(x=>x&&x.ck);
+  const m=modal(`<h3>Your orders</h3><div id="ckOL" class="ckOL">${mine.length?'<p class="ckSm">Checking…</p>':'<p class="ckSm">Orders you place on this phone or laptop show up here.</p>'}</div><h4 class="ckOH">Track another order</h4><div class="ckTrack"><div class="nxF2"><input class="fld" id="ckTI" placeholder="Order number, e.g. BOX-024"><input class="fld" id="ckTP" type="tel" inputmode="tel" placeholder="WhatsApp number" value="${esc(l.phone||'')}"></div><div class="ckBtns" style="margin-top:12px"><button type="button" class="ckP" id="ckTG">Check status</button></div><div id="ckTrackR" aria-live="polite"></div></div><div class="ckBtns" style="margin-top:10px"><button type="button" class="ckL" data-ckx>Close</button></div>`);
+  if(mine.length)post({action:'mine',cks:mine.map(x=>x.ck)}).then(j=>{const L=m.querySelector('#ckOL');const os=(j&&j.orders)||[];if(!os.length){L.innerHTML='<p class="ckSm">No orders on this device yet.</p>';return}
+    const now=os.filter(o=>!ordPast(o)),past=os.filter(ordPast);L.innerHTML=(now.length?now.map(ordCard).join(''):'<p class="ckSm">Nothing on the way right now.</p>')+(past.length?`<h4 class="ckOH">Earlier</h4>${past.map(ordRow).join('')}`:'');now.forEach(o=>{const box=L.querySelector(`[data-oid="${CSS.escape(o.id)}"]`);if(box)ordWire(box,o,()=>({action:'cancel',ck:o.ck}))})}).catch(()=>{m.querySelector('#ckOL').innerHTML='<p class="ckSm">We could not check right now. Please try again.</p>'});
+  const go=async()=>{const r=m.querySelector('#ckTrackR');r.textContent='Checking…';const ph=m.querySelector('#ckTP').value;try{const j=await post({action:'track',id:m.querySelector('#ckTI').value,phone:ph});if(j.error){r.innerHTML=`<p>${esc(j.message||'We could not find that order.')}</p>`;return}r.innerHTML=ordCard(j);ordWire(r.firstElementChild,j,()=>({action:'cancel',id:j.id,phone:ph}))}catch(e){r.innerHTML='<p>We could not check right now. Please try again.</p>'}};
+  m.querySelector('#ckTG').addEventListener('click',go);m.querySelector('#ckTI').addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
+window.bbOrders=openOrders;window.bbOrdBadge=ordBadge;
 /* ---------- your orders on this device ---------- */
 function mineGet(){try{return JSON.parse(localStorage.getItem('bb-mine')||'[]')||[]}catch(e){return []}}
 function mineAdd(x){try{localStorage.setItem('bb-mine',JSON.stringify([x,...mineGet().filter(y=>y.id!==x.id)].slice(0,8)))}catch(e){}mineDraw()}
@@ -6588,17 +6610,17 @@ const mineSt=j=>j.cancelled?['Cancelled','cx']:j.status==='Delivered'?[j.ful==='
 let mineSeq=0;
 function mineDraw(){const l=mineGet().filter(x=>x&&x.ck);let el=$('ckMine');if(!l.length){if(el)el.hidden=true;return}
   const hero=document.querySelector('.nxHero');if(!el){if(!hero)return;el=document.createElement('section');el.id='ckMine';el.className='ckMine';el.setAttribute('aria-label','Your orders');hero.before(el);
-    el.addEventListener('click',e=>{const b=e.target.closest('[data-mid]');if(b){const x=mineGet().find(y=>y.id===b.dataset.mid);openTrack(b.dataset.mid,x?x.phone:'')}})}
+    el.addEventListener('click',e=>{const b=e.target.closest('[data-mid]');if(b)openOrders()})}
   const my=++mineSeq;post({action:'mine',cks:l.map(x=>x.ck)}).then(j=>{if(my!==mineSeq||!j||!j.orders)return;const now=Date.now(),by={};j.orders.forEach(o=>by[o.ck]=o);
     const keep=l.filter(x=>{const o=by[x.ck];return o&&!(((o.cancelled)||o.status==='Delivered')&&now-(x.at||0)>5*864e5)});
     try{localStorage.setItem('bb-mine',JSON.stringify(keep))}catch(e){}
-    const show=keep.slice(0,3).map(x=>by[x.ck]);if(!show.length){el.hidden=true;return}
+    const show=keep.map(x=>by[x.ck]).filter(o=>o&&!o.cancelled&&o.status!=='Delivered').slice(0,3);window.bbActiveN=show.length;if(window.bbOrdBadge)window.bbOrdBadge();if(!show.length){el.hidden=true;return}
     el.innerHTML=`<h2>Your orders</h2>${show.map(o=>{const [t,c]=mineSt(o);return `<button type="button" class="ckMo" data-mid="${esc(o.id)}"><b>${esc(o.id)}</b><span>${esc(o.qty)} brownies</span><i class="${c}">${t}</i></button>`}).join('')}`;el.hidden=false}).catch(()=>{})}
 setTimeout(mineDraw,400);document.addEventListener('visibilitychange',()=>{if(!document.hidden)mineDraw()});
 /* a tracking link: ?track=BOX-024 */
 {const t=new URLSearchParams(location.search).get('track');if(t){let l={};try{l=JSON.parse(localStorage.getItem('bb-last')||'{}')||{}}catch(e){}const x=mineGet().find(y=>y.id===t.toUpperCase());setTimeout(()=>openTrack(t.toUpperCase(),(x&&x.phone)||l.phone||''),300)}}
 /* a Track order link on Help */
-{const h=document.querySelector('#sFaq');if(h&&!$('ckTrackC')){const c=document.createElement('button');c.type='button';c.id='ckTrackC';c.className='nxBtn proGhost ckTrackBtn';c.textContent='Track an order';c.addEventListener('click',()=>{let l={};try{l=JSON.parse(localStorage.getItem('bb-last')||'{}')||{}}catch(e){}openTrack('',l.phone||'')});const t=h.querySelector('h2');(t||h.firstChild)&&(t?t.after(c):h.prepend(c))}}
+{const h=document.querySelector('#sFaq');if(h&&!$('ckTrackC')){const c=document.createElement('button');c.type='button';c.id='ckTrackC';c.className='nxBtn proGhost ckTrackBtn';c.textContent='Track an order';c.addEventListener('click',()=>openOrders());const t=h.querySelector('h2');(t||h.firstChild)&&(t?t.after(c):h.prepend(c))}}
 })();
 </script>
 <style>
@@ -6795,7 +6817,13 @@ html body:not(.admin) .ckTrackBtn{margin:0 0 16px!important;min-height:46px}
 <style id="bbTidy">
 /* Dec 29 tidy: one figure in one place, nothing over the content, nothing cut off */
 html body.admin #moneyTiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-html body.admin #overview #sgDash{grid-area:s;justify-self:end;align-self:center;width:auto!important;margin:0!important;padding:10px 18px!important;white-space:nowrap}
+/* the greeting card keeps everything: date, since you last looked, and the running totals */
+html body.admin.admin.admin.admin #overview #hSince{display:block!important}
+html body.admin.admin.admin.admin #overview #hSince .hsA{display:flex!important;justify-content:flex-end;margin-bottom:10px}
+html body.admin.admin.admin.admin #overview #hSince .hsB{display:grid!important}
+html body.admin.admin.admin.admin #overview #helloD{display:block!important}
+html body.admin #overview #sgDash{justify-self:start;width:auto!important;margin:12px 0 0!important;padding:10px 18px!important;white-space:nowrap}
+@media(min-width:1101px){html body.admin #overview #sgDash{grid-column:1;grid-row:4}}
 html body.admin .f5Tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 html body.admin .f5Tiles>[data-fin=ln]{display:none!important}
 @media(max-width:700px){html body.admin .f5Tiles{grid-template-columns:1fr!important}}
@@ -6811,7 +6839,9 @@ html body.admin .akHd .akSave{position:static!important;margin-left:auto}
 html body.admin .akHd small{white-space:nowrap}
 @media(min-width:1280px) and (min-height:800px){html body.admin #bb2Layer{left:0!important;right:auto!important;width:250px!important;bottom:200px!important;height:190px!important}}
 @media(min-width:1280px) and (max-height:799px){html body.admin #bb2Layer{display:none!important}}
-.ckTrackHome{display:inline-block;margin-top:14px;background:transparent!important;box-shadow:none!important;border:0;padding:4px 2px;font:700 14px var(--sans);color:#840000;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ckPA{margin:0 0 4px;font:600 14px var(--sans);color:#3a2420}.ckPA b{display:inline!important;color:#840000;font-weight:800}.ckCp{margin-top:8px;padding:6px 14px;border-radius:999px;border:1.5px solid rgba(132,0,0,.25);background:#fff;font:700 13px var(--sans);color:#840000;cursor:pointer}
+.trkN{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:999px;background:#840000;color:#fff;font:800 11px var(--sans);vertical-align:1px}.trkN[hidden]{display:none}
+.ckOL{display:grid;gap:10px;margin:4px 0 6px;text-align:left}.ckOC{text-align:left;padding:12px 14px;border-radius:16px;background:#fffaf5;border:1.5px solid rgba(132,0,0,.12)}.ckOT{margin:2px 0 8px!important;font-weight:700}.ckOP{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(132,0,0,.05);font:500 14px var(--sans)}.ckOP span{color:#8a5e66}.ckOH{margin:14px 0 8px;font:700 16px var(--disp,inherit);color:#840000}
 </style>
 <script id="bbTidyJs">
 (function(){
@@ -6819,8 +6849,8 @@ html body.admin .akHd small{white-space:nowrap}
 function wk(){document.querySelectorAll('#moneyTiles .tile').forEach(t=>{const b=t.querySelector('b'),s=t.querySelector('small');if(!b||!s||s.textContent.trim()!=='Orders this week')return;const m=b.textContent.match(/^(\d+)\s*\(last week (\d+)\)$/);if(!m)return;b.textContent=m[1];let i=t.querySelector('i');if(!i){i=document.createElement('i');t.appendChild(i)}i.textContent=m[2]+' last week'})}
 /* Orders: "1 brownie", not "1 brownies" */
 function one(){document.querySelectorAll('body.admin small,body.admin .sub').forEach(el=>{if(el.childElementCount===0&&/(^|\D)1 brownies\b/.test(el.textContent))el.textContent=el.textContent.replace(/(^|\D)1 brownies\b/g,'$11 brownie')})}
-/* Home: Track an order under the hero buttons */
-function trk(){if(document.getElementById('ckTrackHome'))return;const g=document.querySelector('.nxHero .proGhost');if(!g)return;const b=document.createElement('button');b.type='button';b.id='ckTrackHome';b.className='ckTrackHome';b.textContent='Track an order';b.addEventListener('click',()=>{let l={};try{l=JSON.parse(localStorage.getItem('bb-last')||'{}')||{}}catch(e){}if(window.bbTrack)window.bbTrack('',l.phone||'')});const row=g.parentElement;row.after(b)}
+/* Track order in the menu, next to Help, on every page and every screen size */
+function trk(){[['.navShop','pgT'],['.bbPg','']].forEach(([sel,cl])=>{const n=document.querySelector(sel);if(!n||n.querySelector('.trkB'))return;const h=n.querySelector('[data-pg=help]');if(!h)return;const b=document.createElement('button');b.type='button';b.className=(cl?cl+' ':'')+'trkB';b.innerHTML=(cl?'Track order':'Track')+'<span class="trkN" hidden></span>';b.addEventListener('click',e=>{e.stopPropagation();if(window.bbOrders)window.bbOrders()});h.before(b)});if(window.bbOrdBadge)window.bbOrdBadge()}
 function mm(){const m=document.querySelector('[data-mm=oldbooks]');if(m&&m.hidden)m.hidden=false}
 let q=0;try{mm()}catch(e){}const run=()=>{q=0;try{mm()}catch(e){}try{wk()}catch(e){}try{one()}catch(e){}try{trk()}catch(e){}};
 new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true});run();

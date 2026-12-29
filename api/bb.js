@@ -255,8 +255,8 @@ async function mine(cks) {
   const db = await DB.runner(); const out = [];
   for (const k of (Array.isArray(cks) ? cks : []).slice(0, 8)) {
     const ck = clean(k, 40); if (!/^[a-z0-9]{12,40}$/i.test(ck)) continue;
-    const o = (await db.one(`SELECT order_id, status, payment, delivery_date, fulfilment, brownies, amount_due, pay_choice FROM orders WHERE client_key LIKE $1`, [ck + '|%']))[0];
-    if (o) { out.push({ ck, id: o.order_id, status: o.status, paid: o.payment === 'Paid' || o.payment === 'Free', date: o.delivery_date, ful: o.fulfilment, qty: o.brownies, total: o.amount_due, pay: o.pay_choice, canCancel: o.status === 'Pending' }); continue; }
+    const o = (await db.one(`SELECT order_id, status, payment, delivery_date, ordered_on, fulfilment, brownies, amount_due, pay_choice FROM orders WHERE client_key LIKE $1`, [ck + '|%']))[0];
+    if (o) { out.push({ ck, id: o.order_id, status: o.status, paid: o.payment === 'Paid' || o.payment === 'Free', date: o.delivery_date, ful: o.fulfilment, qty: o.brownies, total: o.amount_due, pay: o.pay_choice, canCancel: o.status === 'Pending', keepPay: (o.payment === 'Paid' || o.pay_choice === 'Online') && keepsPay(o) }); continue; }
     const t = (await db.one(`SELECT data FROM trash WHERE data LIKE $1 ORDER BY rid DESC LIMIT 1`, ['%"' + ck + '|%']))[0];
     if (t) { try { const d = JSON.parse(t.data); if (d.cancel) out.push({ ck, id: d.v[0], cancelled: true, by: d.cancel.by || 'owner', reason: d.cancel.by === 'customer' ? '' : String(d.cancel.reason || '').slice(0, 300), qty: d.v[3] }); } catch (e) { } }
   }
