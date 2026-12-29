@@ -1,8 +1,8 @@
 # Bearly Bakes website
 
-The Bearly Bakes shop and owner dashboard, served free by GitHub Pages at **https://w7zxc0.github.io/bearlybakes/** and, once imported, by Vercel at the project's `.vercel.app` address. Every push to `main` updates both. All paths are relative, so the site works at a domain root or in a sub-folder.
+The Bearly Bakes shop and owner dashboard, hosted free on Vercel at **https://bearlybakes.vercel.app/**. Every push to `main` deploys automatically. All paths are relative, so the site also works in a sub-folder.
 
-Visit counts: GoatCounter (w7zxc0.goatcounter.com), Google Analytics (G-16T57N6QZ0) and, on Vercel only, Vercel Web Analytics (turn it on in the Vercel project's Analytics tab). None of them count the owner side.
+Visit counts: Vercel Web Analytics (project Analytics tab). It never counts the owner side.
 
 ## How it fits together
 
@@ -22,8 +22,8 @@ Edit any file here (on github.com or by pushing) and the live site updates withi
    - `PICKUP_ADDR`: the pick-up address used in confirmation messages (optional).
 3. **Deploy:** Deploy > New deployment > Web app. Execute as **Me**, access **Anyone**. Allow the permissions Google asks for, then copy the web app link (it ends in `/exec`).
 4. **Link it:** paste that link into `config.js` and commit.
-5. **Publish:** Settings > Pages: deploy from the `main` branch, root folder, and tick **Enforce HTTPS**.
-6. **Own domain later (optional):** buy one, add it in Settings > Pages > Custom domain, then add GitHub's four `A` records (`185.199.108.153` to `185.199.111.153`) and a `CNAME` for `www` pointing to `w7zxc0.github.io.` at the registrar.
+5. **Publish:** the repo is imported into Vercel (project `bearlybakes`, preset Other, no build). Pushing to `main` redeploys.
+6. **Own domain later (optional):** add it in the Vercel project's Domains tab and follow the DNS records it shows.
 
 ## Day to day
 

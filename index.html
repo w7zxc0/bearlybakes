@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798522069';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798522069"></script><script src="api.js?v=1798522069"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798522419';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798522419"></script><script src="api.js?v=1798522419"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bearly Bakes</title>
-<link rel="canonical" id="bbCanon" href="https://w7zxc0.github.io/bearlybakes/"><script>try{document.getElementById("bbCanon").href=location.origin+location.pathname.replace(/[^/]*$/,"")}catch(e){}</script>
+<link rel="canonical" id="bbCanon" href="https://bearlybakes.vercel.app/"><script>try{document.getElementById("bbCanon").href=location.origin+location.pathname.replace(/[^/]*$/,"")}catch(e){}</script>
 <meta name="claude:search" content="The Bearly Bakes website for a small home brownie bakery. Customers see the menu with photos and prices, build an order and send it on WhatsApp or Instagram. The owner signs into an admin side with a dashboard, orders, finances, costing and a codes page, all saved to the bakery's Google Sheet.">
 <meta name="description" content="Fudgy brownies with a crackly top from Bearly Bakes. See the menu, order on WhatsApp or Instagram.">
 <meta name="theme-color" content="#fbeee6">
@@ -5931,14 +5931,12 @@ body:not(.admin) #bb2Skip:hover{border-color:rgba(255,244,240,.8)!important;colo
 if(/\.vercel\.app$/.test(location.hostname)||window.BB_VERCEL){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
 va('beforeSend',function(e){return document.body.classList.contains('admin')||document.querySelector('#gate.on')?null:e});
 var vs=document.createElement('script');vs.defer=true;vs.src='/_vercel/insights/script.js';vs.dataset.disableAutoTrack='1';document.head.appendChild(vs)}</script>
-<script id="bbStats">/* GoatCounter visit counts (w7zxc0.goatcounter.com). Customer pages only, never the owner side. */
-window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-16T57N6QZ0',{send_page_view:false});
-(function(){var Q=[],seen={};var BASE=location.pathname.replace(/[^/]*$/,'');var GD='ga-disable-G-16T57N6QZ0';function gaOff(){window[GD]=!!adm()}new MutationObserver(gaOff).observe(document.body,{attributes:true,attributeFilter:['class']});gaOff();
+<script id="bbStats">/* Visit counts for Vercel Web Analytics. Customer pages only, never the owner side. */
+(function(){var Q=[],seen={};var BASE=location.pathname.replace(/[^/]*$/,'');
 function adm(){return document.body.classList.contains('admin')||document.querySelector('#gate.on')}
-function send(o){var g=window.goatcounter;if(g&&g.count)g.count(o);else Q.push(o);try{if(window.va){if(o.event)va('event',{name:o.path});else va('pageview',{route:o.path,path:BASE+o.path.slice(1)})}}catch(x){}try{if(o.event)gtag('event',o.path.replace(/-/g,'_'),{event_label:o.title});else gtag('event','page_view',{page_title:o.title,page_location:location.origin+BASE+o.path.slice(1),page_path:BASE+o.path.slice(1)})}catch(x){}}
+function send(o){try{if(window.va){if(o.event)va('event',{name:o.path});else va('pageview',{route:o.path,path:BASE+o.path.slice(1)})}}catch(x){}}
 function pv(path,title){if(adm())return;if(seen[path]&&Date.now()-seen[path]<1500)return;seen[path]=Date.now();send({path:path,title:title||path})}
 window.bbStat={pv:pv,ev:function(n,t){if(!adm())send({path:n,title:t||n,event:true})}};
-var t=setInterval(function(){var g=window.goatcounter;if(g&&g.count){clearInterval(t);Q.splice(0).forEach(function(o){g.count(o)})}},400);setTimeout(function(){clearInterval(t)},30000);
 var NM={home:'Home',club:'Bear World',help:'Help'};
 setTimeout(function(){var h=location.hash.slice(1);if(!h||h==='shop')pv('/','Home')},900);
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-pg],a[data-pg],[data-scroll="sOrder"],#waBtn,#igBtn');if(!b)return;
@@ -5949,7 +5947,5 @@ var gs=document.getElementById('gJump'),gl=document.getElementById('gSlide'),pg=
 function gp(){if(!played){played=1;bbStat.ev('game-played','Played Bearly Made It')}}
 [gs,gl,pg].forEach(function(x){x&&x.addEventListener('pointerdown',gp)});
 })();</script>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-16T57N6QZ0"></script>
-<script data-goatcounter="https://w7zxc0.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
