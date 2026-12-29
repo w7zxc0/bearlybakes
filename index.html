@@ -1,13 +1,24 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798530249';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798530249"></script><script src="api.js?v=1798530249"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<head><script id="bbVer">window.BB_V='1798538195';(function(){try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(function(){})}catch(e){}})();</script><script src="config.js?v=1798538195"></script><script src="api.js?v=1798538195"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
 <link rel="canonical" id="bbCanon" href="https://bearlybakes.vercel.app/"><script>try{document.getElementById("bbCanon").href=location.origin+location.pathname.replace(/[^/]*$/,"")}catch(e){}</script>
-<meta name="claude:search" content="The Bearly Bakes website for a small home brownie bakery. Customers see the menu with photos and prices, build an order and send it on WhatsApp or Instagram. The owner signs into an admin side with a dashboard, orders, finances, costing and a codes page, all saved to the bakery's Google Sheet.">
+<meta name="claude:search" content="The Bearly Bakes website for a small home brownie bakery. Customers see the menu with photos and prices, build an order and send it on WhatsApp or Instagram. The owner signs into an admin side with a dashboard, orders, finances, costing and a codes page, all saved to the bakery's own database.">
 <meta name="description" content="Fudgy brownies with a crackly top from Bearly Bakes. See the menu, order on WhatsApp or Instagram.">
 <meta name="theme-color" content="#fbeee6">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bearly Bakes">
+<meta property="og:title" content="Bearly Bakes · Fudgy brownies with a crackly top">
+<meta property="og:description" content="Small-batch brownies baked to order in Karachi. Order online on WhatsApp or Instagram.">
+<meta property="og:image" content="https://bearlybakes.vercel.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://bearlybakes.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="icon-180.png">
+
 <link rel="icon" type="image/png" href="icon-64.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="artifact-thumbnail" href="thumb.png">
@@ -3198,7 +3209,7 @@ function renderAnalytics(){if(!$('anKs'))return;anShow();
   $('anKo').innerHTML=[anKpi('Orders',k(O.length),`${O.filter(o=>o.status!=='Delivered').length} still to deliver`),anKpi('Brownies',k(q),`${(q/(O.length||1)).toFixed(1)} per order`),anKpi('Average order',pkr(paidO.length?Math.round(paidO.reduce((a,o)=>a+o.due,0)/paidO.length):0),'free orders left out'),anKpi('Notice people give',lead.length?`${(lead.reduce((a,b)=>a+b,0)/lead.length).toFixed(1)} days`:'–','from ordering to delivery')].join('');
   const oW={};O.forEach(o=>{const d=parseD(o.date);if(!d)return;const kk=wkK(d);const b=oW[kk]=oW[kk]||{n:0,q:0};b.n++;b.q+=o.qty});const ow=Object.keys(oW).map(Number);
   if(ow.length){const st=Math.min(...ow),en=Math.max(cw,...ow),cols=[];for(let kk=Math.max(st,en-7*9);kk<=en;kk+=7)cols.push([wkL(kk),(oW[kk]||{}).n||0,`${(oW[kk]||{}).q||0} brownies`,kk===cw]);$('anOw').innerHTML=anV(cols)}else $('anOw').innerHTML='<div class="empty">No orders yet.</div>';
-  const sz={};O.forEach(o=>{const l=o.qty===12?'Batch of 12 (two boxes)':o.qty===6?'Batch of 6':o.qty===1?'One brownie':o.qty>12?'Custom, more than 12':'Custom, other amounts';sz[l]=(sz[l]||0)+1});
+  const sz={};O.forEach(o=>{const l=o.qty===12?'12 brownies (2 boxes)':o.qty===6?'Box of 6':o.qty===1?'One brownie':o.qty>12?'Custom, more than 12':'Custom, other amounts';sz[l]=(sz[l]||0)+1});
   $('anSz').innerHTML=anH(Object.entries(sz).sort((a,b)=>b[1]-a[1]).map(([l,v])=>[esc(l),v,`${Math.round(v/(O.length||1)*100)}%`]),v=>`${v} order${v===1?'':'s'}`);
   const DN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],dy=[0,0,0,0,0,0,0];O.forEach(o=>{const d=parseD(o.date);if(d)dy[(d.getDay()+6)%7]++});
   $('anDay').innerHTML=anV(DN.map((n,i)=>[n.slice(0,3),dy[i],'',false]));
@@ -3235,7 +3246,7 @@ function renderAnalytics(){if(!$('anKs'))return;anShow();
        const ticks=[0,.5,1].map(f=>Math.round(mx*f/500)*500),lab=[P2[0][0],new Date((tA+tB)/2),now].map(t=>`${t.getDate()} ${MON[t.getMonth()]}`);
        $('anRun').innerHTML=`<svg class="anRunS" viewBox="0 0 ${W} ${H}" role="img" aria-label="Running total of sales">${ticks.map(v=>`<line x1="${pad}" x2="${W-pad}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${pad-6}" y="${Y(v)+4}" text-anchor="end">${v>=1000?(v/1000)+'k':v}</text>`).join('')}<path d="${d} L${X(+now).toFixed(1)} ${Y(0)} Z" class="ar"/><path d="${d}" class="ln"/><circle cx="${X(+now)}" cy="${Y(run)}" r="5" class="dt"/>${lab.map((l,i)=>`<text x="${[pad,W/2,W-pad][i]}" y="${H-6}" text-anchor="${['start','middle','end'][i]}">${esc(l)}</text>`).join('')}</svg>`}else $('anRun').innerHTML='<div class="empty">No sales yet.</div>'}
     /* sales by size (orders) */
-    {const lab=q=>q===1?'Single brownie':q===6?'Batch of 6':q===12?'Batch of 12':q>12?'Bigger orders (13+)':'Other amounts',sz={};O.filter(o=>o.due>0).forEach(o=>{const l=lab(o.qty);sz[l]=sz[l]||{v:0,n:0};sz[l].v+=o.due-(o.fee||0);sz[l].n++});const tt=Object.values(sz).reduce((a,b)=>a+b.v,0)||1;
+    {const lab=q=>q===1?'Single brownie':q===6?'Box of 6':q===12?'12 brownies (2 boxes)':q>12?'Bigger orders (13+)':'Other amounts',sz={};O.filter(o=>o.due>0).forEach(o=>{const l=lab(o.qty);sz[l]=sz[l]||{v:0,n:0};sz[l].v+=o.due-(o.fee||0);sz[l].n++});const tt=Object.values(sz).reduce((a,b)=>a+b.v,0)||1;
      $('anSs').innerHTML=anH(Object.entries(sz).sort((a,b)=>b[1].v-a[1].v).map(([l,b])=>[esc(l),b.v,`${b.n} order${b.n>1?'s':''} · ${Math.round(b.v/tt*100)}%`]),pkr)}
     /* billed vs collected */
     {const bill=O.reduce((a,o)=>a+o.due,0),col=O.reduce((a,o)=>a+o.paid,0),fees=O.reduce((a,o)=>a+(o.fee||0),0),owe=bill-col;
@@ -4756,7 +4767,7 @@ const mo=new MutationObserver(oUpd);document.querySelectorAll('#ob output[data-o
 </script>
 <script id="bbPrc">
 window.bbPrcDraw=(cpb)=>{const g=document.getElementById('prcG');if(!g)return;const lp=q=>q<12?q*200:bbBulk(q),Q=[13,18,19,24,30,31,40,50,51,60],mx=lp(60),f=v=>'PKR '+Math.round(v).toLocaleString('en-US');g.innerHTML='<div class="prcR prcH"><div>Order</div><div></div><span>Price</span>'+(cpb?'<span>Costs</span><span>Keeps</span>':'')+'</div>'+Q.map(q=>{const v=lp(q),c=cpb?q*cpb:0;return `<div class="prcR cus${cpb?' wc':''}"><div><b>${q} brownies</b><small>${f(v/q)} each</small></div><div class="prcB"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><span>${f(v)}</span>${cpb?`<span class="prC">${f(c)}</span><span class="prK">${f(v-c)}</span>`:''}</div>`}).join('')+(cpb?'<p class="prcN">Costs use what one brownie costs in a batch of 12, so treat them as close estimates.</p>':'')};
-{const g=document.getElementById('prcG');if(g){const lp=q=>q<12?q*200:bbBulk(q),Q=[1,6,12,18,19,24,30,31,40,50,51,60],mx=lp(60),f=v=>'PKR '+v.toLocaleString('en-US');g.innerHTML=Q.map(q=>{const v=lp(q),k=q===1||q===6||q===12?'std':q>12?'cus':'',nm=q===1?'Single':q===6?'Batch of 6':q===12?'Batch of 12':q+' brownies';return `<div class="prcR ${k}"><div><b>${nm}</b><small>${f(Math.round(v/q))} each</small></div><div class="prcB"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><span>${f(v)}</span></div>`}).join('')+'<div class="prcK"><span><i style="background:var(--amber)"></i>Standard sizes</span><span><i style="background:var(--green)"></i>Over 12, bulk rate</span></div>'}}
+{const g=document.getElementById('prcG');if(g){const lp=q=>q<12?q*200:bbBulk(q),Q=[1,6,12,18,19,24,30,31,40,50,51,60],mx=lp(60),f=v=>'PKR '+v.toLocaleString('en-US');g.innerHTML=Q.map(q=>{const v=lp(q),k=q===1||q===6||q===12?'std':q>12?'cus':'',nm=q===1?'Single':q===6?'Box of 6':q===12?'12 brownies (2 boxes)':q+' brownies';return `<div class="prcR ${k}"><div><b>${nm}</b><small>${f(Math.round(v/q))} each</small></div><div class="prcB"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><span>${f(v)}</span></div>`}).join('')+'<div class="prcK"><span><i style="background:var(--amber)"></i>Standard sizes</span><span><i style="background:var(--green)"></i>Over 12, bulk rate</span></div>'}}
 </script>
 <dialog id="dlgBear" class="bcDlg" aria-label="Customer bear card"><canvas id="bcA" width="900" height="540" role="img" aria-label="Bear card for this customer"></canvas><div class="dact"><button type="button" class="btn" id="bcASave">Save image</button><button type="button" class="btn alt" id="bcANew">New title</button><button type="button" class="btn alt" id="bcAClose">Close</button></div></dialog>
 <script type="application/json" id="bbCubIx">[{"k":["013eb79638d5","03e1fcf6b3de","1aa76e686613","210de475fe1a","2ccaf35010f5","2eec68b16294","689217ef55a4","7607561caf3b","79377b832956","7db7d856808a","d206a7ade735","d5cfe1d958e0"],"x":"c7893e3a75c7","i":"CUB-001","s":"Nov 2026","o":1},{"k":["1126f932266c","225c40706bbf","270983d0c275","2db1e1fe4988","38b7e4896ffc","40b53f6641b4","4988e5213ac5","636f89d1a320","83748722db71","896516bab209","8972b77a1e44","a2b259cb0de6","c47b54fa8842","fc82b59d2c86","fdc9a642ac42"],"x":"3ec30f841f64","i":"CUB-002","s":"Nov 2026","o":2},{"k":["16e437b5ebe0","1b6580669c21","29c2ce37b6e9","2ebefd655543","3984ff4a5004","4446d166b2d9","6c40d87c6ee4","70c44c3c023c","79f3b6977566","977e2ea841f2","9f61f0a7fa35","bcf31818901c"],"x":"445be7984e08","i":"CUB-003","s":"Nov 2026","o":1},{"k":["1e02dbcde5a1","20c339895951","2b354459345c","310c9567acea","33ee8af3b01c","35aabbd68e94","81a2f02fd639","b52e8af39e78","cec4163c7771","df5f9424d406","f407456a3ed3"],"x":"d4f4145301b6","i":"CUB-004","s":"Nov 2026","o":2},{"k":["0238f158b562","05cf9a00ca6b","19f2c6df53fc","1ee2b6a8baab","2efbda43d241","3a328c658c7c","65045d0dfbe3","865011559f0f","ab80f270d2d0","b3a9182dedd7","bf944190d1de","c485043a8b6e","e4f1504f93bb"],"x":"3fe323cbc9d2","i":"CUB-005","s":"Nov 2026","o":1},{"k":["0f955ea07e48","6ab256b36f10","6dae1c2634b0","83b6e97348c8","8e4b94a6affa","cb302002ca0c","d3547aa83441","d38e30d86fce","dcde6a484410","e7eacf7c0980","eb1f856314d0","fb8336494e16","fcfca50f92b3","feb59e232374"],"x":"290e4de8c68b","i":"CUB-006","s":"Nov 2026","o":1},{"k":["6fbe4e7587a5"],"x":"190b5c4c4f41","i":"CUB-007","s":"Dec 2026","o":1},{"k":["20b11084a7a1","251b7e5a773e","4ea0d50248c6","55d9eaedc1b0","5d236d372d98","9fc4f55cf872","a16dbaac3652","b86b810cd0b9","dc4e28464df2","e38dd966b732","e9adbaf5edba","ecf3c5166e55","f04b0903d554"],"x":"b2565f9425f2","i":"CUB-008","s":"Dec 2026","o":3},{"k":["135ccf270cfb","1cf2b4257670","2478395c0e53","45949c8030a1","7f81718bf208","809ab1f8f9e6","83aed3395fe2","9afa682a5a38","9affb4b53339","de682e79e578","f4370d041ea6"],"x":"a7f414c21d2f","i":"CUB-009","s":"Dec 2026","o":1},{"k":["006ba10d1d82","2cd30dd1dbe5","59c5c1d0b07e","79858f7dd9ac","821633d0ee84","ab413f80d0b0","b7170665ce3c","bf122325752e","eed2eca4a7d5","faa0931aa239"],"x":"c3e1d7f9e223","i":"CUB-010","s":"Dec 2026","o":1},{"k":["172eb62b74a5","2268e51d9283","24806b7754da","53f5b3f726a8","594eedd63496","5d545e0ba3f9","753ea45d8b11","76159004e70c","8a45f8c835a5","abdd49e5643e","cd4a1b1968f6","e07d3a9f5323","ff61429e2fc9"],"x":"127575501c7e","i":"CUB-011","s":"Dec 2026","o":1},{"k":["046d5de99a0c","16f5f04b5682","1acd525de798","1ed84a98893d","35e77732d4e4","3f40348de7c9","6720af168927","717d571d3f90","77adebc0a78f","9f37a22348b7","a5e74ee951fd","b537e3fc0cd9"],"x":"912eadaf542a","i":"CUB-012","s":"Dec 2026","o":1},{"k":["09edf02d2368","119ccc3c19d7","11a3b73aa9f3","15a60ddcf8a0","1fe1faf07401","24138ff31a26","2b320218aff9","61658ac9c29a","68005f8febca","6eaf551f098b","9fe3bffe39d4","e71af2ca58d1","e7e3154c0db2"],"x":"48908e5af63d","i":"CUB-013","s":"Dec 2026","o":1},{"k":["97f71aa74bac"],"x":"9d70b571d031","i":"CUB-014","s":"Dec 2026","o":1}]</script>
@@ -4840,12 +4851,12 @@ const sc=$('bcC');if(sc){let ti=Math.floor(Math.random()*T.length);const nm=$('b
  bear.addEventListener('load',draw);document.fonts&&document.fonts.ready.then(draw);draw()}
 /* admin: a card built from the customer's own record, for the owner to send them */
 const dlg=$('dlgCust'),bd=$('dlgBear');if(!dlg||!bd)return;let cur=null,ati=0;
-const sizeName=q=>q===1?'Singles':q===6?'Batch of 6':q===12?'Batch of 12':'Big orders';
+const sizeName=q=>q===1?'Singles':q===6?'Box of 6':q===12?'12 brownies (2 boxes)':'Big orders';
 const pd=v=>{try{if(typeof parseD==='function'){const d=parseD(v);if(d)return d}}catch(e){}const d=new Date(v);return isNaN(d)?null:d};
 function rec(id){let S0=null;try{S0=S}catch(e){}if(!S0)return null;const c=(S0.cu||[]).find(x=>x.id===id);if(!c)return null;
  const L=(S0.o||[]).filter(o=>o.cid===id),q=L.reduce((a,o)=>a+(+o.qty||0),0),ds=L.map(o=>pd(o.date)).filter(Boolean).sort((a,b)=>a-b),cnt={};L.forEach(o=>{const k=sizeName(+o.qty);cnt[k]=(cnt[k]||0)+1});
  const fav=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];const t=[];
- if(q>=60)t.push('Brownie Royalty');if(L.length>=5)t.push('Regular of the Realm');if(L.length>=3)t.push('Loyal Crumb Collector');if(fav&&fav[0]==='Batch of 12')t.push('Party Starter');if(fav&&fav[0]==='Batch of 6')t.push('Sharing Champion');if(fav&&fav[0]==='Singles')t.push('Solo Snacker');if(!L.length)t.push('Newest Bear Cub');t.push(...T);
+ if(q>=60)t.push('Brownie Royalty');if(L.length>=5)t.push('Regular of the Realm');if(L.length>=3)t.push('Loyal Crumb Collector');if(fav&&fav[0]==='12 brownies (2 boxes)')t.push('Party Starter');if(fav&&fav[0]==='Box of 6')t.push('Sharing Champion');if(fav&&fav[0]==='Singles')t.push('Solo Snacker');if(!L.length)t.push('Newest Bear Cub');t.push(...T);
  return {orders:L.length,name:c.name||'Customer',num:c.id,titles:t,since:ds.length?'Member since '+month(ds[0]):'Member since '+month(new Date()),stats:L.length?[`${L.length} order${L.length===1?'':'s'}`,`${q} brownie${q===1?'':'s'}`,...(fav?[`Loves: ${fav[0]}`]:[])]:[]}}
 const drawA=()=>{if(cur)card($('bcA'),{...cur,title:cur.titles[ati%cur.titles.length]})};
 function addBtn(){const h=dlg.querySelector('.cuHead');if(!h||$('cuBear'))return;const b=document.createElement('button');b.type='button';b.id='cuBear';b.className='btn alt sm';b.textContent='Bear card';h.insertBefore(b,h.querySelector('[data-close]'));
@@ -6184,5 +6195,113 @@ html body:not(.admin) .top a[href="#overview"]:hover,html body:not(.admin) .top 
 @media(max-width:700px){html body:not(.admin){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 12px)!important}html body:not(.admin) main{padding-bottom:20px!important}}
 @media(prefers-reduced-motion:reduce){html body *{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
+<style id="bbPro">
+/* ===== design system: one width, one type scale, one card and button language ===== */
+:root{--pro-w:1160px;--pro-r:26px;--pro-r2:16px;--pro-ease:cubic-bezier(.2,.8,.2,1);
+  --pro-sh:inset 0 1px 0 rgba(255,255,255,.75),0 2px 6px -2px rgba(90,10,30,.10),0 22px 44px -30px rgba(90,10,30,.55);
+  --pro-sh-h:inset 0 1px 0 rgba(255,255,255,.75),0 6px 14px -6px rgba(90,10,30,.16),0 30px 54px -30px rgba(90,10,30,.62)}
+/* customer pages: header, every page and the footer share one content width, so every left edge lines up */
+html body:not(.admin) .topin{max-width:calc(var(--pro-w) + 40px)!important;padding-left:20px!important;padding-right:20px!important}
+html body:not(.admin) main>section.view{max-width:var(--pro-w)!important;margin-left:auto!important;margin-right:auto!important;width:100%!important;box-sizing:border-box}
+html body:not(.admin) #nxHome{max-width:none!important;width:100%!important;margin-left:0!important;margin-right:0!important}
+html body:not(.admin) footer{max-width:var(--pro-w)!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box;width:calc(100% - 40px)}
+html body:not(.admin) footer .nxFoot{margin-left:0!important;margin-right:0!important;width:auto!important}
+html body:not(.admin) footer{padding-left:0!important;padding-right:0!important}
+@media(max-width:700px){html body:not(.admin) footer{width:calc(100% - 24px)}}
+/* type scale: display, section heading, card heading, body, caption */
+html body:not(.admin) .nxHero h1{font-size:clamp(38px,5.2vw,66px)!important;line-height:1.02!important;letter-spacing:-.015em!important;margin-bottom:26px!important}
+html body:not(.admin) main h2{letter-spacing:-.01em}
+html body:not(.admin) #nxHome .nxMain>h2,html body:not(.admin) #nxHome h2.nxH,html body:not(.admin) .view>h2,html body:not(.admin) .nxSecT{font-size:clamp(24px,2.4vw,30px)!important;line-height:1.1!important}
+html body:not(.admin){font-size:16px;line-height:1.55}
+/* cards */
+html body:not(.admin) .nxCard,html body:not(.admin) #club .card,html body:not(.admin) #help .card,html body:not(.admin) #help details{border-radius:var(--pro-r)!important;box-shadow:var(--pro-sh)!important;transition:box-shadow .35s var(--pro-ease),transform .35s var(--pro-ease)}
+@media(hover:hover){html body:not(.admin) #nxHome .nxMain .nxCard:hover,html body:not(.admin) #help details:hover{box-shadow:var(--pro-sh-h)!important;transform:translateY(-2px)}}
+/* hero: room to breathe, a second way in, and a gently floating brownie */
+html body:not(.admin) .nxHero{padding:56px 64px!important;min-height:440px;gap:56px!important;overflow:visible!important}
+html body:not(.admin) .nxHero .proBtns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+html body:not(.admin) .nxHero .nxBtn{min-height:54px;padding:0 30px!important;font-size:16.5px!important}
+html body:not(.admin) .nxHero .proBtns .nxBtn.proGhost,html body:not(.admin) .nxHero .proBtns .nxBtn.proGhost:focus{background:rgba(255,255,255,.7)!important;color:var(--nx-berry,#840000)!important;box-shadow:inset 0 0 0 1.5px rgba(132,0,0,.28)!important}
+@media(hover:hover){html body:not(.admin) .nxHero .proBtns .nxBtn.proGhost:hover{background:#fff!important;box-shadow:inset 0 0 0 1.5px rgba(132,0,0,.5),0 10px 22px -14px rgba(132,0,0,.6)!important}}
+html body:not(.admin) .nxPhoto{animation:proFloat 7s ease-in-out infinite}
+html body:not(.admin) .nxPhoto img.nxPh{transition:transform .6s var(--pro-ease)}
+@media(hover:hover){html body:not(.admin) .nxPhoto:hover img.nxPh{transform:scale(1.025) rotate(-1deg)}}
+@keyframes proFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media(max-width:700px){html body:not(.admin) .nxHero{padding:26px 20px 28px!important;min-height:0;gap:22px!important}html body:not(.admin) .nxHero .proBtns{flex-direction:column;align-items:stretch}html body:not(.admin) .nxHero .nxBtn{width:100%}}
+/* header nav: a quiet underline on hover, a clear pill for the page you're on */
+html body:not(.admin) .navShop .pgT{position:relative;transition:background-color .2s,color .2s}
+html body:not(.admin) .navShop .pgT::after{content:"";position:absolute;left:16px;right:16px;bottom:6px;height:2px;border-radius:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s var(--pro-ease);opacity:.55}
+@media(hover:hover){html body:not(.admin) .navShop .pgT:not([aria-current=page]):hover::after{transform:scaleX(1)}}
+html body:not(.admin) .navShop .cta{transition:transform .16s var(--pro-ease),box-shadow .2s}
+@media(hover:hover){html body:not(.admin) .navShop .cta:hover{transform:translateY(-1px);box-shadow:0 10px 20px -12px rgba(132,0,0,.8)}}
+html body:not(.admin) .top{backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px)}
+/* forms: one height, one radius, a clear hover and focus */
+html body:not(.admin) #nxHome .fld,html body:not(.admin) #club .fld,html body:not(.admin) #nxHome input:not([type=range]):not([type=checkbox]):not([type=radio]){min-height:50px;border-radius:14px!important;border:1.5px solid rgba(132,0,0,.18)!important;background:#fff!important;transition:border-color .2s,box-shadow .2s;font-size:15.5px}
+@media(hover:hover){html body:not(.admin) #nxHome .fld:hover,html body:not(.admin) #club .fld:hover{border-color:rgba(132,0,0,.36)!important}}
+html body:not(.admin) #nxHome .nxPick button,html body:not(.admin) #nxHome .nxDays button{min-height:50px}
+/* delivery or pick-up: the same segmented switch as Boxes or Packets */
+html body:not(.admin) #cFulS{background:rgba(160,10,45,.10)!important;padding:5px!important;border-radius:999px!important;gap:6px!important;border:0!important}
+html body:not(.admin) #cFulS [data-cful]{border:0!important;border-radius:999px!important;background:transparent!important;min-height:44px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;box-shadow:none!important;padding:8px 10px!important;transition:background-color .2s,color .2s}
+html body:not(.admin) #cFulS [data-cful] b{font:800 14.5px var(--sans)!important;color:var(--nx-berry,#840000)!important}
+html body:not(.admin) #cFulS [data-cful][aria-pressed=true]{background:#840000!important;box-shadow:0 8px 16px -10px rgba(132,0,0,.8)!important}
+html body:not(.admin) #cFulS [data-cful][aria-pressed=true] b{color:#fff!important}
+@media(hover:hover){html body:not(.admin) #cFulS [data-cful][aria-pressed=false]:hover{background:rgba(255,255,255,.65)!important}}
+/* your box: the order buttons read as ready to use once there is something in the box */
+html body:not(.admin) .nxBox .go{transition:transform .16s var(--pro-ease),box-shadow .2s,opacity .2s}
+@media(hover:hover){html body:not(.admin) .nxBox .go:not([aria-disabled=true]):hover{transform:translateY(-1px);box-shadow:0 12px 22px -12px rgba(0,0,0,.6)!important}}
+/* footer: brand, explore, contact and an order button, balanced across the width */
+html body:not(.admin) .nxFCols{display:grid!important;grid-template-columns:1.35fr 1fr 1fr 1.25fr!important;gap:36px!important;align-items:start}
+html body:not(.admin) .nxFCol a{color:inherit;text-decoration:none;opacity:.92}
+html body:not(.admin) .nxFCol a:hover,html body:not(.admin) .nxFCol button:hover{text-decoration:underline;text-underline-offset:4px}
+html body:not(.admin) .nxFCta{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px 18px 20px}
+html body:not(.admin) .nxFCta b{display:block;font:700 20px var(--disp);color:#fff;margin:0 0 12px}
+html body:not(.admin) .nxFCta button{width:100%;min-height:48px;border:0;border-radius:999px;background:#fff;color:#840000;font:800 15px var(--sans);cursor:pointer;transition:transform .16s var(--pro-ease),box-shadow .2s}
+@media(hover:hover){html body:not(.admin) .nxFCta button:hover{transform:translateY(-1px);box-shadow:0 12px 24px -12px rgba(0,0,0,.7)}}
+html body:not(.admin) .nxFBot span:last-child{opacity:.75}
+@media(max-width:1000px){html body:not(.admin) .nxFCols{grid-template-columns:1fr 1fr!important}}
+@media(max-width:560px){html body:not(.admin) .nxFCols{grid-template-columns:1fr!important;gap:22px!important}}
+/* scroll reveal: cards rise in once as they come into view */
+html.proRv body:not(.admin) .proR{opacity:0;transform:translateY(18px);transition:opacity .7s var(--pro-ease),transform .7s var(--pro-ease)}
+html.proRv body:not(.admin) .proR.in{opacity:1;transform:none}
+/* owner side: legible brand line, calmer sidebar, page tabs you can read, cards that respond */
+html body.admin .topin>.brand small{color:rgba(132,0,0,.62)!important;opacity:1!important}
+html body.admin .topin .navGrp,html body.admin .topin .tabs small,html body.admin nav.tabs .tabGrp{color:rgba(132,0,0,.55)!important}
+html body.admin .finTabs button,html body.admin .fsTabs button,html body.admin [role=tablist].sub button{color:var(--nx-berry,#840000)!important;opacity:.85}
+html body.admin .finTabs button[aria-selected=true],html body.admin .fsTabs button[aria-selected=true]{opacity:1}
+@media(hover:hover){html body.admin .tile:hover,html body.admin .mini:hover{transform:translateY(-2px);box-shadow:var(--pro-sh-h)!important}}
+html body.admin .tile,html body.admin .mini{transition:transform .3s var(--pro-ease),box-shadow .3s var(--pro-ease)}
+html body.admin .card{border-radius:22px}
+html body.admin #ledger .hello.pageB{background:transparent!important;padding:2px 2px 16px!important;border:0!important;border-bottom:1.14px solid rgba(128,0,0,.14)!important;box-shadow:none!important;border-radius:0!important;margin:0 0 18px!important}
+html body.admin .finTabs .chip{color:var(--nx-berry,#840000)!important;opacity:1!important;font-weight:800!important}
+html body.admin .finTabs .chip:not([aria-pressed=true]):not(.on):not([aria-selected=true]){background:rgba(255,255,255,.55)!important}
+html body.admin .scStrip{align-items:stretch!important}
+html body.admin .scStrip .scD,html body.admin #sched .scStrip .scD.wk,html body.admin .scStrip .scD.wk{min-height:64px!important;height:auto!important;max-height:none!important;align-self:stretch!important;box-sizing:border-box;margin:0!important}
+html body:not(.admin) .nxFBot span:last-child{display:none}
+@media(prefers-reduced-motion:reduce){html body *{animation:none!important}html.proRv body .proR{opacity:1!important;transform:none!important}}
+</style>
+<script id="bbProJs">
+(function(){
+  /* hero: a second way in */
+  var h=document.querySelector('.nxHero .nxBtn');
+  if(h&&!document.querySelector('.proBtns')){var w=document.createElement('div');w.className='proBtns';h.parentNode.insertBefore(w,h);w.appendChild(h);
+    var g=document.createElement('button');g.type='button';g.className='nxBtn proGhost';g.textContent='Meet the bear';
+    g.addEventListener('click',function(){var t=document.querySelector('.navShop .pgT[data-pg="club"],.bbPg [data-pg="club"]');if(t)t.click();scrollTo({top:0,behavior:'smooth'})});w.appendChild(g)}
+  /* footer: contact column and an order button */
+  function foot(){var c=document.querySelector('.nxFCols');if(!c||c.querySelector('.nxFContact'))return!!c;
+    var a=document.createElement('div');a.className='nxFCol nxFContact';a.innerHTML='<h4>Say hello</h4><ul><li><a href="https://wa.me/923218230000" target="_blank" rel="noopener">WhatsApp 0321 8230000</a></li><li><a href="https://www.instagram.com/bearlybakes.pk/" target="_blank" rel="noopener">@bearlybakes.pk</a></li><li>Baked fresh in Karachi</li></ul>';
+    var b=document.createElement('div');b.className='nxFCta';b.innerHTML='<b>Craving something fudgy?</b><button type="button">Order now</button>';
+    b.querySelector('button').addEventListener('click',function(){var t=document.querySelector('.navShop .pgT[data-pg="home"]');if(t)t.click();setTimeout(function(){var s=document.getElementById('nxShop');if(s)s.scrollIntoView({behavior:'smooth',block:'start'})},60)});
+    c.appendChild(a);c.appendChild(b);return true}
+  if(!foot()){var n=0,iv=setInterval(function(){if(foot()||++n>40)clearInterval(iv)},150)}
+  /* scroll reveal */
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('admin'))return;
+  if(document.body.classList.contains('admin')||/^#(overview|orders|ledger|accounts|customers|analytics|costing|codes)/.test(location.hash))return;document.documentElement.classList.add('proRv');
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px',threshold:.08});
+  function mark(){if(document.body.classList.contains('admin'))return;document.querySelectorAll('#nxHome .nxCard,#nxHome .nxMain>h2,#club .card,#club>h2,#help details,#help .card,#help>h2,footer .nxFoot').forEach(function(el){if(el.classList.contains('proR'))return;el.classList.add('proR');var r=el.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)el.classList.add('in');io.observe(el)})}
+  mark();document.addEventListener('click',function(e){if(e.target.closest('.pgT,[data-pg],[data-nxpg]'))setTimeout(mark,60)});
+  setTimeout(mark,1200);
+  /* never leave anything hidden: show the rest after a few seconds */
+  setTimeout(function(){document.querySelectorAll('.proR:not(.in)').forEach(function(el){el.classList.add('in')})},5000);
+})();
+</script>
 </body>
 </html>
