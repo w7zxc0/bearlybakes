@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798601664';(function(){try{window.bbVerP=fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash);return new Promise(function(){})}}).catch(function(){})}catch(e){}})();</script><style id="bbBoot">html:not(.bbReady) body>*{visibility:hidden!important}html:not(.bbReady)::after{content:"";position:fixed;inset:0;background:url(mark.png) center/84px no-repeat;animation:bbBootP 1.1s ease-in-out infinite;z-index:2147483647;pointer-events:none}@keyframes bbBootP{50%{opacity:.4}}html.bbReady body>*:not(dialog){animation:bbIn .2s ease-out}@keyframes bbIn{from{opacity:0}}</style>
+<head><script id="bbVer">window.BB_V='1798601793';(function(){try{window.bbVerP=fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash);return new Promise(function(){})}}).catch(function(){})}catch(e){}})();</script><style id="bbBoot">html:not(.bbReady) body>*{visibility:hidden!important}html:not(.bbReady)::after{content:"";position:fixed;inset:0;background:url(mark.png) center/84px no-repeat;animation:bbBootP 1.1s ease-in-out infinite;z-index:2147483647;pointer-events:none}@keyframes bbBootP{50%{opacity:.4}}html.bbReady body>*:not(dialog){animation:bbIn .2s ease-out}@keyframes bbIn{from{opacity:0}}</style>
 <script id="bbBootJs">/* Dec 29: the page stays hidden until it is fully built (and, on the owner side, until fresh figures are in), so older layouts and cached figures never flash */
 (function(){var D=document.documentElement,done=false;window.bbBootDone=function(){if(done)return;done=true;D.classList.add('bbReady')};setTimeout(window.bbBootDone,5000);
 document.addEventListener('DOMContentLoaded',function(){var key='';try{key=localStorage.getItem('bb-owner-key')||''}catch(e){}var owner=document.body&&document.body.dataset.v==='gate'&&key;if(owner)return;var go=function(){setTimeout(window.bbBootDone,20)};Promise.race([window.bbVerP||Promise.resolve(),new Promise(function(r){setTimeout(r,1500)})]).then(go,go)})})();
@@ -26,7 +26,7 @@ window.bbDrawCashSpk=function(){var sv=document.getElementById('cashSpk'),D=wind
  var mx=Math.max.apply(0,D),mn=Math.min.apply(0,D),rg=mx-mn||1,P=D.map(function(v,i){return[3+i/(D.length-1||1)*(W-9),mx===mn?H/2:5+(1-(v-mn)/rg)*(H-10)]}),d=window.bbLine(P),e=P[P.length-1];
  sv.innerHTML='<defs><linearGradient id="bbCsG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="'+d+' L'+e[0].toFixed(1)+' '+H+' L'+P[0][0].toFixed(1)+' '+H+'Z" fill="url(#bbCsG)"/><path d="'+d+'" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+e[0].toFixed(1)+'" cy="'+e[1].toFixed(1)+'" r="3.6" fill="#fff"/>'};
 </script>
-<script src="config.js?v=1798601664"></script><script src="api.js?v=1798601664"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<script src="config.js?v=1798601793"></script><script src="api.js?v=1798601793"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
@@ -6994,7 +6994,7 @@ function words(root){if(!document.body.classList.contains('admin'))return;const 
   L.forEach(n=>{const p=n.parentNode;if(p.nodeName==='OPTION'&&!p.hasAttribute('value'))p.value=p.textContent;const v=fix(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v});
   (root||document.body).querySelectorAll('[title*="oan"],[aria-label*="oan"],[placeholder*="oan"],[title*="ender"],[aria-label*="ender"]').forEach(e=>['title','aria-label','placeholder'].forEach(a=>{const v=e.getAttribute(a);if(v&&/[Ll]oan|[Ll]ender/.test(v))e.setAttribute(a,fix(v))}))}
 let q=0;const run=()=>{q=0;try{tiles();chips();noBake();words();stats()}catch(e){}};
-new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});run();
+new MutationObserver(()=>{if(!q)q=setTimeout(run,120)}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});run();
 /* the dashboard's little cash line redraws when its card changes size */
 {const c=document.getElementById('cashSpk');if(c&&window.ResizeObserver)new ResizeObserver(()=>window.bbDrawCashSpk&&window.bbDrawCashSpk()).observe(c)}
 /* a tap outside any pop-up closes it */
@@ -7029,7 +7029,7 @@ function scan(){const roots=[...document.querySelectorAll('.view.on,body:not(.ad
   const forced=PICK.some(([q])=>el.matches(q));if(!forced&&!light(cs.backgroundColor))return;el.dataset.sf='1';
   const up=el.parentElement&&el.parentElement.closest('.bbSurf,.bbSurf2');if(up){if(up.classList.contains('bbSurf')&&!el.closest('#hSince,.hsB,.helloTx'))paint2(el);return}
   paint(el,tone(el,i++))})})}
-let q=0;const go=()=>{clearTimeout(q);q=setTimeout(()=>{try{scan()}catch(e){}},120)};
+let q=0;const go=()=>{if(q)return;q=setTimeout(()=>{q=0;try{scan()}catch(e){}},150)};/* throttle, not debounce: constant small changes (clock, bear, counters) must not keep postponing the paint */
 new MutationObserver(go).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','open']});addEventListener('hashchange',go);addEventListener('resize',go);go();setTimeout(go,1500);setInterval(()=>{if(!document.hidden)go()},4000);
 })();</script>
 
