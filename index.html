@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798606185';(function(){try{window.bbVerP=fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash);return new Promise(function(){})}}).catch(function(){})}catch(e){}})();</script><style id="bbBoot">html:not(.bbReady) body>*{visibility:hidden!important}html:not(.bbReady)::after{content:"";position:fixed;inset:0;background:url(mark.png) center/84px no-repeat;animation:bbBootP 1.1s ease-in-out infinite;z-index:2147483647;pointer-events:none}@keyframes bbBootP{50%{opacity:.4}}html.bbReady body>*:not(dialog){animation:bbIn .2s ease-out}@keyframes bbIn{from{opacity:0}}</style>
+<head><script id="bbVer">window.BB_V='1798608910';(function(){try{window.bbVerP=fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash);return new Promise(function(){})}}).catch(function(){})}catch(e){}})();</script><script id="bbDarkFlag">/* ONE list of dark themes. html.dk is set whenever one is active; every dark-theme rule keys off html.dk (style#bbDark). Add a new dark theme here and nowhere else. */
+window.BB_DARK=['midnightberry','chocolate','galaxy','forest','noir'];(function(){var h=document.documentElement,f=function(){h.classList.toggle('dk',window.BB_DARK.indexOf(h.dataset.skin||'')>=0)};f();new MutationObserver(f).observe(h,{attributes:true,attributeFilter:['data-skin']})})();</script><style id="bbBoot">html:not(.bbReady) body>*{visibility:hidden!important}html:not(.bbReady)::after{content:"";position:fixed;inset:0;background:url(mark.png) center/84px no-repeat;animation:bbBootP 1.1s ease-in-out infinite;z-index:2147483647;pointer-events:none}@keyframes bbBootP{50%{opacity:.4}}html.bbReady body>*:not(dialog){animation:bbIn .2s ease-out}@keyframes bbIn{from{opacity:0}}</style>
 <script id="bbBootJs">/* Dec 29: the page stays hidden until it is fully built (and, on the owner side, until fresh figures are in), so older layouts and cached figures never flash */
 (function(){var D=document.documentElement,done=false;window.bbBootDone=function(){if(done)return;done=true;D.classList.add('bbReady')};setTimeout(window.bbBootDone,5000);
 document.addEventListener('DOMContentLoaded',function(){var key='';try{key=localStorage.getItem('bb-owner-key')||''}catch(e){}var owner=document.body&&document.body.dataset.v==='gate'&&key;if(owner)return;var go=function(){setTimeout(window.bbBootDone,20)};Promise.race([window.bbVerP||Promise.resolve(),new Promise(function(r){setTimeout(r,1500)})]).then(go,go)})})();
@@ -26,7 +27,7 @@ window.bbDrawCashSpk=function(){var sv=document.getElementById('cashSpk'),D=wind
  var mx=Math.max.apply(0,D),mn=Math.min.apply(0,D),rg=mx-mn||1,P=D.map(function(v,i){return[3+i/(D.length-1||1)*(W-9),mx===mn?H/2:5+(1-(v-mn)/rg)*(H-10)]}),d=window.bbLine(P),e=P[P.length-1];
  sv.innerHTML='<defs><linearGradient id="bbCsG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="'+d+' L'+e[0].toFixed(1)+' '+H+' L'+P[0][0].toFixed(1)+' '+H+'Z" fill="url(#bbCsG)"/><path d="'+d+'" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+e[0].toFixed(1)+'" cy="'+e[1].toFixed(1)+'" r="3.6" fill="#fff"/>'};
 </script>
-<script src="config.js?v=1798606185"></script><script src="api.js?v=1798606185"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<script src="config.js?v=1798608910"></script><script src="api.js?v=1798608910"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
@@ -7009,40 +7010,61 @@ document.addEventListener('click',e=>{const d=e.target;if(downOut&&d instanceof 
 /* small figures in serif, like the Customers line */
 body.admin .pageB small,body.admin .bkDay span,body.admin #moneyTiles .tile i,body.admin #overview #hSince#hSince .hsC b,body.admin .f5Pills,body.admin .fpCashS,body.admin .cuLine,body.admin .wkg small{font-family:var(--serif,Fraunces,Georgia,serif)!important;letter-spacing:0}
 body.admin .pageB small,body.admin .bkDay span{font-size:14px!important;font-weight:600!important}
-/* dark themes: deep tinted cards, light text stays readable */
-.bbSurf.bbSurfD{border:1px solid color-mix(in srgb,var(--sfc) 55%,var(--line))!important;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 18px 36px -24px rgba(0,0,0,.7)!important;color:var(--plum)}
-.bbSurf2.bbSurfD{border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 6px 16px -12px rgba(0,0,0,.6)!important}
+</style><style id="bbDark">/* Dec 30: dark themes, one place. RULE: on a dark theme every card, base, panel and sheet is DEEP with LIGHT text; only small buttons and chips may be light with dark text. Card tones live in the --dk-* tokens below (bbSurfJs paints with them). Run tools/darkcheck before deploying (see README). */
+html.dk{--dk-theme:color-mix(in srgb,var(--pri) 26%,#0c0809);--dk-blush:#4a1a2c;--dk-honey:#47300f;--dk-mint:#0f3628;--dk-lilac:#2d1d50;--dk-sky:#10304c;--dk-peach:#4c2316;--dk-cocoa:#3b2418;--dk-cream:color-mix(in srgb,var(--card) 88%,var(--pri));--dk-nest:rgba(0,0,0,.26);--dk-tex:url(crust4-n.png)}
+html.dk:not(#dk1#dk2#dk3) body.admin{--t-honey:#f2b65c;--t-choc:#dba17c;--t-mint:#6fd6a0;--t-lilac:#bb9cf2;--t-sky:#7cc2f0}
+html.dk:not(#dk1#dk2#dk3) .bbSurf{border:1px solid color-mix(in srgb,var(--sfc) 70%,#fff 12%)!important;box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 20px 40px -26px rgba(0,0,0,.8)!important;color:var(--plum)}
+html.dk:not(#dk1#dk2#dk3) .bbSurf2{border:1px solid rgba(255,255,255,.07)!important;box-shadow:0 6px 16px -12px rgba(0,0,0,.6)!important}
+/* Good morning logo: the bear is drawn in cream ink on a deep disc (the old invert filter turned the whole disc pale) */
+html.dk:not(#dk1#dk2#dk3) body.admin #overview .hello:not(.pageB) .helloBear{content:url(mark-light.png);filter:none!important;background:var(--dk-nest)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--pri) 55%,transparent),0 0 0 9px color-mix(in srgb,var(--pri) 12%,transparent),0 14px 30px -14px #000!important}
+/* figure cards: deep tone, light figure, tone-coloured label and icon */
+html.dk:not(#dk1#dk2#dk3) body.admin #moneyTiles .tile{box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 18px 36px -24px #000!important}
+html.dk:not(#dk1#dk2#dk3) body.admin #moneyTiles .tile::before{background:color-mix(in srgb,var(--tn) 14%,transparent)!important}
+html.dk:not(#dk1#dk2#dk3) body.admin #moneyTiles .tile .tIc{background:color-mix(in srgb,var(--tn) 22%,transparent)!important;color:var(--tn)!important}
+html.dk:not(#dk1#dk2#dk3) body.admin #moneyTiles .tile small{color:color-mix(in srgb,var(--tn) 70%,var(--plum))!important}
+html.dk:not(#dk1#dk2#dk3) body.admin #overview .hello:not(.pageB) .hsB>span{background:color-mix(in srgb,var(--tn) 16%,rgba(0,0,0,.25))!important;border-color:color-mix(in srgb,var(--tn) 35%,transparent)!important;box-shadow:0 3px 0 color-mix(in srgb,var(--tn) 28%,transparent),0 10px 20px -14px #000!important;color:color-mix(in srgb,var(--tn) 45%,var(--plum))!important}
+html.dk:not(#dk1#dk2#dk3) body.admin #overview .hello:not(.pageB) .hsB>span b{color:var(--tn)!important}
 /* dark themes: lighter tones so coloured figures and small chips read on dark cards */
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) body.admin{--t-honey:#f2b65c;--t-choc:#dba17c;--t-mint:#6fd6a0;--t-lilac:#bb9cf2;--t-sky:#7cc2f0}
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) body.admin #overview .hello:not(.pageB) .hsB>span{background:color-mix(in srgb,var(--tn) 18%,var(--card))!important;border-color:color-mix(in srgb,var(--tn) 35%,transparent)!important;box-shadow:0 3px 0 color-mix(in srgb,var(--tn) 30%,transparent),0 10px 20px -14px #000!important;color:color-mix(in srgb,var(--tn) 40%,var(--plum))!important}
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) body.admin #moneyTiles .tile{box-shadow:0 16px 32px -24px #000!important}
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) body.admin .brand small{color:var(--mute)!important;opacity:.85}
+html.dk:not(#dk1#dk2#dk3) body.admin{--t-honey:#f2b65c;--t-choc:#dba17c;--t-mint:#6fd6a0;--t-lilac:#bb9cf2;--t-sky:#7cc2f0}
+html.dk:not(#dk1#dk2#dk3) body.admin #overview .hello:not(.pageB) .hsB>span{background:color-mix(in srgb,var(--tn) 18%,var(--card))!important;border-color:color-mix(in srgb,var(--tn) 35%,transparent)!important;box-shadow:0 3px 0 color-mix(in srgb,var(--tn) 30%,transparent),0 10px 20px -14px #000!important;color:color-mix(in srgb,var(--tn) 40%,var(--plum))!important}
+html.dk:not(#dk1#dk2#dk3) body.admin #moneyTiles .tile{box-shadow:0 16px 32px -24px #000!important}
+html.dk:not(#dk1#dk2#dk3) body.admin .brand small{color:var(--mute)!important;opacity:.85}
 /* dark themes: Customers list and the search/detail sheet had light-theme ink */
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .cuLine{color:var(--mute)!important}
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .cuLine b,html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .cuRt b,html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .shLn,html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .shInfo dd{color:var(--plum)!important}
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .cuLine b.g,html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .shWhen{color:var(--green)!important}
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .cuLine b.r,html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .shLn small{color:var(--red)!important}
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .cuRt small,html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .shInfo dt,html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .ot td.wide .shNt{color:var(--mute)!important}
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .cuR:hover,html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .shLn:hover{background:var(--hover)!important}
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .cuR .cuOwe{color:var(--red)!important;background:var(--redBg)!important}
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .shLs,html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .shList,html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .shInfo{background:var(--field)!important;border-color:var(--line)!important}
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .shLn{border-color:var(--line)!important}
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .shIc{background:var(--pink2)!important;color:var(--pri)!important}
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .shSt{color:var(--acc)!important}
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .shNote{background:var(--amberBg)!important;color:var(--amber)!important}
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) body.admin .btn.sgDash{color:var(--priTxt)!important}
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) body.admin .tbd{background:var(--plum)!important;color:var(--priTxt)!important}
+html.dk:not(#dk1#dk2#dk3) .cuLine{color:var(--mute)!important}
+html.dk:not(#dk1#dk2#dk3) .cuLine b,html.dk:not(#dk1#dk2#dk3) .cuRt b,html.dk:not(#dk1#dk2#dk3) .shLn,html.dk:not(#dk1#dk2#dk3) .shInfo dd{color:var(--plum)!important}
+html.dk:not(#dk1#dk2#dk3) .cuLine b.g,html.dk:not(#dk1#dk2#dk3) .shWhen{color:var(--green)!important}
+html.dk:not(#dk1#dk2#dk3) .cuLine b.r,html.dk:not(#dk1#dk2#dk3) .shLn small{color:var(--red)!important}
+html.dk:not(#dk1#dk2#dk3) .cuRt small,html.dk:not(#dk1#dk2#dk3) .shInfo dt,html.dk:not(#dk1#dk2#dk3) .ot td.wide .shNt{color:var(--mute)!important}
+html.dk:not(#dk1#dk2#dk3) .cuR:hover,html.dk:not(#dk1#dk2#dk3) .shLn:hover{background:var(--hover)!important}
+html.dk:not(#dk1#dk2#dk3) .cuR .cuOwe{color:var(--red)!important;background:var(--redBg)!important}
+html.dk:not(#dk1#dk2#dk3) .shLs,html.dk:not(#dk1#dk2#dk3) .shList,html.dk:not(#dk1#dk2#dk3) .shInfo{background:var(--field)!important;border-color:var(--line)!important}
+html.dk:not(#dk1#dk2#dk3) .shLn{border-color:var(--line)!important}
+html.dk:not(#dk1#dk2#dk3) .shIc{background:var(--pink2)!important;color:var(--pri)!important}
+html.dk:not(#dk1#dk2#dk3) .shSt{color:var(--acc)!important}
+html.dk:not(#dk1#dk2#dk3) .shNote{background:var(--amberBg)!important;color:var(--amber)!important}
+html.dk:not(#dk1#dk2#dk3) body.admin .btn.sgDash{color:var(--priTxt)!important}
+html.dk:not(#dk1#dk2#dk3) body.admin .tbd{background:var(--plum)!important;color:var(--priTxt)!important}
 /* dark themes, shop: chips, game prizes and the bear card panel had white or pale fills under light text */
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .nxChips button:not([aria-pressed=true]),html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .dchips button:not(.on),html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .bmiT,html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) body:not(.admin) .game .btn.alt,html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) body:not(.admin) .bcBtns .btn.alt{background:var(--field)!important;color:var(--plum)!important;border-color:var(--line)!important}
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) body:not(.admin) .bcG{background:linear-gradient(color-mix(in srgb,var(--card) 80%,transparent),color-mix(in srgb,var(--card) 80%,transparent)),url(card-tex.png) 0 0/768px!important;border-color:var(--line)!important}
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) .bcKick{color:var(--acc)!important}
-html:is([data-skin=midnightberry],[data-skin=chocolate],[data-skin=galaxy],[data-skin=forest],[data-skin=noir]) body:not(.admin) #sPlay :is(.bmiTiers>*,.gsc div,.bmiName .fld,#gSnd){background:var(--field)!important;color:var(--plum)!important;border-color:var(--line)!important}
+html.dk:not(#dk1#dk2#dk3) .nxChips button:not([aria-pressed=true]),html.dk:not(#dk1#dk2#dk3) .dchips button:not(.on),html.dk:not(#dk1#dk2#dk3) .bmiT,html.dk:not(#dk1#dk2#dk3) body:not(.admin) .game .btn.alt,html.dk:not(#dk1#dk2#dk3) body:not(.admin) .bcBtns .btn.alt{background:var(--field)!important;color:var(--plum)!important;border-color:var(--line)!important}
+html.dk:not(#dk1#dk2#dk3) body:not(.admin) .bcG{background:linear-gradient(color-mix(in srgb,var(--card) 80%,transparent),color-mix(in srgb,var(--card) 80%,transparent)),url(card-tex.png) 0 0/768px!important;border-color:var(--line)!important}
+html.dk:not(#dk1#dk2#dk3) .bcKick{color:var(--acc)!important}
+html.dk:not(#dk1#dk2#dk3) body:not(.admin) #sPlay :is(.bmiTiers>*,.gsc div,.bmiName .fld,#gSnd){background:var(--field)!important;color:var(--plum)!important;border-color:var(--line)!important}
+
+/* pass 2: buttons on bright colours get dark ink; text links and headings lightened; avatars deeper so white initials read */
+html.dk:not(#dk1#dk2#dk3) body.admin #overview .btn.sgDash,html.dk:not(#dk1#dk2#dk3) body:not(.admin) :is(.btn:not(.alt),.cta,.nxUp,.nxDn,.bbEpB){color:var(--priTxt)!important}
+html.dk:not(#dk1#dk2#dk3) .av{background:linear-gradient(145deg,color-mix(in srgb,var(--avc) 80%,#000),color-mix(in srgb,var(--avc) 62%,#000))!important}
+html.dk:not(#dk1#dk2#dk3) body.admin #overview #helloT,html.dk:not(#dk1#dk2#dk3) .hubGo{color:color-mix(in srgb,var(--pri) 62%,#fff)!important}
+html.dk:not(#dk1#dk2#dk3) body:not(.admin) #sCard .bcG{background:var(--dk-cocoa) var(--dk-tex) 0 0/384px 384px!important;border-color:var(--line)!important}
+html.dk:not(#dk1#dk2#dk3) body:not(.admin) #sCard .bcG :is(h3,label,.bcKick){color:var(--plum)!important}html.dk:not(#dk1#dk2#dk3) body:not(.admin) #sCard .bcG .bcKick{color:color-mix(in srgb,var(--pri) 62%,#fff)!important}
+html.dk:not(#dk1#dk2#dk3) body:not(.admin) :is(#cLoc,.proGhost,.ckTrackBtn,.go.ig:not([aria-disabled=true]),.say){color:var(--priTxt)!important}
+html.dk:not(#dk1#dk2#dk3) body:not(.admin) .btn.alt:not(#cLoc){background:var(--field)!important;color:var(--plum)!important;border-color:var(--line)!important}
+html.dk:not(#dk1#dk2#dk3) body:not(.admin) #sCard .bcFun{color:var(--mute)!important}
+html.dk:not(#dk1#dk2#dk3) body:not(.admin) .go.wa:not([aria-disabled=true]){color:#fff!important}
+html.dk:not(#dk1#dk2#dk3) body:not(.admin) .go[aria-disabled=true]{background:var(--field)!important;color:var(--mute)!important;border-color:var(--line)!important}
 </style>
 <script id="bbSurfJs">(()=>{
 const C={blush:'#fbe2e6',honey:'#fbead6',mint:'#e1f1e7',lilac:'#ede4f7',sky:'#e0edf7',cocoa:'#f2e3d9',peach:'#fde4d6'};
-/* dark themes: deep versions of the same colours, mixed into the theme's own card colour so each dark theme keeps its family */
-const CD={blush:'#8a3550',honey:'#8a5a1c',mint:'#24704a',lilac:'#5e3c8f',sky:'#2a5c8a',cocoa:'#6e4630',peach:'#94482a',cream:'#7a5040'};
-const DARK=/^(midnightberry|chocolate|galaxy|forest|noir)$/;const dk=()=>DARK.test(document.documentElement.dataset.skin||'');
+const dk=()=>document.documentElement.classList.contains('dk');/* dark list lives in script#bbDarkFlag */
 const CYCLE=['blush','honey','mint','lilac','sky','peach','cocoa'];
 /* chosen colours for the main cards; everything else takes the next colour in turn */
 const PICK=[['#overview .hello:not(.pageB)','honey'],['#moneyTiles .tile[data-tone=berry]','blush'],['#moneyTiles .tile[data-tone=honey]','honey'],['#moneyTiles .tile[data-tone=lilac]','lilac'],['#moneyTiles .tile[data-tone=sky]','sky'],['#moneyTiles .tile[data-tone=mint]','mint'],
@@ -7051,8 +7073,8 @@ const light=c=>{let m=c.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\
 const SKIP=/^(INPUT|TEXTAREA|SELECT|OPTION|BUTTON|IMG|SVG|CANVAS|VIDEO|LABEL|A|TABLE|TBODY|THEAD|TR|TD|TH|HTML|BODY|MAIN|HEADER|NAV)$/;
 const DCARD='.card,.hello,.tile,.hubC,.nxCard:not(.nxHero),.nxPick,.ckCard';
 function tone(el,i){for(const [s,t] of PICK)if(el.matches(s))return t;return CYCLE[i%CYCLE.length]}
-function paint(el,t){el.classList.add('bbSurf');if(dk()){el.classList.add('bbSurfD');const c='color-mix(in srgb,'+(CD[t]||CD.cream)+' 34%,var(--card))',v='color-mix(in srgb,'+c+' 62%,transparent)';el.style.setProperty('--sfc',CD[t]||CD.cream);el.style.setProperty('background-color',c,'important');el.style.setProperty('background-image','linear-gradient('+v+','+v+'),url(card-tex.png)','important');el.style.setProperty('background-size','768px','important');el.style.setProperty('background-position','0 0','important');return}const c=t==='cream'?'#fff4ee':C[t];el.style.setProperty('--sfc',c);el.style.setProperty('background-color',c,'important');el.style.setProperty('background-image','url(card-tex.png)','important');el.style.setProperty('background-size','768px','important');el.style.setProperty('background-position','0 0','important')}
-function paint2(el){el.classList.add('bbSurf2');if(dk()){el.classList.add('bbSurfD');el.style.setProperty('background-color','rgba(0,0,0,.22)','important');el.style.setProperty('background-image','none','important');return}el.style.setProperty('background-color','rgba(255,252,249,.74)','important');el.style.setProperty('background-image','none','important')}
+function paint(el,t){el.classList.add('bbSurf');if(dk()){el.classList.add('bbSurfD');if(el.matches('#overview .hello:not(.pageB)'))t='theme';const v='var(--dk-'+(C[t]||t==='theme'?t:'cream')+')';el.style.setProperty('--sfc',v);el.style.setProperty('background-color',v,'important');el.style.setProperty('background-image','var(--dk-tex)','important');el.style.setProperty('background-size','384px 384px','important');el.style.setProperty('background-position','0 0','important');return}const c=t==='cream'?'#fff4ee':C[t];el.style.setProperty('--sfc',c);el.style.setProperty('background-color',c,'important');el.style.setProperty('background-image','url(card-tex.png)','important');el.style.setProperty('background-size','768px','important');el.style.setProperty('background-position','0 0','important')}
+function paint2(el){el.classList.add('bbSurf2');if(dk()){el.classList.add('bbSurfD');el.style.setProperty('background-color','var(--dk-nest)','important');el.style.setProperty('background-image','none','important');return}el.style.setProperty('background-color','rgba(255,252,249,.74)','important');el.style.setProperty('background-image','none','important')}
 let n=0;
 function scan(){const roots=[...document.querySelectorAll('.view.on,body:not(.admin) .nxPage:not([hidden]),dialog[open],.ckModal,.wbModal')];if(!roots.length)roots.push(document.body);
  roots.forEach(r=>{let i=0;r.querySelectorAll('div,section,article,aside,form,details,li,dialog,fieldset').forEach(el=>{

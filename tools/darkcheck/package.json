@@ -1,0 +1,8 @@
+{
+  "name": "bb-darkcheck",
+  "private": true,
+  "type": "module",
+  "description": "Checks every dark theme for light cards and unreadable text. Not part of the site build.",
+  "scripts": { "check": "node check.mjs" },
+  "dependencies": { "@electric-sql/pglite": "^0.3.0", "@sparticuz/chromium": "^138.0.0", "puppeteer-core": "^24.0.0" }
+}

@@ -39,3 +39,16 @@ After editing, run `python3 tools/stamp.py .` or bump `version.json` and the `?v
 ## What only works in the Claude copy
 
 - The AI suggestion box on the dashboard.
+
+## Dark themes (read before changing any colour)
+Rule: on a dark theme every card, base, panel and sheet is **deep** with **light** text. Only small buttons and chips may be light with dark text.
+- The list of dark themes lives in one place: `script#bbDarkFlag` (`window.BB_DARK`). It puts the class `dk` on `<html>` whenever a dark theme is on.
+- Every dark-theme rule lives in `style#bbDark` and starts with `html.dk:not(#dk1#dk2#dk3)` (the `:not(...)` only raises priority so older light-theme rules can't win).
+- Card colours are the `--dk-*` tokens at the top of `style#bbDark`; `script#bbSurfJs` paints cards with them.
+- Light themes are never touched by these rules.
+
+Before every deploy that changes looks, run the check. It opens every owner tab and shop page in every dark theme against sample data and fails on any light card or hard-to-read text:
+```
+cd tools/darkcheck && npm i && node check.mjs --shots
+```
+`--shots` saves a picture of each page in `tools/darkcheck/shots/`. `node server.mjs` alone serves the site locally (owner password `test`).
