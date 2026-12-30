@@ -37,6 +37,7 @@ async function route(b) {
   if (b.action === 'log') return logAct(b.event, b.detail);
   if (b.action === 'payinfo') return payInfo();
   if (b.action === 'place') return place(b.order || {});
+  if (b.action === 'code') return codeCheck(b.code);
   if (b.action === 'cancel') return cancel(b.ck ? { ck: b.ck } : { id: b.id, phone: b.phone });
   if (b.action === 'mine') return mine(b.cks);
   if (b.action === 'track') return track(b.id, b.phone);
@@ -230,6 +231,18 @@ async function payInfo() {
 const KHI_DAY = () => { const d = new Date(Date.now() + 5 * 3600e3); return `${d.getUTCDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
 const digits = v => String(v || '').replace(/\D/g, '').replace(/^92/, '0').slice(-10);
 
+/* an owner-made code ("Your codes"), checked for a customer */
+async function codeCheck(raw) {
+  const c = clean(raw, 30).toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  if (c.length < 3) return { ok: false, code: c, message: 'Type your code' };
+  const db = await DB.runner();
+  const r = (await db.one(`SELECT code, discount_pct, status FROM codes WHERE upper(trim(code)) = $1 AND source = 'Your code' AND status IN ('On', 'Off') AND COALESCE(order_id, '') = '' ORDER BY status = 'On' DESC LIMIT 1`, [c]))[0];
+  if (!r) { await new Promise(x => setTimeout(x, 400)); return { ok: false, code: c, message: 'That code doesn\u2019t work. Check it for typos.' }; }
+  const pct = Math.round(parseFloat(r.discount_pct) || 0);
+  if (r.status !== 'On' || !(pct > 0 && pct <= 90)) return { ok: false, code: c, message: 'That code isn\u2019t active right now.' };
+  return { ok: true, code: c, pct };
+}
+
 /* a customer's order from the website, saved straight into the orders table */
 async function place(o) {
   const db = await DB.runner();
@@ -265,6 +278,10 @@ async function place(o) {
   if (ful === 'Delivery' && pin) { const f = await fee(+pin.split(',')[0], +pin.split(',')[1]).catch(() => null); if (f && f.checked) feeNow = f.fee; else feeNow = Math.max(200, feeIn); }
   const totalNow = ful === 'Delivery' ? Math.max(0, total - feeIn + feeNow) : total;
   const items = clean(o.items, 300), note = clean(o.note, 300), code = clean(o.code, 30).toUpperCase(), msg = clean(o.message, 2000), need = clean(o.needBy, 40);
+  /* an owner code takes its % off the brownies (not delivery), checked here so the saved total is right */
+  let disc = 0, cpct = 0;
+  if (code && !/^BEAR/.test(code)) { const k = await codeCheck(code).catch(() => null); if (k && k.ok) { cpct = k.pct; disc = Math.round(Math.max(0, totalNow - (ful === 'Delivery' ? feeNow : 0)) * cpct / 100); } }
+  const due = totalNow - disc;
   /* next order number and row, and the customer by WhatsApp number */
   const { D } = await DB.loadAll(false);
   const nums = [...(D.orders || []).map(x => x.order_id), ...(D.trash || []).map(x => x.what)].map(v => { const mm = String(v || '').match(/BOX-(\d+)/); return mm ? +mm[1] : 0; });
@@ -278,16 +295,17 @@ async function place(o) {
     qs.push([`INSERT INTO customers (pos, customer_id, name, phone, notes) VALUES ($1, $2, $3, $4, 'Joined from the website')`, [cpos, cu.customer_id, name, phone]]);
   }
   const now = new Date().toISOString();
-  const notes = ['Website order', items, note ? 'Note: ' + note : '', code ? 'Code ' + code : ''].filter(Boolean).join(' · ');
+  const notes = ['Website order', items, note ? 'Note: ' + note : '', code ? (cpct ? `Code ${code} −PKR ${disc.toLocaleString('en-US')} (${cpct}% off)` : 'Code ' + code + (/^BEAR/.test(code) ? '' : ' (not valid, no discount)')) : ''].filter(Boolean).join(' · ');
   if (proof) qs.push([`INSERT INTO payment_proofs (order_id, mime, data) VALUES ($1, $2, $3)`, [id, proof.mime, proof.data]]);
   qs.push([`INSERT INTO orders (pos, order_id, ordered_on, recipient, brownies, amount_due, status, delivery_date, payment, notes, phone, customer_id, fulfilment, delivery_fee, address, paid_on, paid_via, source, pin, pay_choice, proof, web_new, client_key)
     VALUES ($1, $2, $3, $4, $5, $6, 'Pending', $7, 'Unpaid', $8, $9, $10, $11, $12, $13, '', '', 'Website', $14, $15, ${proof ? `(SELECT max(rid)::text FROM payment_proofs WHERE order_id = '${id}')` : "''"}, 'New', $16)`,
-    [pos, id, KHI_DAY(), name, String(qty), String(totalNow), need, notes, phone, cu.customer_id, ful, ful === 'Delivery' ? String(feeNow) : '', addr, pin, pay, ck + '|' + now]]);
+    [pos, id, KHI_DAY(), name, String(qty), String(due), need, notes, phone, cu.customer_id, ful, ful === 'Delivery' ? String(feeNow) : '', addr, pin, pay, ck + '|' + now]]);
   qs.push(DB.logChange('customer', 'orders', id, 'created', '', 'Placed on the website'));
   qs.push([`INSERT INTO web_orders (pos, received, via, name, phone, fulfilment, address, needed_by, total, message, logged) VALUES ((SELECT COALESCE(MAX(pos), 1) + 1 FROM web_orders), $1, 'Website', $2, $3, $4, $5, $6, $7, $8, 'TRUE')`,
-    [now, name, phone, ful, addr, need, 'PKR ' + totalNow.toLocaleString('en-US'), msg || notes]]);
+    [now, name, phone, ful, addr, need, 'PKR ' + due.toLocaleString('en-US'), msg || notes]]);
   await db.many(qs);
-  return { ok: true, id, total: totalNow, fee: feeNow };
+  if (cpct) await db.many([[`INSERT INTO codes (pos, created, code, discount_pct, source, status, order_id, customer, discount_pkr, used_on, note) VALUES ((SELECT COALESCE(MAX(pos), 1) + 1 FROM codes), $1, $2, $3, 'Your code', 'Used', $4, $5, $6, $1, 'Taken off on the website')`, [khiNow(), code, String(cpct), id, name, String(disc)]]]).catch(e => console.error(e));
+  return { ok: true, id, total: due, fee: feeNow, code: cpct ? code : '', pct: cpct, disc };
 }
 
 /* order tracking: only with the order number and the WhatsApp number it was placed with */
@@ -330,6 +348,7 @@ async function cancel(b) {
   const tp = (await db.one(`SELECT COALESCE(MAX(pos), 1) + 1 AS p FROM trash`))[0].p;
   await db.many([[`DELETE FROM orders WHERE rid = $1`, [o.rid]],
     [`INSERT INTO trash (pos, deleted_at, what, amount, data) VALUES ($1, $2, $3, $4, $5)`, [tp, khiNow(), `Order ${o.order_id} · ${o.recipient} · cancelled by the customer`, 'PKR ' + Number(o.amount_due || 0).toLocaleString('en-US'), JSON.stringify(d)]],
+    [`DELETE FROM codes WHERE order_id = $1 AND status = 'Used' AND source = 'Your code'`, [o.order_id]],
     [`UPDATE codes SET status = 'Unused', order_id = '', customer = '', discount_pkr = '', used_on = '', note = $2 WHERE order_id = $1 AND status = 'Used'`, [o.order_id, `Freed when ${o.order_id} was cancelled`]],
     DB.logChange('customer', 'orders', o.order_id, 'removed', '', 'Cancelled by the customer')]);
   return { ok: true, id: o.order_id, refund, kept };
