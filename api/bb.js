@@ -157,7 +157,8 @@ async function place(o) {
   const c = await db.one(`SELECT count(*)::int AS n FROM web_orders WHERE received LIKE '____-__-__T%' AND received >= $1`, [since]);
   if (c[0].n > 40) fail('rate_limited', 'Too many orders right now. Please message us on WhatsApp.');
   const qty = Math.round(Number(o.qty)), total = Math.round(Number(o.total)), feeIn = Math.round(Number(o.fee) || 0);
-  if (!(qty >= 1 && qty <= 60)) fail('bad_order', 'Please pick between 1 and 60 brownies');
+  if (!(qty >= 1 && qty <= 30)) fail('bad_order', 'Please pick between 1 and 30 brownies');
+  if (/·\s*Boxes\s*$/.test(String(o.items || '')) && qty % 6) fail('bad_order', 'Boxes of 6 come in sixes. Pick 6, 12, 18, 24 or 30, or choose packets.');
   if (!(total >= 0 && total <= 100000)) fail('bad_order', 'Please check your total');
   const name = clean(o.name, 80), phone = clean(o.phone, 30);
   if (!name) fail('bad_order', 'Please add your name');
