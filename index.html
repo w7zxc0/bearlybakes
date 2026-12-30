@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798640646';(function(){try{window.bbVerP=fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash);return new Promise(function(){})}}).catch(function(){})}catch(e){}})();</script><script id="bbDarkFlag">/* ONE list of dark themes. html.dk is set whenever one is active; every dark-theme rule keys off html.dk (style#bbDark). Add a new dark theme here and nowhere else. */
+<head><script id="bbVer">window.BB_V='1798654021';(function(){try{window.bbVerP=fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash);return new Promise(function(){})}}).catch(function(){})}catch(e){}})();</script><script id="bbDarkFlag">/* ONE list of dark themes. html.dk is set whenever one is active; every dark-theme rule keys off html.dk (style#bbDark). Add a new dark theme here and nowhere else. */
 window.BB_DARK=['midnightberry','chocolate','galaxy','forest','noir'];(function(){var h=document.documentElement,f=function(){h.classList.toggle('dk',window.BB_DARK.indexOf(h.dataset.skin||'')>=0)};f();new MutationObserver(f).observe(h,{attributes:true,attributeFilter:['data-skin']})})();</script><style id="bbBoot">html:not(.bbReady) body>*{visibility:hidden!important}html:not(.bbReady)::after{content:"";position:fixed;inset:0;background:url(mark.png) center/84px no-repeat;animation:bbBootP 1.1s ease-in-out infinite;z-index:2147483647;pointer-events:none}@keyframes bbBootP{50%{opacity:.4}}html.bbReady body>*:not(dialog){animation:bbIn .2s ease-out}@keyframes bbIn{from{opacity:0}}</style>
 <script id="bbBootJs">/* Dec 29: the page stays hidden until it is fully built (and, on the owner side, until fresh figures are in), so older layouts and cached figures never flash */
 (function(){var D=document.documentElement,done=false;window.bbBootDone=function(){if(done)return;done=true;D.classList.add('bbReady')};setTimeout(window.bbBootDone,5000);
@@ -27,7 +27,7 @@ window.bbDrawCashSpk=function(){var sv=document.getElementById('cashSpk'),D=wind
  var mx=Math.max.apply(0,D),mn=Math.min.apply(0,D),rg=mx-mn||1,P=D.map(function(v,i){return[3+i/(D.length-1||1)*(W-9),mx===mn?H/2:5+(1-(v-mn)/rg)*(H-10)]}),d=window.bbLine(P),e=P[P.length-1];
  sv.innerHTML='<defs><linearGradient id="bbCsG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="'+d+' L'+e[0].toFixed(1)+' '+H+' L'+P[0][0].toFixed(1)+' '+H+'Z" fill="url(#bbCsG)"/><path d="'+d+'" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+e[0].toFixed(1)+'" cy="'+e[1].toFixed(1)+'" r="3.6" fill="#fff"/>'};
 </script>
-<script src="config.js?v=1798640646"></script><script src="api.js?v=1798640646"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<script src="config.js?v=1798654021"></script><script src="api.js?v=1798654021"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
@@ -2290,6 +2290,7 @@ button.fpKc[aria-pressed="true"]{box-shadow:0 0 0 2px var(--pri)}
         <div class="mmD sy" role="separator"></div>
         <button role="menuitem" data-mm="shop"><svg class="i" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>See the customer site</button>
         <button role="menuitem" data-mm="share"><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v12M7 8l5-5 5 5"/></svg>Copy the menu to share</button>
+        <button role="menuitem" id="mmStall" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l2-5h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8M10 20v-5h4v5"/></svg>Market stall</button>
         <div class="mmD" role="separator"></div>
         <button role="menuitem" data-mm="bearnow"><svg class="i" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Call the bear now</button>
         <button role="menuitem" data-mm="oldbooks" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span id="mmOldT">Heritage ledger for finances</span></button><button role="menuitem" id="bbAnimT" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span id="bbAnimL">Turn off animations</span></button><button role="menuitem" data-mm="bear"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="6.5" r="2.5"/><path d="M10 15q2 2 4 0"/></svg><span id="mmBearT">Turn off the walking bear</span></button>
@@ -2510,6 +2511,10 @@ button.fpKc[aria-pressed="true"]{box-shadow:0 0 0 2px var(--pri)}
   <div class="anP" data-p="customers" hidden><div class="anK" id="anKc"></div><div class="anRow"><div class="card bbGone"><div class="sec"><h2>Top customers</h2><span class="sub">by money ordered</span></div><div class="list" id="anTop"></div></div><div class="card"><div class="sec"><h2>New and returning</h2><span class="sub">orders each month</span></div><div id="anNr"></div><div class="sec" style="margin-top:18px"><h2>Money owed by age</h2></div><div id="anAge"></div></div></div><div class="anRow"><div class="card"><div class="sec"><h2>How much customers spend</h2><span class="sub">money ordered per customer, all time</span></div><div id="anSpend"></div></div><div class="card bbGone"><div class="sec"><h2>Customers to win back</h2><span class="sub">ordered once, more than two weeks ago</span></div><div class="list" id="anWin"></div></div></div></div>
   <div class="anP" data-p="profit" hidden><div class="anK" id="anKp"></div><div class="anRow"><div class="card bbGone"><div class="sec"><h2>Margin on each item</h2><span class="sub">from Costing</span></div><div id="anMg"></div></div><div class="card"><div class="sec"><h2>Discounts and free boxes</h2><span class="sub">against today's list prices</span></div><div id="anDc"></div></div></div></div>
   <div class="anP" data-p="costs" hidden><div class="anK" id="anKx"></div><div class="anRow"><div class="card bbGone"><div class="sec"><h2>Spending by account</h2></div><div id="anAc"></div></div><div class="card"><div class="sec"><h2>Biggest costs</h2></div><div class="list" id="anBig"></div></div></div><div class="card" style="margin-bottom:16px"><div class="sec"><h2>Money in and out by week</h2><span class="sub">sales against spending, funding left out</span></div><div id="anIO"></div></div><div id="anRc" hidden></div></div>
+</section>
+<section class="view" id="stall">
+  <div class="hello pageB"><span class="pbIc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l2-5h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8M10 20v-5h4v5"/></svg></span><div class="helloTx"><b>Market stall</b><small id="pb_stall"></small></div></div>
+  <div id="stWrap"></div>
 </section>
 <section class="view" id="costing">
   <div class="hello pageB"><span class="pbIc"><svg class="i" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg></span><div class="helloTx"><b>Costing</b><small id="pb_costing"></small></div><span class="pbAct" id="pba_costing"></span></div>
@@ -3534,8 +3539,8 @@ $('spark').addEventListener('pointerleave',()=>{const g=$('spHov');if(g)g.remove
 const ro=new ResizeObserver(()=>{drawSpark();gResize()});ro.observe($('spark'));ro.observe($('gc'));
 
 /* ---------- views ---------- */
-let curV='shop';function setTitle(){const T={overview:'Dashboard',orders:'Orders',customers:'Customers',analytics:'Analytics',ledger:'Finances',accounts:'Accounts',costing:'Costing',codes:'Codes',gate:'Owner sign-in'}[curV];let n=0;if(T&&curV!=='gate'&&ready)n=S.o.filter(o=>o.status!=='Delivered'&&['late','today'].includes(dueK(o))).length;document.title=(n?`(${n}) `:'')+(T?T+' · ':'')+'Bearly Bakes'}
-const VIEWS=['overview','orders','customers','ledger','accounts','analytics','costing','codes'],ALL=['shop','gate',...VIEWS],ALIAS={'order-tracker':'orders','master-spreadsheet':'orders','transaction-analysis':'ledger','admin':'overview','menu':'shop','dashboard':'overview','finances':'ledger','balance-sheet':'accounts','journal':'accounts'};
+let curV='shop';function setTitle(){const T={overview:'Dashboard',orders:'Orders',stall:'Market stall',customers:'Customers',analytics:'Analytics',ledger:'Finances',accounts:'Accounts',costing:'Costing',codes:'Codes',gate:'Owner sign-in'}[curV];let n=0;if(T&&curV!=='gate'&&ready)n=S.o.filter(o=>o.status!=='Delivered'&&['late','today'].includes(dueK(o))).length;document.title=(n?`(${n}) `:'')+(T?T+' · ':'')+'Bearly Bakes'}
+const VIEWS=['overview','orders','stall','customers','ledger','accounts','analytics','costing','codes'],ALL=['shop','gate',...VIEWS],ALIAS={'order-tracker':'orders','master-spreadsheet':'orders','transaction-analysis':'ledger','admin':'overview','menu':'shop','dashboard':'overview','finances':'ledger','balance-sheet':'accounts','journal':'accounts'};
 let verified=false,verifying=false;
 function show(){let v=location.hash.slice(1);v=ALIAS[v]||v;if(!ALL.includes(v)||v==='gate')v='shop';if(v==='codes'){let on=true;try{on=GAME_ON}catch(e){}if(!on)v='overview'}
   const adm=VIEWS.includes(v);if(adm&&!verified){v='gate';if(!verifying)verify()}
@@ -7113,6 +7118,137 @@ body.admin #fpHome .f5Pills .f5Mv:hover{background:color-mix(in srgb,var(--pri) 
  const dn=document.getElementById('f5Do'),ac=document.getElementById('f5Act');if(dn&&ac&&ac.parentNode!==dn){ac.classList.add('bbRec');dn.appendChild(ac)}
  const st=document.querySelector('[data-fpp="st"]');if(st&&!st.querySelector('.bbCbLk')){const b=document.createElement('button');b.type='button';b.className='btn sm alt bbCbLk';b.dataset.fin='cb';b.textContent='Open the cash book';b.style.margin='0 0 12px';st.prepend(b)}};
 let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;try{run()}catch(e){}})}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed']});run()})();</script>
+
+<style id="bbStallCss">
+/* Market stall (Dec 30): walk-up sales in two taps. Colours come from the theme's own variables, so every light and dark theme works; on dark themes the big tap buttons stay deep with light text. */
+#stall .stGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 16px}
+#stall .stGrid .tile b{font-size:30px}
+#stall .stGrid .tile .stSub{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-top:4px}
+#stall .stLow b{color:var(--red)!important}
+#stall .card{margin:0 0 16px}
+#stall .stSizes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#stall .stSz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:96px;padding:10px 6px;border-radius:18px;border:2px solid var(--line);background:color-mix(in srgb,var(--card) 82%,var(--pri) 6%);color:var(--plum);font:700 15px var(--sans);cursor:pointer;transition:transform .08s,border-color .12s,background .12s;-webkit-tap-highlight-color:transparent}
+#stall .stSz .n{font:700 30px/1 var(--disp)}
+#stall .stSz .l{font-size:13px;color:var(--mute)}
+#stall .stSz .p{font-size:14px;color:var(--acc)}
+#stall .stSz:active{transform:scale(.97)}
+#stall .stSz[aria-pressed=true]{border-color:var(--pri);background:color-mix(in srgb,var(--card) 70%,var(--pri) 30%);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 25%,transparent)}
+#stall .stSz:disabled{opacity:.35;cursor:not-allowed}
+#stall .stOther{display:flex;align-items:center;gap:6px;margin-top:2px}
+#stall .stOther i{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:999px;border:1.5px solid var(--rose);color:var(--acc);font:700 18px/1 var(--sans)}
+#stall .stPay{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+#stall .stPay button{min-height:78px;border-radius:20px;border:2px solid var(--line);font:700 22px var(--disp);color:var(--plum);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;-webkit-tap-highlight-color:transparent}
+#stall .stPay button small{font:700 14px var(--sans);color:var(--mute)}
+#stall .stPay .c{background:color-mix(in srgb,var(--card) 74%,var(--green) 26%);border-color:color-mix(in srgb,var(--green) 55%,var(--line))}
+#stall .stPay .o{background:color-mix(in srgb,var(--card) 74%,var(--blue) 26%);border-color:color-mix(in srgb,var(--blue) 55%,var(--line))}
+#stall .stPay button:disabled{opacity:.4;cursor:not-allowed}
+#stall .stPay button:not(:disabled):active{transform:scale(.98)}
+#stall .stTwo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
+#stall .stTwo .card{margin:0}
+#stall .stHour svg{width:100%;height:150px;display:block}
+#stall .stHour .bar{fill:var(--acc)}
+#stall .stHour text{fill:var(--mute);font:600 11px var(--sans)}
+#stall .stHour text.v{fill:var(--plum);font-weight:800}
+#stall .stList{list-style:none;margin:0;padding:0}
+#stall .stList li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:15px}
+#stall .stList li:last-child{border-bottom:0}
+#stall .stList .t{color:var(--mute);font-size:13px;min-width:62px;font-variant-numeric:tabular-nums}
+#stall .stList .w{flex:1}
+#stall .stList .a{font-weight:800;font-variant-numeric:tabular-nums}
+#stall .stList .x{border:0;background:none;color:var(--mute);font-size:20px;line-height:1;padding:2px 6px;cursor:pointer;border-radius:8px}
+#stall .stList .x:hover{color:var(--red)}
+#stall .stList .wait{font-size:12px;font-weight:700;color:var(--amber)}
+#stall .stMoreN{min-height:34px;width:150px;border-radius:999px;border:1.5px solid var(--line);background:var(--field);color:var(--plum);padding:4px 12px;font:600 15px var(--sans)}
+#stall .stEnd{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:4px}
+#stall .stQ{font-size:13.5px;font-weight:700;color:var(--amber);margin:10px 0 0}
+#stall .stOpen{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end}
+#stall .stOpen label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px;color:var(--mute)}
+#stall .stOpen input{min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--field);color:var(--plum);padding:8px 12px;font:600 16px var(--sans)}
+#stall .stPast{width:100%;border-collapse:collapse;font-size:15px}
+#stall .stPast td{padding:9px 4px;border-bottom:1px solid var(--line)}
+#stall .stPast tr:last-child td{border-bottom:0}
+#stall .stPast td.r{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+#stall .stPast td.m{color:var(--mute);font-size:13px}
+#stall .sec h2{margin:0}
+@media(max-width:900px){#stall .stSizes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){#stall .stGrid{gap:8px;grid-template-columns:1fr 1fr}#stall .stGrid .tile:last-child{grid-column:1/-1;order:-1}#stall .stGrid .tile{padding:10px 10px}#stall .stGrid .tile b{font-size:24px}#stall .stGrid .tile .stSub{font-size:11.5px}
+ #stall .stSz{min-height:84px}#stall .stPay button{min-height:70px;font-size:20px}#stall .stOpen{grid-template-columns:1fr 1fr}#stall .stOpen .btn{grid-column:1/-1}}
+</style>
+<script id="bbStallJs">(()=>{
+/* Market stall: pick a size, then Cash or Online. Sales are saved one at a time; if the signal drops they wait on this phone and go when it's back. */
+const $=id=>document.getElementById(id),root=$('stWrap');if(!root)return;
+const QK='bb-stall-q',api=(tool,input)=>window.bbApi.post({action:'call',key:window.bbApi.key(),tool,input:input||{}}).then(j=>j.payload);
+const pkr=n=>'PKR '+Math.round(n).toLocaleString('en-US');
+const price=q=>q>12?(window.bbBulk?window.bbBulk(q):q*180):q===12?2200:Math.floor(q/6)*1200+(q%6)*200;
+const SIZES=[[1,'brownie'],[2,'brownies'],[3,'brownies'],[6,'box of 6'],[12,'box of 12']];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KT=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',hour:'numeric',minute:'2-digit',hour12:true});
+const KH=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',hour:'numeric',hour12:false});
+const tm=t=>KT.format(new Date(t)).replace(/\s?(am|pm)/i,m=>' '+m.trim().toLowerCase());
+let D=null,more=false,pick=0,other=8,busy=false,dirty=false,loaded=false,closeArm=0,err='';
+const Q=()=>{try{return JSON.parse(localStorage.getItem(QK)||'[]')}catch(e){return[]}};
+const setQ=q=>{try{localStorage.setItem(QK,JSON.stringify(q))}catch(e){}};
+const toast_=m=>{try{toast(m)}catch(e){}};
+async function get(){try{D=await api('stall_get');err='';loaded=true}catch(e){err=e&&e.code==='bad_key'?'Sign in again to use the stall.':'Couldn\'t reach Bearly Bakes. Check the signal and tap Refresh.'}render()}
+/* sales on the phone that haven't been saved yet, shown with the saved ones */
+function all(){const s=(D&&D.sales||[]).slice(),ids=new Set(s.map(x=>x.id));Q().forEach(q=>{if(!ids.has(q.ck))s.push({id:q.ck,at:new Date(q.at).toISOString(),qty:q.qty,amount:price(q.qty),via:q.via,wait:1})});return s}
+async function flush(){if(busy)return;busy=true;let q=Q();
+  while(q.length){const s=q[0];try{D=await api('stall_sell',{ck:s.ck,qty:s.qty,via:s.via,at:s.at});dirty=true;q=Q().filter(x=>x.ck!==s.ck);setQ(q);render()}
+    catch(e){if(e&&e.code&&!/failed|bad_answer|server_not_connected/.test(e.code)&&e.code!=='rate_limited'){q=Q().filter(x=>x.ck!==s.ck);setQ(q);toast_(e.message||'A sale could not be saved');render();continue}
+      busy=false;render();setTimeout(flush,8000);return}}
+  busy=false;render()}
+function sell(via){if(!pick)return;const ck=(Date.now().toString(36)+Math.random().toString(36).slice(2,10)).replace(/[^a-z0-9]/g,'');
+  const q=Q();q.push({ck,qty:pick,via,at:Date.now()});setQ(q);const n=pick;pick=0;render();
+  toast_(`Sold ${n===6?'a box of 6':n===12?'a box of 12':n+' brownie'+(n>1?'s':'')} for ${pkr(price(n))} (${via.toLowerCase()})`);flush()}
+async function act(tool,input,msg){try{D=await api(tool,input);dirty=true;if(msg)toast_(msg)}catch(e){toast_(e&&e.message||'That didn\'t save. Try again.')}render()}
+function hours(S){if(!S.length)return'<p class="sub" style="margin:8px 0 0">Sales show here hour by hour.</p>';
+  const m=new Map();S.forEach(s=>{const h=+KH.format(new Date(s.at))%24;m.set(h,(m.get(h)||0)+s.qty)});
+  const hs=[...m.keys()],lo=Math.min(...hs),hi=Math.max(...hs),L=[];for(let h=lo;h<=hi;h++)L.push([h,m.get(h)||0]);
+  const W=Math.max(320,L.length*56),H=150,bw=Math.min(40,W/L.length-14),mx=Math.max(...L.map(x=>x[1]),1),lab=h=>(h%12||12)+(h<12?'am':'pm');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Brownies sold each hour">${L.map(([h,v],i)=>{const x=i*(W/L.length)+(W/L.length-bw)/2,bh=v?Math.max(4,(H-44)*v/mx):0,y=H-22-bh;
+    return `<rect class="bar" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="6"></rect>${v?`<text class="v" x="${(x+bw/2).toFixed(1)}" y="${(y-6).toFixed(1)}" text-anchor="middle">${v}</text>`:''}<text x="${(x+bw/2).toFixed(1)}" y="${H-5}" text-anchor="middle">${lab(h)}</text>`}).join('')}</svg>`}
+function render(){const pb=$('pb_stall');
+  if(err&&!D){root.innerHTML=`<div class="card"><p style="margin:0">${esc(err)}</p></div>`;if(pb)pb.textContent='';return}
+  if(!D){root.innerHTML='<div class="card"><p class="sub" style="margin:0">Opening the stall…</p></div>';return}
+  const st=D.stall,S=all(),wait=S.filter(s=>s.wait).length;
+  if(!st){if(pb)pb.textContent='Sell at markets in two taps';
+    const past=(D.past||[]).map(p=>`<tr><td>${esc(p.day)}<div class="m">${esc(p.market)}</div></td><td class="r">${p.qty} sold</td><td class="r">${pkr(p.cash+p.online)}</td></tr>`).join('');
+    root.innerHTML=`<div class="card"><div class="sec"><h2>Open the stall</h2></div><div class="stOpen" style="margin-top:12px">
+      <label>Market<input id="stMk" value="${esc(D.last||'')}" placeholder="Sharks Marketplace" maxlength="60" autocomplete="off"></label>
+      <label>Brownies brought<input id="stSt" type="number" inputmode="numeric" min="0" max="5000" placeholder="90"></label>
+      <button class="btn" id="stGo" type="button">Open the stall</button></div>
+      ${wait?`<p class="stQ">${wait} sale${wait>1?'s':''} still saving from this phone.</p>`:''}</div>
+      ${past?`<div class="card"><div class="sec"><h2>Past market days</h2></div><table class="stPast"><tbody>${past}</tbody></table></div>`:''}`;
+    $('stGo').onclick=()=>act('stall_open',{market:$('stMk').value.trim(),stock:$('stSt').value},'The stall is open');
+    $('stSt').onkeydown=e=>{if(e.key==='Enter')$('stGo').click()};return}
+  const qty=S.reduce((a,s)=>a+s.qty,0),cash=S.filter(s=>s.via==='Cash').reduce((a,s)=>a+s.amount,0),onl=S.filter(s=>s.via==='Online').reduce((a,s)=>a+s.amount,0),left=st.stock?st.stock-qty:null;
+  if(pb)pb.textContent=`${st.market} · ${st.day}`;
+  if(pick&&left!=null&&pick>left)pick=0;
+  const sz=([q,l])=>`<button type="button" class="stSz" data-q="${q}" aria-pressed="${pick===q}" ${left!=null&&q>left?'disabled':''}><span class="n">${q}</span><span class="l">${l}</span><span class="p">${pkr(price(q))}</span></button>`;
+  const oth=`<button type="button" class="stSz" data-q="o" ${left!=null&&left<1?'disabled':''} aria-pressed="${pick===other&&!SIZES.some(s=>s[0]===pick)}"><span class="stOther"><i data-d="-1" aria-label="One less">−</i><span class="n">${other}</span><i data-d="1" aria-label="One more">+</i></span><span class="p">${pkr(price(other))}</span></button>`;
+  root.innerHTML=`<div class="stGrid">
+    <div class="tile${left!=null&&left<=6?' stLow':''}"><small>Left</small><b>${left==null?'–':left>0?left:'Sold out'}</b><span class="stSub">${st.stock?'of '+st.stock+' brought':'no count set'}</span></div>
+    <div class="tile"><small>Sold</small><b>${qty}</b><span class="stSub">${S.length} sale${S.length===1?'':'s'}</span></div>
+    <div class="tile"><small>Taken</small><b>${pkr(cash+onl)}</b><span class="stSub">cash ${Math.round(cash).toLocaleString('en-US')} · online ${Math.round(onl).toLocaleString('en-US')}</span></div></div>
+   <div class="card"><div class="sec"><h2>${pick?'Cash or online?':'Pick a size'}</h2></div><div class="stSizes" style="margin-top:12px">${SIZES.map(sz).join('')}${oth}</div>
+    <div class="stPay"><button type="button" class="c" data-via="Cash" ${pick?'':'disabled'}>Cash<small>${pick?pkr(price(pick)):'pick a size first'}</small></button><button type="button" class="o" data-via="Online" ${pick?'':'disabled'}>Online<small>${pick?pkr(price(pick)):'pick a size first'}</small></button></div>
+    ${wait?`<p class="stQ">${wait} sale${wait>1?'s':''} saved on this phone, sending when the signal is back.</p>`:''}</div>
+   <div class="stTwo"><div class="card stHour"><div class="sec"><h2>By the hour</h2></div>${hours(S)}</div>
+    <div class="card"><div class="sec"><h2>Latest sales</h2></div>${S.length?`<ul class="stList">${S.slice(-8).reverse().map(s=>`<li><span class="t">${tm(s.at)}</span><span class="w">${s.qty===6?'Box of 6':s.qty===12?'Box of 12':s.qty+' brownie'+(s.qty>1?'s':'')} · ${s.via.toLowerCase()}${s.wait?' <span class="wait">saving</span>':''}</span><span class="a">${pkr(s.amount)}</span>${s.wait?'':`<button type="button" class="x" data-x="${esc(s.id)}" title="Remove this sale" aria-label="Remove this sale">×</button>`}</li>`).join('')}</ul>`:'<p class="sub" style="margin:8px 0 0">No sales yet.</p>'}</div></div>
+   <div class="stEnd" style="margin-top:16px">${more?`<input id="stMoreN" type="number" inputmode="numeric" min="1" max="5000" placeholder="How many more" class="stMoreN"><button type="button" class="btn sm" id="stMoreGo">Add</button>`:'<button type="button" class="btn alt sm" id="stMore">Brought more</button>'}<button type="button" class="btn alt sm" id="stClose">${closeArm>Date.now()?'Tap again to close':'Close the stall'}</button></div>`;
+  root.querySelectorAll('.stSz[data-q]').forEach(b=>{const f=e=>{const d=e.target.closest('[data-d]');if(b.dataset.q==='o'){if(d){other=Math.max(1,Math.min(30,other+ +d.dataset.d));if(left!=null)other=Math.min(other,Math.max(1,left))}pick=other}else{const q=+b.dataset.q;pick=pick===q?0:q}render()};b.onclick=f;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f(e)}}});
+  root.querySelectorAll('.stPay [data-via]').forEach(b=>b.onclick=()=>sell(b.dataset.via));
+  root.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>act('stall_undo',{id:b.dataset.x},'Sale removed'));
+  if(more){const i=$('stMoreN'),go=()=>{const n=Math.round(Number(i.value));more=false;if(n>0)act('stall_stock',{stock:(st.stock||qty)+n},`${n} more added`);else render()};$('stMoreGo').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go();if(e.key==='Escape'){more=false;render()}};i.focus()}
+  else $('stMore').onclick=()=>{more=true;render()};
+  $('stClose').onclick=()=>{if(closeArm>Date.now()){closeArm=0;act('stall_close',{},`Stall closed: ${qty} sold for ${pkr(cash+onl)}. It's in Finances as other income.`)}else{closeArm=Date.now()+4000;render();setTimeout(()=>{if(closeArm&&closeArm<=Date.now()){closeArm=0;render()}},4100)}}}
+/* the stall page opens fresh every time; leaving it refreshes the owner figures so Finances shows the takings */
+let was=false;const watch=()=>{const on=document.body.dataset.v==='stall'&&document.body.classList.contains('admin');
+  if(on&&!was){render();get();flush()}
+  if(!on&&was&&dirty){dirty=false;try{$('reload').click()}catch(e){}}was=on};
+new MutationObserver(watch).observe(document.body,{attributes:true,attributeFilter:['data-v','class']});
+const mi=$('mmStall');if(mi)mi.addEventListener('click',()=>{const m=$('moreM'),b=$('moreBtn');if(m)m.hidden=true;if(b)b.setAttribute('aria-expanded','false');location.hash='stall'});
+addEventListener('online',flush);setInterval(()=>{if(Q().length)flush()},20000);watch()})();</script>
 
 </body>
 </html>

@@ -7,7 +7,7 @@ import { start } from './server.mjs';
 const PORT = 8799, SHOTS = process.argv.includes('--shots');
 /* art, not surfaces: the game stage and pad, the bear card artwork, photos */
 const ALLOW = ['#cMap', '#cMap *', '.leaflet-container', '.leaflet-container *', '#sPlay .bmiStage', '#sPlay .bmiPad', '#sPlay .bmiStage *', '.bcCard', '.bcCard *', '.nxHeroImg', '.toast', '#toast'];
-const OWNER = ['overview', 'orders', 'customers', 'ledger', 'analytics', 'costing', 'codes', 'accounts'];
+const OWNER = ['overview', 'orders', 'stall', 'customers', 'ledger', 'analytics', 'costing', 'codes', 'accounts'];
 const SHOP = ['Home', 'Bear World', 'Track order', 'Help'];
 const srv = await start(PORT);
 const browser = await puppeteer.launch({ executablePath: await chromium.executablePath(), args: chromium.args, headless: true });

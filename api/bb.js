@@ -103,6 +103,7 @@ async function tool(name, input) {
     if (!r[0]) fail('not_found', 'No payment screenshot');
     return { src: `data:${r[0].mime};base64,${r[0].data}` };
   }
+  if (/^stall_/.test(name)) return stall(name, input);
   if (name === 'get_payinfo') return payInfo();
   if (name === 'get_home') { const db = await DB.runner(); const r = await db.one(`SELECT value FROM settings WHERE key = 'home'`); const v = r[0] ? r[0].value.split(',').map(Number) : null; return { home: v && isFinite(v[0]) ? v : null }; }
   if (name === 'set_home') { const la = Number(input.lat), ln = Number(input.lng); if (!(Math.abs(la) <= 90 && Math.abs(ln) <= 180)) fail('bad_request', 'Pick a spot on the map'); await DB.setting('home', la.toFixed(5) + ',' + ln.toFixed(5)); return { home: [+la.toFixed(5), +ln.toFixed(5)] }; }
@@ -134,6 +135,61 @@ async function tool(name, input) {
     const { S } = await DB.loadAll(false);
     return { pickupAddr: S.pickup_addr || '', pickupMap: S.pickup_map || '' };
   }
+  fail('unknown_tool', 'Unknown tool ' + name);
+}
+
+/* ---------- market stall: walk-up sales in two taps. Each sale is kept in stall_sales; the day's takings go into the books as
+   Other income, one line for cash and one for online (ids STALL-YYYYMMDD-C / -O), kept up to date with every sale. */
+const stallPrice = q => { if (q > 12) { const r = k => Math.round(k * (k > 50 ? 175 : k > 30 ? 178 : k > 18 ? 180 : 2200 / 12) / 50) * 50; let v = r(q); for (let m = q + 1; m <= 60; m++) v = Math.min(v, r(m)); return v; } if (q === 12) return 2200; return Math.floor(q / 6) * 1200 + (q % 6) * 200; };
+const dayId = day => { const t = B.pD(day); if (t == null) return ''; const d = new Date(t); return '' + d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, '0') + String(d.getUTCDate()).padStart(2, '0'); };
+async function stallState(db) {
+  const r = await db.one(`SELECT key, value FROM settings WHERE key IN ('stall', 'stall_last')`); const o = {}; r.forEach(x => o[x.key] = x.value);
+  let st = null; try { st = JSON.parse(o.stall || 'null'); } catch (e) { }
+  const sales = st && st.on ? (await db.one(`SELECT sale_id, sold_at, qty, amount, paid_via FROM stall_sales WHERE day = $1 ORDER BY sold_at, rid`, [st.day])).map(x => ({ id: x.sale_id, at: x.sold_at instanceof Date ? x.sold_at.toISOString() : String(x.sold_at), qty: x.qty, amount: x.amount, via: x.paid_via })) : [];
+  const past = (await db.one(`SELECT day, string_agg(DISTINCT market, ' + ') AS market, sum(qty)::int AS qty, count(*)::int AS n, sum(amount) FILTER (WHERE paid_via = 'Cash')::int AS cash, sum(amount) FILTER (WHERE paid_via = 'Online')::int AS online, max(sold_at) AS last FROM stall_sales GROUP BY day ORDER BY max(sold_at) DESC LIMIT 6`))
+    .map(x => ({ day: x.day, market: x.market, qty: x.qty, n: x.n, cash: x.cash || 0, online: x.online || 0 }));
+  return { stall: st && st.on ? st : null, last: o.stall_last || '', sales, past };
+}
+async function stallBooks(db, day) {
+  const id = dayId(day); if (!id) return;
+  const r = await db.one(`SELECT paid_via, sum(qty)::int AS q, sum(amount)::int AS a, string_agg(DISTINCT market, ' + ') AS m FROM stall_sales WHERE day = $1 GROUP BY paid_via`, [day]);
+  const qs = [];
+  for (const via of ['Cash', 'Online']) {
+    const iid = `STALL-${id}-${via[0]}`, x = r.find(y => y.paid_via === via), ex = (await db.one(`SELECT rid FROM other_income WHERE income_id = $1`, [iid]))[0];
+    if (!x || !x.a) { if (ex) qs.push([`DELETE FROM other_income WHERE rid = $1`, [ex.rid]], DB.logChange('owner', 'other_income', iid, 'removed', '', '')); continue; }
+    const what = `Stall sales${x.m ? ' · ' + x.m : ''} · ${x.q} brownie${x.q === 1 ? '' : 's'} (${via.toLowerCase()})`;
+    if (ex) qs.push([`UPDATE other_income SET on_date = $2, what = $3, amount = $4, paid_via = $5 WHERE rid = $1`, [ex.rid, day, what, String(x.a), via]]);
+    else qs.push([`INSERT INTO other_income (pos, on_date, what, amount, paid_via, income_id) VALUES ((SELECT COALESCE(MAX(pos), 3) + 1 FROM other_income), $1, $2, $3, $4, $5)`, [day, what, String(x.a), via, iid]], DB.logChange('owner', 'other_income', iid, 'created', '', 'From the market stall'));
+  }
+  if (qs.length) await db.many(qs);
+}
+async function stall(name, input) {
+  const db = await DB.runner();
+  const cur = async () => { const r = await db.one(`SELECT value FROM settings WHERE key = 'stall'`); try { const s = JSON.parse((r[0] || {}).value || 'null'); return s && s.on ? s : null; } catch (e) { return null; } };
+  const stock = v => { const x = Math.round(Number(v)); return x > 0 && x <= 5000 ? x : 0; };
+  if (name === 'stall_get') return stallState(db);
+  if (name === 'stall_open') {
+    const market = clean(input.market, 60) || 'Market stall', s0 = await cur();
+    const st = s0 ? { ...s0, market, stock: stock(input.stock) } : { on: true, day: KHI_DAY(), market, stock: stock(input.stock), at: new Date().toISOString() };
+    await DB.setting('stall', JSON.stringify(st)); await DB.setting('stall_last', market);
+    return stallState(db);
+  }
+  if (name === 'stall_stock') { const s0 = await cur(); if (!s0) fail('not_open', 'The stall is closed'); await DB.setting('stall', JSON.stringify({ ...s0, stock: stock(input.stock) })); return stallState(db); }
+  if (name === 'stall_sell') {
+    const s0 = await cur(); if (!s0) fail('not_open', 'The stall is closed, so that sale was not saved');
+    const ck = clean(input.ck, 40); if (!/^[a-z0-9]{8,40}$/i.test(ck)) fail('bad_request');
+    const q = Math.round(Number(input.qty)); if (!(q >= 1 && q <= 30)) fail('bad_request', 'Pick between 1 and 30 brownies');
+    const via = input.via === 'Online' ? 'Online' : 'Cash', at = new Date(Number(input.at) || Date.now());
+    const when = isNaN(at) || Math.abs(at - Date.now()) > 3 * 864e5 ? new Date() : at;
+    const have = await db.one(`SELECT rid FROM stall_sales WHERE sale_id = $1`, [ck]);
+    if (!have[0]) await db.one(`INSERT INTO stall_sales (sale_id, sold_at, day, market, qty, amount, paid_via) VALUES ($1, $2, $3, $4, $5, $6, $7)`, [ck, when.toISOString(), s0.day, s0.market, q, stallPrice(q), via]);
+    await stallBooks(db, s0.day); return stallState(db);
+  }
+  if (name === 'stall_undo') {
+    const id = clean(input.id, 40); const r = await db.one(`DELETE FROM stall_sales WHERE sale_id = $1 RETURNING day`, [id]);
+    if (r[0]) await stallBooks(db, r[0].day); return stallState(db);
+  }
+  if (name === 'stall_close') { const s0 = await cur(); if (s0) await DB.setting('stall', JSON.stringify({ ...s0, on: false, closed: new Date().toISOString() })); return stallState(db); }
   fail('unknown_tool', 'Unknown tool ' + name);
 }
 
