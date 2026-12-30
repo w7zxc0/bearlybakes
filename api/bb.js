@@ -264,7 +264,7 @@ async function mine(cks) {
 }
 
 /* delivery charge by straight-line distance from the owner's home (the pick-up point) */
-const TIERS = [[1.3, 0], [2, 100], [5, 200], [10, 300], [20, 500], [100, 1000], [1000, 10000]];
+const TIERS = [[1.3, 0], [2, 100], [8, 200], [12, 300], [20, 500], [100, 1000], [1000, 10000]];
 const feeFor = km => { for (const [d, f] of TIERS) if (km <= d) return f; return 20000; };
 async function roadKm(a, b) {
   try {
