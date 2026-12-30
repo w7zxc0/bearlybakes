@@ -150,6 +150,10 @@ async function stallState(db) {
     .map(x => ({ day: x.day, market: x.market, qty: x.qty, n: x.n, cash: x.cash || 0, online: x.online || 0 }));
   return { stall: st && st.on ? st : null, last: o.stall_last || '', sales, past };
 }
+async function stallDay(db, day) {
+  const r = await db.one(`SELECT sale_id, sold_at, market, qty, amount, paid_via FROM stall_sales WHERE day = $1 ORDER BY sold_at, rid`, [day]);
+  return { day, market: r.length ? r[r.length - 1].market : '', sales: r.map(x => ({ id: x.sale_id, at: x.sold_at instanceof Date ? x.sold_at.toISOString() : String(x.sold_at), qty: x.qty, amount: x.amount, via: x.paid_via })) };
+}
 async function stallBooks(db, day) {
   const id = dayId(day); if (!id) return;
   const r = await db.one(`SELECT paid_via, sum(qty)::int AS q, sum(amount)::int AS a, string_agg(DISTINCT market, ' + ') AS m FROM stall_sales WHERE day = $1 GROUP BY paid_via`, [day]);
@@ -172,6 +176,7 @@ async function stall(name, input) {
     const market = clean(input.market, 60) || 'Market stall', s0 = await cur();
     const st = s0 ? { ...s0, market, stock: stock(input.stock) } : { on: true, day: KHI_DAY(), market, stock: stock(input.stock), at: new Date().toISOString() };
     await DB.setting('stall', JSON.stringify(st)); await DB.setting('stall_last', market);
+    if (s0 && s0.market !== market) { await db.one(`UPDATE stall_sales SET market = $2 WHERE day = $1`, [s0.day, market]); await stallBooks(db, s0.day); }
     return stallState(db);
   }
   if (name === 'stall_stock') { const s0 = await cur(); if (!s0) fail('not_open', 'The stall is closed'); await DB.setting('stall', JSON.stringify({ ...s0, stock: stock(input.stock) })); return stallState(db); }
@@ -188,6 +193,28 @@ async function stall(name, input) {
   if (name === 'stall_undo') {
     const id = clean(input.id, 40); const r = await db.one(`DELETE FROM stall_sales WHERE sale_id = $1 RETURNING day`, [id]);
     if (r[0]) await stallBooks(db, r[0].day); return stallState(db);
+  }
+  /* editing: a sale's size or payment, a whole market day (its sales, its name, deleting it) and reopening a past day to add sales */
+  if (name === 'stall_edit') {
+    const id = clean(input.id, 40), q = Math.round(Number(input.qty)); if (!(q >= 1 && q <= 30)) fail('bad_request', 'Pick between 1 and 30 brownies');
+    const via = input.via === 'Online' ? 'Online' : 'Cash';
+    const r = await db.one(`UPDATE stall_sales SET qty = $2, amount = $3, paid_via = $4 WHERE sale_id = $1 RETURNING day`, [id, q, stallPrice(q), via]);
+    if (!r[0]) fail('not_found', 'That sale is gone'); await stallBooks(db, r[0].day); return { ...(await stallState(db)), dayView: await stallDay(db, r[0].day) };
+  }
+  if (name === 'stall_day') return { ...(await stallState(db)), dayView: await stallDay(db, clean(input.day, 20)) };
+  if (name === 'stall_day_name') {
+    const day = clean(input.day, 20), market = clean(input.market, 60); if (!market) fail('bad_request', 'Add the market name');
+    await db.one(`UPDATE stall_sales SET market = $2 WHERE day = $1`, [day, market]); const s0 = await cur(); if (s0 && s0.day === day) await DB.setting('stall', JSON.stringify({ ...s0, market }));
+    await stallBooks(db, day); return { ...(await stallState(db)), dayView: await stallDay(db, day) };
+  }
+  if (name === 'stall_day_del') {
+    const day = clean(input.day, 20); await db.one(`DELETE FROM stall_sales WHERE day = $1`, [day]); await stallBooks(db, day);
+    const s0 = await cur(); if (s0 && s0.day === day) await DB.setting('stall', JSON.stringify({ ...s0, on: false })); return stallState(db);
+  }
+  if (name === 'stall_reopen') {
+    const day = clean(input.day, 20); if (B.pD(day) == null) fail('bad_request'); if (await cur()) fail('busy', 'Close the open stall first');
+    const m = (await db.one(`SELECT market FROM stall_sales WHERE day = $1 ORDER BY sold_at DESC LIMIT 1`, [day]))[0];
+    await DB.setting('stall', JSON.stringify({ on: true, day, market: (m && m.market) || 'Market stall', stock: 0, at: new Date().toISOString() })); return stallState(db);
   }
   if (name === 'stall_close') { const s0 = await cur(); if (s0) await DB.setting('stall', JSON.stringify({ ...s0, on: false, closed: new Date().toISOString() })); return stallState(db); }
   fail('unknown_tool', 'Unknown tool ' + name);
