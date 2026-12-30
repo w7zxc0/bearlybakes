@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="berry">
-<head><script id="bbVer">window.BB_V='1798601350';(function(){try{window.bbVerP=fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash);return new Promise(function(){})}}).catch(function(){})}catch(e){}})();</script><style id="bbBoot">html:not(.bbReady) body>*{visibility:hidden!important}html:not(.bbReady)::after{content:"";position:fixed;inset:0;background:url(mark.png) center/84px no-repeat;animation:bbBootP 1.1s ease-in-out infinite;z-index:2147483647;pointer-events:none}@keyframes bbBootP{50%{opacity:.4}}html.bbReady body>*:not(dialog){animation:bbIn .2s ease-out}@keyframes bbIn{from{opacity:0}}</style>
+<head><script id="bbVer">window.BB_V='1798601583';(function(){try{window.bbVerP=fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.BB_V&&!sessionStorage.getItem('bbv'+j.v)){sessionStorage.setItem('bbv'+j.v,'1');location.replace(location.pathname+'?v='+j.v+location.hash);return new Promise(function(){})}}).catch(function(){})}catch(e){}})();</script><style id="bbBoot">html:not(.bbReady) body>*{visibility:hidden!important}html:not(.bbReady)::after{content:"";position:fixed;inset:0;background:url(mark.png) center/84px no-repeat;animation:bbBootP 1.1s ease-in-out infinite;z-index:2147483647;pointer-events:none}@keyframes bbBootP{50%{opacity:.4}}html.bbReady body>*:not(dialog){animation:bbIn .2s ease-out}@keyframes bbIn{from{opacity:0}}</style>
 <script id="bbBootJs">/* Dec 29: the page stays hidden until it is fully built (and, on the owner side, until fresh figures are in), so older layouts and cached figures never flash */
 (function(){var D=document.documentElement,done=false;window.bbBootDone=function(){if(done)return;done=true;D.classList.add('bbReady')};setTimeout(window.bbBootDone,5000);
 document.addEventListener('DOMContentLoaded',function(){var key='';try{key=localStorage.getItem('bb-owner-key')||''}catch(e){}var owner=document.body&&document.body.dataset.v==='gate'&&key;if(owner)return;var go=function(){setTimeout(window.bbBootDone,20)};Promise.race([window.bbVerP||Promise.resolve(),new Promise(function(r){setTimeout(r,1500)})]).then(go,go)})})();
@@ -26,7 +26,7 @@ window.bbDrawCashSpk=function(){var sv=document.getElementById('cashSpk'),D=wind
  var mx=Math.max.apply(0,D),mn=Math.min.apply(0,D),rg=mx-mn||1,P=D.map(function(v,i){return[3+i/(D.length-1||1)*(W-9),mx===mn?H/2:5+(1-(v-mn)/rg)*(H-10)]}),d=window.bbLine(P),e=P[P.length-1];
  sv.innerHTML='<defs><linearGradient id="bbCsG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="'+d+' L'+e[0].toFixed(1)+' '+H+' L'+P[0][0].toFixed(1)+' '+H+'Z" fill="url(#bbCsG)"/><path d="'+d+'" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+e[0].toFixed(1)+'" cy="'+e[1].toFixed(1)+'" r="3.6" fill="#fff"/>'};
 </script>
-<script src="config.js?v=1798601350"></script><script src="api.js?v=1798601350"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
+<script src="config.js?v=1798601583"></script><script src="api.js?v=1798601583"></script><script>try{if(localStorage.getItem("bb-anim")==="0")document.documentElement.classList.add("noAnim")}catch(e){}</script><script>try{const v=localStorage.getItem("bb-shop-skin");if(/^(berry|caramel|midnightberry)$/.test(v||"")){window.bbShopSkin=v;document.documentElement.dataset.skin=v}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bearly Bakes</title>
@@ -7032,6 +7032,23 @@ function scan(){const roots=[...document.querySelectorAll('.view.on,body:not(.ad
 let q=0;const go=()=>{clearTimeout(q);q=setTimeout(()=>{try{scan()}catch(e){}},120)};
 new MutationObserver(go).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','open']});addEventListener('hashchange',go);addEventListener('resize',go);go();setTimeout(go,1500);setInterval(()=>{if(!document.hidden)go()},4000);
 })();</script>
+
+<style id="bbFinSimple">/* Dec 30: a simpler Finances: four tabs, one main action, no explainer lines */
+body.admin .finTabs [data-fin="cb"]{display:none!important}
+body.admin #ledger[data-fsec="ov"] .finTabsW>.rcGo{display:none!important}
+body.admin #f5Do [data-mvgo],body.admin #f5Do .f5Btn[data-fin="ln"]{display:none!important}
+body.admin #f5Do .f5Btn small,body.admin #fpHome .fct,body.admin #f5Tiles .f5T i,body.admin #fpHome .f5H small{display:none!important}
+body.admin #fpHome .f5Pills .f5Mv{cursor:pointer;border:1px dashed color-mix(in srgb,var(--pri) 35%,transparent);background:transparent;color:var(--pri);font:700 12.5px var(--sans);padding:4px 11px;border-radius:999px}
+body.admin #f5Do .bbRec{display:block!important;margin-top:16px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}body.admin #f5Do .bbRec .f5H{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}body.admin #f5Do .bbRec .f5H b{font:800 11.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}body.admin #f5Do .bbRec .f5Li:nth-child(n+5){display:none}body.admin #f5Do .bbRec .f5Li{display:grid;grid-template-columns:54px 1fr auto;gap:8px;padding:8px 2px;border-bottom:1px solid rgba(255,255,255,.7);font-size:13.5px}body.admin #f5Do .bbRec .f5D{font-family:var(--serif,Fraunces,serif);color:var(--mute)}
+body.admin #fpHome .f5Pills .f5Mv:hover{background:color-mix(in srgb,var(--pri) 8%,transparent)}
+</style>
+<script id="bbFinSimpleJs">(()=>{const run=()=>{const L=document.getElementById('ledger');if(!L)return;
+ const on=L.querySelector('.finTabs [aria-pressed="true"]');L.dataset.fsec=on?on.dataset.fin:'ov';
+ L.querySelectorAll('.finTabs [data-fin]').forEach(b=>{const t={ln:'Funding',st:'Books',mi:'Money in'}[b.dataset.fin];if(t&&b.textContent!==t)b.textContent=t});
+ const p=document.querySelector('#fpHome .f5Pills');if(p&&!p.querySelector('.f5Mv')){const m=document.createElement('button');m.type='button';m.className='f5Mv';m.dataset.mvgo='';m.textContent='Move money';p.appendChild(m)}
+ const dn=document.getElementById('f5Do'),ac=document.getElementById('f5Act');if(dn&&ac&&ac.parentNode!==dn){ac.classList.add('bbRec');dn.appendChild(ac)}
+ const st=document.querySelector('[data-fpp="st"]');if(st&&!st.querySelector('.bbCbLk')){const b=document.createElement('button');b.type='button';b.className='btn sm alt bbCbLk';b.dataset.fin='cb';b.textContent='Open the cash book';b.style.margin='0 0 12px';st.prepend(b)}};
+let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;try{run()}catch(e){}})}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed']});run()})();</script>
 
 </body>
 </html>
